@@ -588,6 +588,7 @@ i.rp-y{color:var(--rp-y);border-color:var(--rp-y)}i.rp-s{color:var(--rp-s);borde
 .att-scan .sc-frame{position:absolute;inset:18%;border:3px solid #fff8;border-radius:18px;pointer-events:none}
 .att-f2{display:flex;gap:6px;flex-wrap:wrap}.att-f2 button{flex:1;padding:8px;border-radius:10px;font-weight:700}.att-f2 button[aria-pressed=true]{background:var(--accent,#7a1f2b);color:#fff}
 .att-p .ap-wa{background:transparent;border:1px solid var(--line);padding:8px 10px;font-size:1rem}
+#inf{position:fixed;inset:0;z-index:2002;background:#5e1520;overflow:auto;padding:16px}#inf .chk-c{margin:0 auto;text-align:right;max-width:440px}#inf .chk-c>b,#inf .inf-h,#inf .chk-ok{text-align:center}#inf textarea{width:100%;font:inherit;border:1.5px solid #ccc;border-radius:12px;padding:10px;color:#111;background:#fff}#inf .fld input{background:#fff;color:#111;border-color:#ccc}#inf .inf-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 #chk{position:fixed;inset:0;z-index:2000;background:#5e1520;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .chk-c{background:#fff;color:#1d1d1d;border-radius:22px;padding:24px 20px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 10px 40px #0005}
 .chk-c b{font-size:1.35rem}.chk-c span{color:#666;font-size:.95rem}.chk-ok{font-size:2.6rem;line-height:1}
@@ -2057,7 +2058,7 @@ function aflPanel(){if(!D||!D.afl||!D.level)return "";
     <p class="small" style="margin:2px 0"><b>${done}</b> من <b>${L.length}</b> اتكلموا</p>
     <div class="af-list">${L.slice(0,150).map(row).join("")||`<p class="empty">مفيش حد هنا.</p>`}${L.length>150?`<p class="small muted">وكمان ${L.length-150}… استخدم البحث.</p>`:""}</div></section>`}
 // «⚠️ اتأكد»: كل حاجة اتغيرت أو متلخبطة في بيانات حد عليك، والقرار بدوسة (MORCOS 28 نوفمبر: داتا واحدة فاينل)
-const PFLD={"الاسم":"اسمك بالكامل","الميلاد":"تاريخ ميلادك","الموبايل":"رقم موبايلك","النوع":"","واتساب":"رقم الواتساب بتاعك"};
+const PFLD={"الاسم":"اسمك بالكامل","الميلاد":"تاريخ ميلادك","الموبايل":"رقم موبايلك","النوع":"","واتساب":"رقم الواتساب بتاعك","المنطقة":"منطقتك","العنوان":"عنوانك","أب الاعتراف":"اسم أب اعترافك","المؤهل":"","الوظيفة":"","الكلية والسنة":"","ملاحظات":""};
 function aflPend(){const L=AFL.pend||[];if(!L.length)return "";
   const v=(f,x)=>f==="الميلاد"&&x?`<bdi dir="ltr">${esc(x)}</bdi>`+(age(x)!==""?` (${age(x)} سنة)`:""):esc(x||"—");
   const it=x=>{const nm=esc(x.nick?x.nick+" ("+x.name+")":x.name),tg=`${x.late?`<span class="af-t mid">⏰ عدّى عليه أسبوع</span>`:""}${x.orphan?`<span class="af-t">مش مع خادم</span>`:""}${x.can==="lead"&&x.fu?`<span class="small muted"> · ${esc(x.fu.split(" ").slice(0,2).join(" "))}</span>`:""}`;
@@ -3253,6 +3254,7 @@ function route(){
   if(h==="app")h="home";
   if(h==="n25"){h="home";try{history.replaceState(null,"","#home")}catch(e){}setTimeout(n25Show,50)}   // لينك واحد بعد الاجتماع: تقييم + جروب (MORCOS 27 نوفمبر)
   if(h==="grp"){lsSet("gsyf_ggo","1");h="me";try{history.replaceState(null,"","#me")}catch(e){}}   // لينك جروب +25 في رسالة التقييم: بيفتح البروفايل على زرار الجروب (MORCOS 27 نوفمبر)
+  if(h==="info"){infShow();h=D.level?"follow":"home"}   // لينك تجميع البيانات: الفورم فوق كل حاجة، من غير دخول (MORCOS 1 ديسمبر)
   if(h==="data"){lsSet("gsyf_dgo","1");h="me";try{history.replaceState(null,"","#me")}catch(e){}}                       // لينك «كمّل بياناتك» اللي بيتبعت واتساب
   if(h==="plus25"||h==="alex"||h==="vote"||h==="rate")h="home";   // #rate = التقييم في الصفحة الرئيسية، للشباب والخدام (MORCOS 27 نوفمبر)                 // لينكات الإعلانات بتفتح الصفحة الرئيسية                                    // رابط تنزيل الأبلكيشن
   if(h==="khadem")h=D.level?"me":"home";                  // مفيش تسجيل خدام لوحده: الكل بيسجل من الصفحة الرئيسية
@@ -3427,6 +3429,50 @@ function chkShow(){
   view();
 }
 chkShow();
+/* ===== لينك تجميع البيانات (MORCOS 1 ديسمبر 2026): SITE#info =====
+   أي حد يفتحه يملا بياناته من غير ما يدخل على الموقع. كله بيروح لـ«الناس» على السيرفر:
+   نفس الموبايل ونفس الاسم = نفس الشخص (الفاضي بيتملي، والمختلف بيروح لخادمه يختار)، غير كده = شخص جديد مستني الأمين يراجعه. */
+function infShow(){
+  if($("inf"))return;
+  const o=document.createElement("div");o.id="inf";o.setAttribute("role","dialog");document.body.appendChild(o);
+  const close=()=>{o.remove();if(location.hash==="#info")location.hash=D&&D.level?"follow":"home"};
+  const nm0=YT()?String(lsGet("gsyf_yname")||""):"",g0=YT()?lsGet("gsyf_ygender")||"":"";
+  const F=[["area","المنطقة","مثلاً: بهتيم، المنشية، الخلفاوي",1],["addr","العنوان (الشارع ورقم البيت)","اسم الشارع ورقم البيت أو علامة مميزة",1],["father","أب الاعتراف","اسم أب اعترافك",1],
+    ["qual","المؤهل","مثلاً: بكالوريوس تجارة، دبلوم"],["job","الوظيفة","شغلك دلوقتي، أو طالب"],["coll","الكلية والسنة (للجامعيين)","مثلاً: تجارة عين شمس، تالتة"],["wa","رقم الواتساب (لو غير الموبايل)","01xxxxxxxxx"],["note","ملاحظات","أي حاجة حابب نعرفها"]];
+  const fl=(n,l,ph,req,attr)=>`<label class="fld"><span>${esc(l)}${req?"":" <small class=\"muted\">(اختياري)</small>"}</span><input name="${n}" maxlength="200" placeholder="${esc(ph||"")}" ${attr||""}><em></em></label>`;
+  o.innerHTML=`<div class="chk-c"><div class="chk-ok">📋</div><b class="inf-h" style="font-size:1.25rem">بيانات خدمة الشباب</b>
+    <span class="inf-h">كنيسة مارجرجس والأنبا شنودة 🤍<br>املا بياناتك مرة واحدة (دقيقتين) علشان نفضل على تواصل معاك</span>
+    <form class="rgf" novalidate autocomplete="on">
+      ${fl("name","اسمك الثلاثي","اسمك واسم الأب والجد",1,`autocomplete="name" value="${esc(nm0)}"`)}
+      ${fl("nick","اسم الشهرة","الاسم اللي الناس بتناديك بيه",0)}
+      <div class="fld"><span>النوع</span>${gPick(g0,"g")}<em></em></div>
+      <label class="fld"><span>تاريخ الميلاد</span><input name="birth" type="date" max="${new Date().toISOString().slice(0,10)}"><em></em></label>
+      ${fl("phone","رقم الموبايل","01xxxxxxxxx",1,'type="tel" dir="ltr" inputmode="tel" autocomplete="tel"')}
+      ${F.map(x=>x[0]==="note"?`<label class="fld"><span>${x[1]} <small class="muted">(اختياري)</small></span><textarea name="note" rows="2" maxlength="200" placeholder="${esc(x[2])}"></textarea><em></em></label>`:fl(x[0],x[1],x[2],x[3],x[0]==="wa"?'type="tel" dir="ltr" inputmode="tel"':"")).join("")}
+      <input class="inf-hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit" class="chk-b">ابعت بياناتي</button><p class="chk-m"></p>
+      <span class="small muted inf-h" style="display:block">بياناتك بتوصل لخدام الخدمة بس 🔒</span>
+    </form><button type="button" class="inf-x" style="background:none;border:0;color:#666;font:inherit;cursor:pointer">قفل</button></div>`;
+  o.querySelector(".inf-x").onclick=close;
+  const f=o.querySelector("form"),m=f.querySelector(".chk-m"),btn=f.querySelector("button[type=submit]");
+  const bad=(n,t)=>{const x=f.querySelector(`[name="${n}"]`).closest(".fld");x.classList.toggle("bad",!!t);x.querySelector("em").textContent=t||""};
+  f.onsubmit=e=>{e.preventDefault();const E=f.elements,v=x=>(E[x]&&E[x].value||"").trim();
+    const p={name:v("name").replace(/\s+/g," "),nick:v("nick"),g:(f.querySelector('input[name="g"]:checked')||{}).value||"",birth:v("birth"),phone:toEn(v("phone")).replace(/[^\d]/g,""),hp:v("hp")};
+    F.forEach(x=>p[x[0]]=v(x[0]));if(p.wa)p.wa=toEn(p.wa).replace(/[^\d]/g,"");
+    let first="";const chk=(n,t)=>{bad(n,t);if(t&&!first)first=n};
+    chk("name",/^[ء-ي ]+$/.test(p.name)&&p.name.split(" ").filter(w=>w.length>=2).length>=3?"":"اكتب اسمك ثلاثي بالعربي");
+    chk("g",p.g?"":"اختار شاب ولا بنت");chk("birth",p.birth?"":"مطلوب");
+    chk("phone",/^01[0125]\d{8}$/.test(p.phone)?"":"رقم موبايل مصري 11 رقم");
+    ["area","addr","father"].forEach(k=>chk(k,p[k]?"":"مطلوب"));
+    chk("wa",!p.wa||/^01[0125]\d{8}$/.test(p.wa)?"":"رقم موبايل مصري 11 رقم");
+    if(first){m.textContent="";const x=f.querySelector(`[name="${first}"]`);if(x)x.focus();return}
+    btn.disabled=true;btn.textContent="بيتبعت…";m.textContent="";m.className="chk-m";
+    callApi("pubData",p,r=>{const b=p.g==="بنت";
+      o.innerHTML=`<div class="chk-c" style="text-align:center"><div class="chk-ok">✅</div><b>شكراً يا ${esc(r.first||p.name.split(" ")[0])} 🤍</b><span>بياناتك وصلت، ${b?"ونورتينا":"ونورتنا"} 🙏</span><button type="button" class="chk-b inf-x">تمام</button></div>`;
+      o.querySelector(".inf-x").onclick=close},
+      t=>{btn.disabled=false;btn.textContent="ابعت بياناتي";m.textContent=t;m.className="chk-m err"})};
+}
+if(location.hash==="#info")infShow();
 load();
 </script>
 </body>
