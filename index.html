@@ -642,6 +642,7 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .pt[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .tm-perms{display:flex;flex-wrap:wrap;gap:6px}.tm-hint{margin:-4px 0 0;line-height:1.5}
 .tm-pick{display:flex;flex-direction:column;gap:4px}.tm-pick>span{font-size:.82rem;color:var(--muted)}
+.tm-areas{margin:2px 0 4px}.st-wrap summary{cursor:pointer}.st-area h4{margin:10px 0 4px;font-size:.95rem}.st-ppl{display:flex;flex-wrap:wrap;gap:4px}.st-p{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.82rem;background:var(--card,#fff)}.st-p i{font-style:normal;color:var(--accent);font-weight:700;font-size:.75rem}.st-no{opacity:.55;border-style:dashed}
 .tm-badge{font-size:.75rem;background:var(--accent);color:#fff;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .tm-hot{border-color:var(--busy)!important}.tm-sec h3{margin:0}
 .ap-acc:disabled{opacity:.55}
@@ -1924,7 +1925,7 @@ function renderFollow(){
   const TB=[["me","📌 مطلوب مني",T1,mine.length+evmLeft()],["ppl","👥 الناس",T2,nP],["srv","⛪ الخدمة",T3,0]].filter(x=>x[2].replace(/\s+/g,""));
   const ft=TB.some(x=>x[0]===lsGet("gsyf_ftab"))?lsGet("gsyf_ftab"):TB[0][0];
   $("follow").innerHTML=`
-    ${D.me?`<p class="hello">أهلاً ${esc(D.me.nick||D.me.name.split(" ")[0])} 👋 <span class="me-tag">${esc(srvTitle(D.me.role,D.me.group))}</span></p>`:""}
+    ${D.me?`<p class="hello">أهلاً ${esc(D.me.nick||D.me.name.split(" ")[0])} 👋 <span class="me-tag">${esc(srvTitle(D.me.role,D.me.group))}</span>${areaTags(D.me.areas,1)}</p>`:""}
     ${TB.length>1?`<div class="ftabs" role="tablist">${TB.map(x=>`<button type="button" role="tab" class="ftab${x[0]===ft?" on":""}" data-t="${x[0]}" aria-selected="${x[0]===ft}">${x[1]}${x[3]?`<i>${x[3]}</i>`:""}</button>`).join("")}</div>`:""}
     ${TB.map(x=>`<div class="ftp" data-t="${x[0]}"${x[0]===ft?"":" hidden"}>${x[2]}</div>`).join("")}
     <p class="small muted"><a href="#guide">❓ إزاي أستخدم الموقع</a> · ${D.sheetUrl?`<a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">فتح الشيت</a> · `:""}<a href="#" id="logout">خروج</a></p>`;
@@ -2571,17 +2572,28 @@ const grpL=g=>(GRP.find(x=>x[0]===g)||[,""])[1];
 const ROLES=["خادم","أمين مساعد","أمين","أمين عام","أبونا"],AB=()=>!!(D&&D.me&&D.me.role==="أبونا"),isLead=r=>ROLES.indexOf(r)>0,myRank=()=>D.me?(D.me.rank||0):(D.level===2?3:0);
 const srvTitle=(role,g)=>role==="أمين عام"||role==="أبونا"?role:(ROLES.includes(role)?role:"خادم")+(g==="الاتنين"?" جامعيين و+25":g&&g!==OTHER?" "+grpL(g):"");
 const grpHint=`<p class="small muted tm-hint">"خدمة تانية" للي بيخدم برا الاجتماعين (زي المسرح): بياخد كل حاجة الخادم بياخدها، بس مش بيكتب إعلان اجتماع. "مسؤول الرحلات": بيشوف صفحة إدارة الرحلات بس، وهو الوحيد اللي بيأكد الدفع والإلغاء.</p>`;
+// الهيكل الرسمي (كشف توزيع الخدام 2025–2026): مجالات كل خادم ودوره في كل مجال. الاجتماع نفسه ظاهر في المجموعة، فهنا الباقي بس
+const MEET_AREA={"اجتماع جامعيين":1,"اجتماع الربع قرن +25":1};
+const areaTags=(L,skipMeet)=>(L||[]).filter(x=>!(skipMeet&&MEET_AREA[x.a])).map(x=>`<span class="me-tag">${esc(x.a)}${x.r&&x.r!=="خادم"?" · <b>"+esc(x.r)+"</b>":""}</span>`).join("");
+function structPanel(){const S=D.struct||[];if(!S.length)return"";
+  const tot=new Set(S.flatMap(x=>x.p.map(p=>p.n))).size,noAcc=new Set(S.flatMap(x=>x.p.filter(p=>!p.acct).map(p=>p.n))).size;
+  return`<details class="panel st-wrap"><summary><b>🏛️ الهيكل الرسمي للخدمة</b> <span class="muted small">(كشف 2025–2026 · ${tot} خادم${noAcc?` · ${noAcc} لسه مالهمش حساب`:""})</span></summary>
+  <p class="small muted" style="margin:6px 0">التدرج: أمين الخدمة العام ← أمين المجال ← أمين مساعد ← خادم. صندوق الخدمة العامة منفصل عن صناديق الاجتماعات. التعديل من تاب «توزيع الخدام» في الشيت.</p>
+  ${S.map(x=>`<div class="st-area"><h4>${esc(x.a)} <span class="muted small">(${x.p.length})</span></h4><div class="st-ppl">${x.p.map(p=>`<span class="st-p${p.acct===1?"":" st-no"}"${p.acct===1?"":` title="${p.acct===2?"حسابه مش مفعّل":"مالوش حساب خادم على الموقع لسه"}"`}>${esc(p.n.split(" ").slice(0,2).join(" "))}${p.r!=="خادم"?` <i>${esc(p.r)}</i>`:""}${p.acct===1?"":" ○"}</span>`).join("")}</div></div>`).join("")}
+  <p class="small muted" style="margin:6px 0 0">○ = لسه مالوش حساب خادم على الموقع (أو حسابه مش مفعّل).</p></details>`}
 const grpChips=(cur,cls)=>GRP.map(([v,l])=>`<button type="button" class="pt ${cls}" data-g="${v}" aria-pressed="${cur===v}">${esc(l)}</button>`).join("");
 // صفحة الأمناء: الموافقة على الخدام (بالمجموعة والدور في خطوة واحدة) وفتح/قفل الصلاحيات
 function renderTeam(){
   const U=D.users||[],P=D.permNames||[],wait=U.filter(u=>u.status==="مستني"),on=U.filter(u=>u.status==="مقبول"),off=U.filter(u=>u.status!=="مستني"&&u.status!=="مقبول");
   const wa=u=>`<a href="https://wa.me/2${esc(u.phone)}" target="_blank" rel="noopener" dir="ltr">📱 ${esc(u.phone)}</a>`;
   const pend=u=>`<article class="ap-card" data-row="${u.row}"><div class="ap-top"><b>${esc(dn(u))}</b><span class="muted small">${esc(u.at)}</span></div><div class="ap-meta">${wa(u)}${(r=>r&&r.birth?`<span>🎂 ${esc(r.birth)}${age(r.birth)!==""?` · ${age(r.birth)} سنة`:""}</span>`:"")((D.regs||[]).find(r=>normPhone(r.phone)===u.phone))}</div><p class="small muted" style="margin:0">${u.ask&&myRank()>=3?"🙏 <b>طلب من لينك أبونا</b>: لو هو أبونا فعلًا، دوس قبول وهيتفتحله كل حاجة، وبيبدأ بصفحة «الخدمة بالأرقام».":"طلب يبقى خادم. اتأكد إنه خادم فعلًا قبل ما توافق."}</p>
-    <div class="tm-pick"><span>خادم في:</span><div class="tm-perms">${grpChips(u.ask&&myRank()>=3?"الاتنين":"","pg")}</div></div>${grpHint}
-    <div class="tm-pick"${myRank()<3?" hidden":""}><span>الدور:</span><div class="tm-perms">${ROLES.map(r=>`<button type="button" class="pt pr" data-r="${r}" aria-pressed="${r===(u.ask&&myRank()>=3?"أبونا":"خادم")}">${r}</button>`).join("")}</div></div>
-    ${myRank()>=2?`<div class="ap-btns"><button type="button" class="ap-ok ap-acc"${u.ask&&myRank()>=3?">✓ قبول أبونا":" disabled>✓ اختار بيخدم فين الأول"}</button><button type="button" class="ap-no us" data-f="status" data-v="مرفوض">✕ رفض</button></div>`:`<p class="small muted" style="margin:0">القبول للأمين.</p>`}</article>`;
+    ${u.sug&&u.sug.group?`<p class="small ok" style="margin:0">🏛️ في الكشف الرسمي: ${esc(u.sug.role||"خادم")} · ${esc((GRP.find(x=>x[0]===u.sug.group)||[,u.sug.group])[1])}${areaTags(u.areas,1)}</p>`:""}
+    <div class="tm-pick"><span>خادم في:</span><div class="tm-perms">${grpChips(u.ask&&myRank()>=3?"الاتنين":(u.sug&&u.sug.group)||"","pg")}</div></div>${grpHint}
+    <div class="tm-pick"${myRank()<3?" hidden":""}><span>الدور:</span><div class="tm-perms">${ROLES.map(r=>`<button type="button" class="pt pr" data-r="${r}" aria-pressed="${r===(u.ask&&myRank()>=3?"أبونا":(myRank()>=3&&u.sug&&ROLES.includes(u.sug.role)?u.sug.role:"خادم"))}">${r}</button>`).join("")}</div></div>
+    ${myRank()>=2?`<div class="ap-btns"><button type="button" class="ap-ok ap-acc"${u.ask&&myRank()>=3?">✓ قبول أبونا":u.sug&&u.sug.group?">✓ قبول زي الكشف":" disabled>✓ اختار بيخدم فين الأول"}</button><button type="button" class="ap-no us" data-f="status" data-v="مرفوض">✕ رفض</button></div>`:`<p class="small muted" style="margin:0">القبول للأمين.</p>`}</article>`;
   const rk=myRank(),canU=u=>rk>=3||(rk>=2&&!isLead(u.role));
   const card=u=>`<article class="ap-card" data-row="${u.row}"><div class="ap-top"><b>${esc(dn(u))}${isLead(u.role)?` <span class="tm-badge">${esc(u.role)}</span>`:""}</b><span class="muted small">${u.last?"آخر دخول "+esc(u.last):"لسه مدخلش"}</span></div>
+    ${(u.areas||[]).some(x=>!MEET_AREA[x.a])?`<div class="tm-areas">${areaTags(u.areas,1)}</div>`:""}
     ${canU(u)?`<div class="tm-pick"><span>خادم في:</span><div class="tm-perms">${grpChips(u.group,"ug")}</div></div>`:""}
     ${rk>=3?`<div class="tm-pick"><span>الدور:</span><div class="tm-perms">${ROLES.map(r=>`<button type="button" class="pt us" data-f="role" data-v="${r}" aria-pressed="${u.role===r}">${r}</button>`).join("")}</div></div>
     <div class="tm-pick"><span>يقدر يشوف:</span><div class="tm-perms">${P.map(([k,l])=>`<button type="button" class="pt us" data-f="${k}" aria-pressed="${isLead(u.role)||!!u.perms[k]}"${isLead(u.role)?" disabled":""}>${esc(l)}</button>`).join("")}</div></div>`:""}
@@ -2593,6 +2605,7 @@ function renderTeam(){
     ${welcPanel(["srv","spin"])}
     ${wait.map(pend).join("")}
     <section class="panel"><h3>الخدام (${on.length})</h3><p class="small muted" style="margin:0">${GRP.map(([g,l])=>`${esc(l)}: <b>${on.filter(u=>u.group===g).length}</b>`).join(" · ")}${nog.length?` · من غير مجموعة: <b>${nog.length}</b>`:""}<br>${rk>=3?"الأمين العام بيشوف الكل. الأمين بيقبل ويوقف خدام اجتماعه بس، والمساعد بيشوف بس. الخادم بيشوف شغله هو بس، وأي صلاحية تفتحها له.":"إنت شايف خدام اجتماعك بس. الأدوار والصلاحيات للأمين العام."}</p></section>
+    ${structPanel()}
     ${sec("⚠️ لسه من غير مجموعة",nog,1)}
     ${GRP.map(([g,l])=>sec(g==="الاتنين"?"خدام الاجتماعين":g===OTHER?"خدام خدمات تانية (من غير اجتماع)":"خدام "+l,on.filter(u=>u.group===g))).join("")}
     ${on.length?"":`<p class="empty">لسه مفيش خدام. ابعت لينك الخدام أو افتح صلاحية لحد متسجل من تحت.</p>`}
