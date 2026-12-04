@@ -2968,9 +2968,10 @@ function renderAtt(force){
   // التحديث في الخلفية مبيعيدش رسم الصفحة وإنت بتدوّر (كان بيمسح البحث ويهنّج) (MORCOS 27 نوفمبر)
   const key=ATT.meet+"|"+ATT.mode;if(!force&&ATT.drawn===key&&$("att").firstChild)return;ATT.drawn=key;
   clearTimeout(ATT.qt);scStop();
+  setTimeout(()=>{attQBar();attQFlush()},0);
   const seg=`<div class="att-seg">${["جامعيين","+25"].map(m=>`<button type="button" data-m="${m}" aria-pressed="${ATT.meet===m}">اجتماع ${m}</button>`).join("")}</div>
     <div class="att-seg att-md">${[["scan","📷 سكان"],["names","📋 الأسامي"],["qr","📱 QR"],["phone","☎️ رقم"]].map(([k,l])=>`<button type="button" data-md="${k}" aria-pressed="${ATT.mode===k}">${l}</button>`).join("")}</div>`;
-  const tail=`<section class="panel"><div class="att-cnt" id="attCnt">…</div><div id="attList"></div></section>`;
+  const tail=`<div id="attQb"></div><section class="panel"><div class="att-cnt" id="attCnt">…</div><div id="attList"></div></section>`;
   const bind=()=>{$("att").querySelectorAll(".att-seg button[data-m]").forEach(b=>b.onclick=()=>{ATT.meet=b.dataset.m;lsSet("gsyf_att_meet",ATT.meet);renderAtt(1)});
     $("att").querySelectorAll(".att-md button").forEach(b=>b.onclick=()=>{ATT.mode=b.dataset.md;lsSet("gsyf_att_mode",ATT.mode);renderAtt(1)})};
   if(ATT.mode==="qr"){
@@ -3050,7 +3051,7 @@ function scGot(raw){
   if(x&&x.done){scSay("✓ "+x.name+" متسجل قبل كده","old");scBeep(1);return}
   scSay("✓ "+(x?x.name:"حاضر"),"ok");scBeep(1);
   if(x){x.done=true;ATT.cnt=(ATT.cnt||0)+1;const ce=$("attCnt");if(ce)ce.innerHTML=`حضروا النهارده: <b class="num">${ATT.cnt}</b>`}
-  callApi("attMarkC",{t,meet:ATT.meet},r=>{attShowList(r);const k=r.marked;if(k&&!x){scSay((k.already?"✓ "+k.name+" متسجل قبل كده":"✓ "+k.name),k.already?"old":"ok");const y=(ATT.people||[]).find(z=>z.code===k.code);if(y)y.done=true}},
+  attSend("attMarkC",{t,meet:ATT.meet},x?x.name:"(كود متسكان)",x?x.code:"",r=>{attShowList(r);const k=r&&r.marked;if(k&&!x){scSay((k.already?"✓ "+k.name+" متسجل قبل كده":"✓ "+k.name),k.already?"old":"ok");const y=(ATT.people||[]).find(z=>z.code===k.code);if(y)y.done=true}},
     m=>{if(x)x.done=false;SC.last="";scSay("✗ متسجلش"+(x?" "+x.name:"")+": "+m,"bad");scBeep(0)});
 }
 let QRLIB=null;
@@ -3066,6 +3067,7 @@ function attQrTick(){
 }
 function attNamesShow(){
   const q=normAr(($("attQ")||{}).value||""),P=ATT.people||[],box=$("attRes");if(!box)return;
+  const qc=attQ().filter(i=>i.p.meet===ATT.meet&&i.c).map(i=>i.c);P.forEach(x=>{if(qc.includes(x.code))x.done=true});
   // البحث بأي جزء من الاسم (كذا كلمة: "مينا عادل")، والخدام الأول، واللي حضر تحت
   const qs=q.split(" ").filter(Boolean),hit=x=>{const n=x._n||(x._n=normAr(x.name));return qs.every(w=>n.includes(w))};
   // «لسه ما اتسجلوش» (MORCOS 27 نوفمبر): عشان تتأكد إن كل اللي جم اتسجلوا
@@ -3086,7 +3088,7 @@ function attNamesShow(){
   const raw=(($("attQ")||{}).value||"").trim().replace(/\s+/g," ");
   if(raw)box.insertAdjacentHTML("beforeend",`<div class="att-p att-nw"><div><b>${esc(raw)}</b><small>${raw.split(" ").length<2?"اكتب الاسم ثنائي عشان تسجله جديد":"مش في القايمة؟ سجّله حاضر كجديد"}</small></div>${raw.split(" ").length<2?"":`<button type="button" class="ap-ok" id="attNwB">＋ حاضر (جديد)</button>`}</div>`);
   const nb=$("attNwB");if(nb)nb.onclick=()=>{nb.disabled=true;nb.textContent="…";
-    callApi("attNewN",{name:raw,meet:ATT.meet},r=>{attShowList(r);const q2=$("attQ");if(q2){q2.value="";attNamesShow();q2.focus()}
+    attSend("attNewN",{name:raw,meet:ATT.meet},raw+" (جديد)","",r=>{attShowList(r);const q2=$("attQ");if(q2){q2.value="";attNamesShow();q2.focus()}
       const rb=$("attRes");if(rb)rb.insertAdjacentHTML("afterbegin",`<div class="att-p done"><div><b>${esc(raw)}</b><small>جديد</small></div><span class="ok">حاضر ✓</span></div>`)},
       m=>{nb.disabled=false;nb.textContent="＋ حاضر (جديد)";alert("متسجلش: "+m)})};
   // دوسة واحدة = حاضر على طول (من غير ما نستنى السيرفر)، ولو حصلت مشكلة بيرجع ويقولك
@@ -3094,11 +3096,54 @@ function attNamesShow(){
     const card=b.closest(".att-p");card.classList.add("done");b.outerHTML=`<span class="ok">حاضر ✓</span>`;
     const q2=$("attQ");if(q2&&q2.value){setTimeout(()=>{q2.value="";attNamesShow();q2.focus()},350)}
     ATT.cnt=(ATT.cnt||0)+1;const ce=$("attCnt");if(ce)ce.innerHTML=`حضروا النهارده: <b class="num">${ATT.cnt}</b>`;
-    callApi("attMarkC",{code:x.code,meet:ATT.meet},r=>attShowList(r),m=>{x.done=false;ATT.cnt--;attNamesShow();alert("متسجلش "+x.name+": "+m)})});
+    attSend("attMarkC",{code:x.code,meet:ATT.meet},x.name,x.code,r=>attShowList(r),m=>{x.done=false;ATT.cnt--;attNamesShow();alert("متسجلش "+x.name+": "+m)})});
 }
+/* ===== الغياب محفوظ على الموبايل (MORCOS 4 ديسمبر): لو الشيت مش بيقبل يتكتب فيه (مساحة درايف مليانة / مفيش نت)
+   الحضور ميضيعش: بيتحفظ على موبايل الخادم، وبيتبعت لوحده كل نص دقيقة لحد ما يعدّي. الحاجات من يوم فات مبتتبعتش لوحدها
+   (عشان التاريخ ميبقاش غلط)، والخادم يقدر يبعت الأسامي واتساب. */
+const ATTQ_K="gsyf_attq";
+function attQ(){try{return JSON.parse(localStorage.getItem(ATTQ_K)||"[]")||[]}catch(e){return[]}}
+function attQSet(q){try{localStorage.setItem(ATTQ_K,JSON.stringify(q))}catch(e){}attQBar()}
+function attDay(t){return new Date(t).toLocaleDateString("en-GB",{timeZone:"Africa/Cairo"})}
+function attHM(t){return new Date(t).toLocaleTimeString("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit"})}
+// الغلطات دي من البيانات نفسها (مش من الشيت)، فمفيش فايدة نعيد
+function attQBad(m){return /مش لاقيينه|مش QR|اختار الاجتماع|اكتب الاسم|اكتب الرقم|متسجل خلاص|مش متسجل للشخص|غير معروف/.test(String(m||""))}
+function attSend(action,payload,name,code,ok,fail){
+  callApi(action,payload,r=>{ok(r);attQFlush()},m=>{
+    if(attQBad(m)){fail(m);return}
+    const q=attQ(),k=action+"|"+(payload.code||payload.t||payload.name||"")+"|"+payload.meet;
+    if(!q.some(i=>i.k===k&&attDay(i.at)===attDay(Date.now())))q.push({k,a:action,p:payload,n:name,c:code,at:Date.now()});
+    attQSet(q);ok(null)});
+}
+let ATTQ_BUSY=false;
+function attQFlush(){
+  if(ATTQ_BUSY||PREVIEW_DATA||!D||!D.level)return;
+  const q=attQ(),i=q.find(x=>!x.old&&attDay(x.at)===attDay(Date.now()));
+  q.forEach(x=>{if(attDay(x.at)!==attDay(Date.now()))x.old=1});
+  if(!i){if(q.some(x=>x.old))attQSet(q);return}
+  ATTQ_BUSY=true;
+  callApi(i.a,i.p,()=>{ATTQ_BUSY=false;attQSet(attQ().filter(x=>x.k!==i.k||x.at!==i.at));attQFlush();if(location.hash==="#att"&&/^(names|scan)$/.test(ATT.mode))attPeopleLoad(()=>{})},
+    m=>{ATTQ_BUSY=false;if(attQBad(m)){attQSet(attQ().filter(x=>x.k!==i.k||x.at!==i.at));attQFlush()}else attQBar()});
+}
+function attQBar(){
+  const b=$("attQb");if(!b)return;const q=attQ();
+  if(!q.length){b.innerHTML="";return}
+  const old=q.filter(x=>x.old).length,now=q.length-old;
+  b.innerHTML=`<section class="panel" style="border:2px solid #B7791F;background:#FFF8E6;display:flex;flex-direction:column;gap:6px">
+    <b>⏳ ${q.length} حضور محفوظين على موبايلك</b>
+    <span class="small">${now?"الشيت مش بيقبل دلوقتي، فالحضور اتحفظ هنا ومش هيضيع. هيتبعت لوحده أول ما يقبل. متمسحش بيانات المتصفح.":""}${old?(now?"<br>":"")+old+" من يوم فات ومتبعتوش. ابعتهم واتساب للأمين.":""}</span>
+    <span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" id="attQwa" class="small">📤 ابعت الأسامي واتساب</button>${now?`<button type="button" id="attQgo" class="small">↻ جرّب تبعت دلوقتي</button>`:""}${old?`<button type="button" id="attQclr" class="small">🗑 امسح القديم</button>`:""}</span></section>`;
+  $("attQwa").onclick=()=>{const L=attQ(),by={};L.forEach(x=>{const h=attDay(x.at)+" · اجتماع "+x.p.meet;(by[h]=by[h]||[]).push(attHM(x.at)+" "+x.n)});
+    const msg="حضور مستني يتسجل في الشيت:\n"+Object.keys(by).map(h=>"\n"+h+"\n"+by[h].map((l,j)=>(j+1)+". "+l).join("\n")).join("\n");
+    location.href="https://wa.me/?text="+encodeURIComponent(msg)};
+  const g=$("attQgo");if(g)g.onclick=()=>{g.textContent="…";attQFlush()};
+  const c=$("attQclr");if(c)c.onclick=()=>{if(confirm("اتأكدت إنك بعتّ الأسامي القديمة؟"))attQSet(attQ().filter(x=>!x.old))};
+}
+setInterval(()=>{if(attQ().length)attQFlush()},30000);
+window.addEventListener("online",()=>attQFlush());
 function attMsg(t,err){$("attRes").innerHTML=`<p class="${err?"err":"muted"} small" style="margin:0">${esc(t)}</p>`}
 function attShowList(r){
-  if(!$("attCnt"))return;
+  attQBar();if(!r||!$("attCnt"))return;
   ATT.cnt=r.count||0;$("attCnt").innerHTML=`حضروا النهارده: <b class="num">${r.count||0}</b>`;
   $("attList").innerHTML=(r.list||[]).length?(r.list||[]).map(x=>`<div class="row"><div class="d num"><small>${esc(x.at||"")}</small></div><div class="t">${esc(x.name)}${x.isNew?` <span class="small muted">· جديد</span>`:""}</div></div>`).join(""):`<p class="empty">لسه محدش اتسجل.</p>`;
 }
@@ -3112,12 +3157,12 @@ function attFind(phone){
         `<div class="panel att-new"><b>الرقم ده مش موجود في البيانات</b><span class="small muted">لو ده حد جديد، اكتب اسمه ويتسجل حضوره، والأمناء يضيفوه للبيانات بعدين.</span>
         <input id="attNm" placeholder="الاسم ثنائي على الأقل"><button type="button" id="attNewB" class="ap-ok">✓ حاضر (جديد)</button></div>`;
       const nb=$("attNewB");if(nb){$("attNm").focus();nb.onclick=()=>{const name=$("attNm").value.trim();if(name.split(/\s+/).length<2){attMsg("اكتب الاسم ثنائي على الأقل",1);return}
-        nb.disabled=true;nb.textContent="…";callApi("attNew",{phone,name,meet:ATT.meet},r2=>{attShowList(r2);attMsg("✓ اتسجل "+name);attReset()},m=>{nb.disabled=false;nb.textContent="✓ حاضر (جديد)";attMsg(m,1)})}}
+        nb.disabled=true;nb.textContent="…";attSend("attNew",{phone,name,meet:ATT.meet},name+" (جديد)","",r2=>{attShowList(r2);attMsg("✓ اتسجل "+name);attReset()},m=>{nb.disabled=false;nb.textContent="✓ حاضر (جديد)";attMsg(m,1)})}}
       return}
     $("attRes").innerHTML=P.map((x,i)=>x.done?`<div class="att-p done"><div><b>${esc(x.name)}</b><small>${esc(x.meet?"اجتماع "+x.meet:"")}</small></div><span class="ok">حاضر ✓</span></div>`:
       `<div class="att-p"><div><b>${esc(x.name)}</b><small>${esc(x.meet?"اجتماع "+x.meet:"")}</small></div><button type="button" class="ap-ok" data-i="${i}">✓ حاضر</button></div>`).join("");
     $("attRes").querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>{const x=P[+b.dataset.i];b.disabled=true;b.textContent="…";
-      callApi("attMark",{phone,code:x.code,meet:ATT.meet},r2=>{attShowList(r2);x.done=true;b.outerHTML=`<span class="ok">حاضر ✓</span>`;
+      attSend("attMark",{phone,code:x.code,meet:ATT.meet},x.name,x.code,r2=>{attShowList(r2);x.done=true;b.outerHTML=`<span class="ok">حاضر ✓</span>`;
         const card=[...$("attRes").querySelectorAll(".att-p")][+b.dataset.i];if(card)card.classList.add("done");
         if(P.every(y=>y.done))setTimeout(()=>{attMsg("✓ اتسجل "+x.name);attReset()},700)},m=>{b.disabled=false;b.textContent="✓ حاضر";attMsg(m,1)})});
     if(P.length===1&&!P[0].done){const b=$("attRes").querySelector("button");if(b)b.focus()}
