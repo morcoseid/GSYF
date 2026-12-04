@@ -233,6 +233,11 @@ body.youth .chips label:has(input:checked){border-color:var(--gold);background:v
 .mc .mc-pv{max-width:360px}
 .mc .mc-pv .y-meet{margin:0}
 .me-mc{display:block;text-align:center;margin:0 0 4px}
+.y-rl{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
+.y-rl>.ev{padding:10px 0;border-top:1px solid var(--line)}.y-rl>.ev:first-child{border-top:0}
+.y-rl .rl-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.y-rl .rl-h b{display:block}.y-rl .rl-h small{color:var(--muted)}
+.y-rl .rt{flex:none;padding:6px 16px}
+body.mem .hero .acro,body.mem .hero .verse{display:none}body.mem .hero-in{padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:18px}
 .y-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .y-card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
 .y-date{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:var(--navy);color:var(--onnavy);padding:8px 0;line-height:1.1}
@@ -1335,7 +1340,7 @@ function renderHome0(){
     ${lockOpen}
     <section class="y-sec"><h2 class="y-h">الأسبوع ده</h2><div class="y-meets">${meets.map(({w,d,p,cls})=>meetCard(w,d,p,cls)).join("")}</div></section>
     <section class="y-sec"><h2 class="y-h">الجاي خلال شهر ${GM[parse(t).getMonth()]}</h2>${locked?"":surprise+pollCard(locked,pend)+kas}${evList.length?`<div class="y-cards">${evList.slice(0,3).map(evCard).join("")}</div>${evList.length>3?`<details class="y-more"><summary>شوف الكل (${evList.length})</summary><div class="y-cards">${evList.slice(3).map(evCard).join("")}</div></details>`:""}`:!locked&&(surprise||kas)?"":`<p class="empty">مفيش إيفنتات متأكدة دلوقتي، تابعنا قريب 👀</p>`}</section>
-    ${rateLeft.length?`<section class="y-sec"><h2 class="y-h">قيّم</h2><div class="y-cards">${rateLeft.map(e=>`<article class="y-card">${dbox(e.date)}<div class="ev" data-row="${e.row}"><span class="kind">${e.meet||isMeetEv(e)?"اجتماع":"إيفنت"}</span><b>${esc(e.title)}</b>${lsGet("rt_"+e.row+e.title+e.date)?`<span class="ok small">شكرا على رأيك ✓</span>`:`<div class="btns"><button type="button" class="primary rt">${e.meet||isMeetEv(e)?"قيّم الاجتماع":"قيّم الإيفنت"}</button></div>`}</div></article>`).join("")}</div><p class="muted small">التقييم من غير اسم.</p></section>`:""}
+    ${rateLeft.length?`<section class="y-sec"><h2 class="y-h">قيّم</h2><div class="y-rl">${rateLeft.map(e=>`<div class="ev" data-row="${e.row}"><div class="rl-h"><div><b>${esc(e.title)}</b><small>${e.meet||isMeetEv(e)?"اجتماع":"إيفنت"} · ${dl(e.date)}</small></div><button type="button" class="primary rt">قيّم</button></div></div>`).join("")}</div><p class="muted small">التقييم من غير اسم، وبياخد دقيقة.</p></section>`:""}
     ${lockClose}
     ${locked||!showReg?"":regSec}
     <section class="y-follow sm"><div>تابع أخبار الخدمة أول بأول</div>${installBtn()}<div class="soc"><a href="https://www.facebook.com/GSYFmly" target="_blank" rel="noopener">فيسبوك</a><a href="https://www.instagram.com/gsyfamliy" target="_blank" rel="noopener">إنستجرام</a><a href="https://wa.me/201200690490" target="_blank" rel="noopener">واتساب</a></div></section>
@@ -1893,15 +1898,18 @@ function renderFollow(){
   const openF=[...document.querySelectorAll("#follow details[data-fold][open]")].map(d=>d.dataset.fold);
   const fold=(k,title,html,op)=>html?`<details class="fold-p" data-fold="${k}"${op||openF.includes(k)?" open":""}><summary>${title}</summary>${html}</details>`:"";
   // «شغلي» ٣ تابات (MORCOS 27 نوفمبر: «شغلي فيها حاجات كتير»): مطلوب مني / الناس / الخدمة. كله بيترسم، والتاب التانية بس مستخبية
+  // التبسيط (MORCOS 4 ديسمبر): اللي محتاج منك حاجة بس مفتوح فوق، والباقي سطر واحد بيتفتح بدوسة
+  const prepH=prepPanel(fold),mcS=mcSum(),sm=(D.srvMeet||[])[0];
   const T1=`${thuNote()}
     ${evmPanel()}${askQPanel()}
-    ${prepPanel(fold)}
-    ${D.me&&(mine.length||!D.events.some(e=>prepEv(e)&&e.date<=in30p&&mineEv(e)))?`<section class="panel"><h3>تاسكاتي (${mine.length})</h3>${mine.length?mine.map(taskRow).join(""):`<p class="empty">مفيش حاجة عليك دلوقتي 👌</p>`}</section>`:""}
-    ${sayPanel()}
+    ${prepH}
+    ${D.me&&mine.length?`<section class="panel"><h3>تاسكاتي (${mine.length})</h3>${mine.map(taskRow).join("")}</section>`:""}
+    ${D.me&&!mine.length&&!prepH.trim()?`<p class="empty" style="text-align:center">مفيش حاجة عليك دلوقتي 👌</p>`:""}
     <a class="att-go" href="#att">📋 خد الغياب برقم التليفون</a>
-    ${mcPanel()}
-    ${monthNow?monthPanel(ev):""}
-    ${srvMeetPanel()}
+    ${mcS?fold("mc","📣 إعلان الاجتماع الجاي"+(mcS.need?` <span class="late small">لسه ما اتكتبش</span>`:` <span class="ok small">✓ اتكتب</span>`),mcPanel(),mcS.need):""}
+    ${monthNow?fold("mo1","📝 قيّم الخدمة الشهر ده",monthPanel(ev)):""}
+    ${sm?fold("sm","👥 اجتماع الخدام: "+dm(sm.date)+(sm.topic?" · "+esc(sm.topic):""),srvMeetPanel(),-daysAgo(sm.date)<=2):""}
+    ${fold("say","💬 قول للأمناء (مشكلة، قرار، حاجة عملتها)",sayPanel(),!!SAY.k)}
     ${(D.news||[]).filter(n=>n.show==="الخدام").map(n=>`<div class="news">${esc(n.text)}</div>`).join("")}`;
   const T2=`${revPanel()}
     ${can("regs")&&(D.regs||[]).some(r=>r.status==="مستني")?regPanel():""}
@@ -2258,6 +2266,7 @@ function mcPanel(){
     <div class="mc-ch">${ds.map(chip).join("")}</div>
     <p class="mc-when"><b>${esc(w.title)}</b> · ${WD[d.getDay()]} ${d.getDate()} ${GM[d.getMonth()]}</p>${body}</section>`;
 }
+function mcSum(){const S=mcState();if(!S)return null;const f=prog(S.w,S.ds[0]);return {need:!f.topic&&f.status!=="ملغي"}}
 function mcRefresh(){const s=$("mc");if(!s)return;const a=document.activeElement,id=a&&a.id,pos=id&&a.selectionStart;s.outerHTML=mcPanel();mcBind();
   if(id){const x=$(id);if(x){x.focus();try{x.setSelectionRange(pos,pos)}catch(e){}}}}
 function mcBind(){
@@ -2905,7 +2914,7 @@ function v25Panel(ev){const R=(ev||[]).filter(r=>r.target===VOICE25.target);if(!
     <h4>اللي شاغلهم</h4>${bars(cnt(VOICE25.worries,0,1))}<h4>روحيًا</h4>${bars(cnt(VOICE25.spirit,1))}
     ${qs.length?`<details><summary>أسئلة لأبونا (${qs.length})</summary><ul>${qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ul></details>`:""}</section>`}
 // نتيجة تصويت +25 للخدام: العدد بالظبط لكل اختيار
-function pollPanel(){const P=D.poll;if(!P||!P.opts||!P.voters)return "";const mx=Math.max(1,...P.counts);
+function pollPanel(){const P=D.poll;if(!P||!P.opts||!P.voters||(P.id==="p25-guess"&&D.today>"2026-11-15"))return "";const mx=Math.max(1,...P.counts);
   return `<section class="panel v25"><h3>🗳 ${esc(P.q)} (${P.voters} صوّتوا)</h3>${P.opts.map((o,i)=>[o,P.counts[i]]).sort((a,b)=>b[1]-a[1]).map(([o,n])=>`<div class="bar"><span>${esc(o)}</span><i style="width:${Math.round(n/mx*40)}%"></i><b>${n}</b></div>`).join("")}</section>`}
 function renderRatings(){
   const box=$("ratings");if(!RP.d)box.innerHTML='<p class="muted" style="text-align:center;padding:30px">بيحمّل التقييمات…</p>';
@@ -3272,7 +3281,7 @@ function route(){
   $("year").hidden=!!(m||mt||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isW||isG||isAb);$("abouna").hidden=!isAb;$("week").hidden=!isW;$("guide").hidden=!isG;$("trips").hidden=!isTr;$("plan").hidden=!isP;$("admin").hidden=!isA;$("att").hidden=!isAt;$("me").hidden=!isMe;$("ratings").hidden=!isR;$("approve").hidden=!isAp;$("month").hidden=!m;$("back").hidden=!m;$("meet").hidden=!mt;
   $("khadem").hidden=!isK;$("team").hidden=!isT;$("staff").hidden=!!D.level||isK;
   $("home").hidden=!isHome;$("follow").hidden=!isFollow;
-  document.body.classList.toggle("youth",isHome||((isMe||isK)&&!D.level));$("hero").hidden=!isHome;
+  document.body.classList.toggle("youth",isHome||((isMe||isK)&&!D.level));document.body.classList.toggle("mem",!!D.level||regOk());$("hero").hidden=!isHome;
   $("pdfBtn").hidden=!!D.preview||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isG||isAb;
   const w=mt&&D.weekly[+mt[1]-1];
   $("title").textContent=m?"تفاصيل الشهر":w?w.title:isHome?"خدمة الشباب":isTr?"إدارة الرحلات":isFollow?"شغلي":isA?"الإدارة":isAp?"طلبات التسجيل":isK?"أنا خادم":isT?"الخدام":isR?"التقييمات":isMe?"بروفايلي":isAt?"الغياب":isP?"توقع السنة":isW?"تقرير الأسبوع":isG?"دليل الخادم":isAb?"الخدمة بالأرقام":"خطة السنة";
