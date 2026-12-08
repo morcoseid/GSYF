@@ -48,6 +48,8 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
 header h1{font-size:1.6rem}
 header .sub{color:var(--muted);font-size:.9rem}
+body.fpage .wrap>header{display:none}
+.hello small{display:block;color:var(--muted);font-size:.85rem;font-weight:400}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 button,.btn{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:6px 14px;border-radius:8px;cursor:pointer;text-decoration:none}
 button:hover,.btn:hover{border-color:var(--accent)}
@@ -279,6 +281,10 @@ body.youth #staff{text-align:center}
 .y-feat .ok{color:var(--goldhi)}
 .me-btn{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:50;width:46px;height:46px;border-radius:50%;border:1px solid rgba(228,196,126,.6);background:rgba(26,7,6,.82);color:var(--goldhi);font-weight:700;font-size:1.2rem;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.3);backdrop-filter:blur(6px)}
 .me-btn[hidden]{display:none}
+.me-btn.me-in{width:auto;padding:0 16px;border-radius:23px;font-size:1rem;font-family:var(--kufi)}
+.pin-w{position:relative}.pin-w input{padding-left:52px!important}.pin-eye{position:absolute;left:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:1.1rem;padding:6px 8px;cursor:pointer;color:var(--muted)}
+.yl-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0}.yl-links a{font-weight:600}
+.fld input.big-pin{font-size:1.4rem;letter-spacing:.5em;text-align:center}
 .me-btn img,.me-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.me-btn{overflow:hidden;padding:0}
 .me-av{position:relative;border:0;padding:0;cursor:default}.me-pick{cursor:pointer}
 .me-cam{position:absolute;bottom:-2px;left:-2px;width:24px;height:24px;border-radius:50%;background:var(--surface);border:1px solid var(--line);font-size:.75rem;font-style:normal;display:flex;align-items:center;justify-content:center}
@@ -1437,33 +1443,61 @@ const gPick=(cur,nm)=>`<div class="gpick" role="radiogroup">${["شاب","بنت"
 const regOk=()=>!!lsGet("gsyf_reg")&&lsGet("gsyf_reg_st")==="مقبول";
 // حساب الشاب: الموبايل + رقم سري. التوكن بيتحفظ على الموبايل وبيتبعت مع الحجز والبروفايل
 const YT=()=>lsGet("gsyf_ytok")||"";
-function ySave(r){if(r.email)lsSet("gsyf_reg",r.email);if(r.status!==undefined)lsSet("gsyf_reg_st",r.status||"");if(r.tok)lsSet("gsyf_ytok",r.tok);if(r.name)lsSet("gsyf_yname",r.nick||r.name);if(r.nick!==undefined)lsSet("gsyf_ynick",r.nick||"");if(r.gender!==undefined)lsSet("gsyf_ygender",r.gender||"");meBtn()}
+function ySave(r){if(r.phone)lsSet("gsyf_lastph",r.phone);if(r.email)lsSet("gsyf_reg",r.email);if(r.status!==undefined)lsSet("gsyf_reg_st",r.status||"");if(r.tok)lsSet("gsyf_ytok",r.tok);if(r.name)lsSet("gsyf_yname",r.nick||r.name);if(r.nick!==undefined)lsSet("gsyf_ynick",r.nick||"");if(r.gender!==undefined)lsSet("gsyf_ygender",r.gender||"");meBtn()}
 function yOut(){["gsyf_reg","gsyf_reg_st","gsyf_ytok","gsyf_yname","gsyf_ynick","gsyf_ygender","gsyf_yphoto","gsyf_srv"].forEach(k=>lsSet(k,""));setMyBk([]);meBtn()}
-function meBtn(){const b=$("meBtn");if(!b)return;const n=(D&&D.me&&(D.me.nick||D.me.name))||lsGet("gsyf_yname")||"";b.hidden=(!n&&!YT())||!!(D&&D.level);const ph=YT()&&lsGet("gsyf_yphoto");if(ph)b.innerHTML=`<img src="${ph}" alt="">`;else b.textContent=n?n.trim()[0]:"👤"}
+function meBtn(){const b=$("meBtn");if(!b)return;const n=(D&&D.me&&(D.me.nick||D.me.name))||lsGet("gsyf_yname")||"";b.hidden=!!(D&&D.level);const inn=!YT()&&!n;b.classList.toggle("me-in",inn);b.href=inn?"#in":"#me";b.setAttribute("aria-label",inn?"دخول":"بروفايلي");const ph=YT()&&lsGet("gsyf_yphoto");if(ph)b.innerHTML=`<img src="${ph}" alt="">`;else b.textContent=inn?"دخول":n?n.trim()[0]:"👤"}
 const PIN_CK={pin:v=>/^\d{4}$/.test(toEn(v))?"":"الرقم السري لازم 4 أرقام",pin2:(v,f)=>toEn(v)===toEn(f.elements.pin.value)?"":"الرقمين مش زي بعض"};
 // دخول واحد للكل: الخادم اللي الأمين فتح له بيدخل على صفحة الخدام، والشاب على البروفايل بتاعه
-function yLoginForm(box,o){o=o||{};
-  box.innerHTML=`<form class="rgf yl" novalidate><div class="rg-head"><b>ادخل بحسابك</b><span>${esc(o.note||"رقم الموبايل اللي سجلت بيه والرقم السري")}</span></div>
-    <label class="fld"><span>رقم الموبايل</span><input name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" value="${esc(o.phone||"")}"><em></em></label>
-    <label class="fld"><span>الرقم السري (4 أرقام)</span><input name="pin" type="password" inputmode="numeric" maxlength="4" dir="ltr" autocomplete="current-password"><em></em></label>
+// (MORCOS 8 ديسمبر: «الناس بتخرج ومتعرفش تدخل تاني»): الموبايل محفوظ على طول، الرقم السري بيبان بدوسة، ونسيت الرقم بيتغير من نفس المكان
+const pinFld=(nm,lbl,ac)=>`<label class="fld"><span>${lbl}</span><span class="pin-w"><input name="${nm}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" dir="ltr" class="big-pin" autocomplete="${ac}"><button type="button" class="pin-eye" aria-label="اظهر الرقم">👁</button></span><em></em></label>`;
+const pinEyes=f=>f.querySelectorAll(".pin-eye").forEach(b=>b.onclick=()=>{const i=b.previousElementSibling;i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"👁":"🙈"});
+const okLogin=(r,o)=>{if(r.tok)ySave(r);if(r.key){load(r.key,true);return}if(o.done){o.done(r);return}location.hash="me";renderHome()};
+function yLoginForm(box,o){o=o||{};const ph0=o.phone||lsGet("gsyf_lastph")||lsGet("gsyf_kh_phone")||"";
+  box.innerHTML=`<form class="rgf yl" novalidate><div class="rg-head"><b>ادخل بحسابك</b><span>${esc(o.note||"رقم موبايلك والرقم السري (4 أرقام) اللي اخترته وإنت بتسجل")}</span></div>
+    <label class="fld"><span>رقم الموبايل</span><input name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx" value="${esc(ph0)}"><em></em></label>
+    ${pinFld("pin","الرقم السري","current-password")}
     <label class="fld y-em" hidden><span>الإيميل اللي سجلت بيه (مرة واحدة بس)</span><input name="email" type="email" dir="ltr" autocomplete="email"><em></em></label>
     <label class="fld y-bd" hidden><span>تاريخ ميلادك (للتأكيد، مرة واحدة بس)</span><input name="birth" type="date"><em></em></label>
     <button type="submit" class="primary rg-send">دخول</button><p class="msg small"></p>
-    <p class="small" style="margin:0;display:flex;justify-content:space-between"><a href="#" class="y-back">رجوع</a><a href="#" class="y-fgt">نسيت الرقم السري؟</a></p></form>`;
-  const f=box.querySelector("form"),msg=f.querySelector(".msg");
-  f.querySelector(".y-back").onclick=e=>{e.preventDefault();(o.back||renderReg)()};
-  // نسيت الرقم السري: الطلب بيروح للخدام يمسحوه، وبعدها يدخل برقم سري جديد + الإيميل اللي سجل بيه
-  f.querySelector(".y-fgt").onclick=e=>{e.preventDefault();const phone=normPhone(f.elements.phone.value),a=e.target;
-    if(!/^01[0125]\d{8}$/.test(phone)){msg.className="msg small err";msg.textContent="اكتب رقم موبايلك اللي سجلت بيه الأول، وبعدين دوس نسيت الرقم السري";f.elements.phone.focus();return}
-    a.style.pointerEvents="none";msg.className="msg small muted";msg.textContent="بيبعت…";
-    callApi("pinForgot",{phone},r=>{a.style.pointerEvents="";msg.className="msg small ok";
-      msg.textContent=r.noPin?"رقمك السري القديم اتمسح خلاص ✓ اكتب رقم سري جديد (4 أرقام) ودوس دخول، والموقع هيسألك مرة واحدة على الإيميل أو تاريخ الميلاد اللي سجلت بيه.":"✓ طلبك وصل للخدام. أول ما يمسحوا الرقم القديم، ادخل برقم موبايلك واكتب رقم سري جديد، والموقع هيسألك مرة واحدة على الإيميل أو تاريخ الميلاد اللي سجلت بيه."},
-      m=>{a.style.pointerEvents="";msg.className="msg small err";msg.textContent=m})};
+    <p class="small yl-links"><a href="#" class="y-fgt">نسيت الرقم السري؟</a><a href="#" class="y-new">أول مرة؟ سجّل</a></p>
+    ${o.back?`<p class="small" style="margin:0"><a href="#" class="y-back">رجوع</a></p>`:""}</form>`;
+  const f=box.querySelector("form"),msg=f.querySelector(".msg");pinEyes(f);
+  if(ph0&&!o.noFocus)setTimeout(()=>{try{f.elements.pin.focus({preventScroll:true})}catch(e){}},60);
+  const bk=f.querySelector(".y-back");if(bk)bk.onclick=e=>{e.preventDefault();o.back()};
+  f.querySelector(".y-new").onclick=e=>{e.preventDefault();regForm(box)};
+  f.querySelector(".y-fgt").onclick=e=>{e.preventDefault();pinResetForm(box,Object.assign({},o,{phone:normPhone(f.elements.phone.value)}))};
   f.onsubmit=e=>{e.preventDefault();const phone=normPhone(f.elements.phone.value),pin=toEn(f.elements.pin.value).trim();
-    if(!/^01[0125]\d{8}$/.test(phone)||!/^\d{4}$/.test(pin)){msg.className="msg small err";msg.textContent="اكتب رقم موبايلك والرقم السري (4 أرقام)";return}
-    const b=f.querySelector("button");b.disabled=true;msg.className="msg small muted";msg.textContent="بيدخل…";
+    if(!/^01[0125]\d{8}$/.test(phone)){msg.className="msg small err";msg.textContent="اكتب رقم موبايلك صح (11 رقم)";f.elements.phone.focus();return}
+    if(!/^\d{4}$/.test(pin)){msg.className="msg small err";msg.textContent="الرقم السري 4 أرقام";f.elements.pin.focus();return}
+    lsSet("gsyf_lastph",phone);
+    const b=f.querySelector("button[type=submit]");b.disabled=true;msg.className="msg small muted";msg.textContent="بيدخل…";
     const emF=f.elements.email,em=(emF.value.trim()||lsGet("gsyf_reg")||"").toLowerCase();
-    callApi("yLogin",{phone,pin,email:em,birth:f.elements.birth.value},r=>{if(r.needBirth){b.disabled=false;f.querySelector(".y-bd").hidden=false;f.elements.birth.focus();msg.className="msg small muted";msg.textContent="أكّد إنه إنت: اختار تاريخ ميلادك اللي سجلت بيه، والرقم السري اللي كتبته هيبقى رقمك على طول";return}if(r.needEmail){b.disabled=false;f.querySelector(".y-em").hidden=false;emF.focus();msg.className="msg small muted";msg.textContent="أول مرة تدخل: اكتب الإيميل اللي سجلت بيه، والرقم السري اللي كتبته هيبقى رقمك على طول";return}if(r.tok)ySave(r);if(r.key){load(r.key,true);return}if(o.done){o.done(r);return}location.hash="me";renderHome()},m=>{b.disabled=false;msg.className="msg small err";msg.textContent=m})};
+    callApi("yLogin",{phone,pin,email:em,birth:f.elements.birth.value},r=>{if(r.needBirth){b.disabled=false;f.querySelector(".y-bd").hidden=false;f.elements.birth.focus();msg.className="msg small muted";msg.textContent="أكّد إنه إنت: اختار تاريخ ميلادك اللي سجلت بيه، والرقم السري اللي كتبته هيبقى رقمك على طول";return}if(r.needEmail){b.disabled=false;f.querySelector(".y-em").hidden=false;emF.focus();msg.className="msg small muted";msg.textContent="أول مرة تدخل: اكتب الإيميل اللي سجلت بيه، والرقم السري اللي كتبته هيبقى رقمك على طول";return}r.phone=phone;okLogin(r,o)},
+      m=>{b.disabled=false;msg.className="msg small err";msg.innerHTML=esc(m)+(/غلط/.test(m)?` · <a href="#" class="y-fgt2">غيّر الرقم السري</a>`:"");const l=msg.querySelector(".y-fgt2");if(l)l.onclick=ev=>{ev.preventDefault();pinResetForm(box,Object.assign({},o,{phone}))}})};
+}
+// نسيت الرقم السري: الشاب يغيّره بنفسه (تاريخ ميلاده + الإيميل اللي سجل بيه) ويدخل على طول. الخدام: الطلب بيروح للأمين
+function pinResetForm(box,o){o=o||{};
+  box.innerHTML=`<form class="rgf yl" novalidate><div class="rg-head"><b>اعمل رقم سري جديد</b><span>أكّد إنه إنت بتاريخ ميلادك والإيميل اللي سجلت بيهم، واختار رقم جديد وهتدخل على طول</span></div>
+    <label class="fld"><span>رقم الموبايل</span><input name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx" value="${esc(o.phone||lsGet("gsyf_lastph")||"")}"><em></em></label>
+    <label class="fld"><span>تاريخ ميلادك</span><input name="birth" type="date"><em></em></label>
+    <label class="fld"><span>الإيميل اللي سجلت بيه</span><input name="email" type="email" dir="ltr" autocomplete="email" placeholder="name@gmail.com" value="${esc(realEm(lsGet("gsyf_reg")))}"><em></em></label>
+    ${pinFld("pin","الرقم السري الجديد (4 أرقام)","new-password")}
+    <button type="submit" class="primary rg-send">غيّر وادخل</button><p class="msg small"></p>
+    <p class="small yl-links"><a href="#" class="y-back">رجوع للدخول</a></p></form>`;
+  const f=box.querySelector("form"),msg=f.querySelector(".msg");pinEyes(f);
+  f.querySelector(".y-back").onclick=e=>{e.preventDefault();yLoginForm(box,Object.assign({},o,{phone:normPhone(f.elements.phone.value)}))};
+  const asked=()=>{msg.className="msg small ok";msg.innerHTML=`✓ طلبك وصل للأمناء. أول ما يمسحوا الرقم القديم، ادخل برقمك واكتب رقم سري جديد.<br>محتاجه بسرعة؟ كلّمنا واتساب:`;msg.insertAdjacentHTML("beforeend",WA_BTN())};
+  f.onsubmit=e=>{e.preventDefault();const phone=normPhone(f.elements.phone.value),pin=toEn(f.elements.pin.value).trim(),birth=f.elements.birth.value,email=f.elements.email.value.trim().toLowerCase();
+    const bad=(el,t)=>{msg.className="msg small err";msg.textContent=t;el.focus()};
+    if(!/^01[0125]\d{8}$/.test(phone))return bad(f.elements.phone,"اكتب رقم موبايلك صح (11 رقم)");
+    if(!birth)return bad(f.elements.birth,"اختار تاريخ ميلادك");
+    if(!/^\d{4}$/.test(pin))return bad(f.elements.pin,"الرقم السري الجديد 4 أرقام");
+    lsSet("gsyf_lastph",phone);
+    const b=f.querySelector("button[type=submit]");b.disabled=true;msg.className="msg small muted";msg.textContent="بيغيّر…";
+    callApi("pinReset",{phone,birth,email,pin},r=>{if(r.asked){b.hidden=true;asked();return}r.phone=phone;okLogin(r,o)},
+      m=>{b.disabled=false;
+        if(/غير معروف/.test(m)){callApi("pinForgot",{phone},r=>{b.hidden=true;if(r.noPin){msg.className="msg small ok";msg.textContent="رقمك القديم اتمسح خلاص ✓ ارجع للدخول واكتب رقم سري جديد.";return}asked()},x=>{msg.className="msg small err";msg.textContent=x});return}   // السيرفر القديم
+        msg.className="msg small err";msg.textContent=m})};
 }
 const toEn=x=>String(x||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 const normPhone=x=>{let v=toEn(x).replace(/[\s\-().]/g,"");v=v.replace(/^(\+|00)?20(?=1)/,"0");return v};
@@ -1487,8 +1521,10 @@ function regForm(box){
     <label class="fld"><span>اختار رقم سري (4 أرقام) تدخل بيه بعد كده</span><input name="pin" type="text" inputmode="numeric" maxlength="4" dir="ltr" autocomplete="off" placeholder="مثال: 1234"><small class="hint">احفظه، هتدخل بيه برقم موبايلك.</small><em></em></label>
     <label class="fld"><span>الإيميل (لو نسيت الرقم السري بنبعتلك عليه)</span><input name="email" type="email" dir="ltr" autocomplete="email" placeholder="name@gmail.com"><em></em></label>
     <button type="submit" class="primary rg-send">${window._afterReg?"سجّل واحجز مكانك":"سجّل"}</button><p class="msg small"></p>
+    <p class="small yl-links"><a href="#" class="y-have">عندي حساب؟ ادخل</a></p>
     <p class="small muted" style="margin:0">بياناتك بتوصل لخدام الخدمة بس.</p></form>`;
   const f=box.querySelector("form");
+  f.querySelector(".y-have").onclick=e=>{e.preventDefault();yLoginForm(box,{phone:normPhone(f.elements.phone.value),done:window._afterReg?bookAfterAuth:undefined})};
   const RC={name:REG_CHECK.name,birth:REG_CHECK.birth,phone:REG_CHECK.phone,pin:PIN_CK.pin,email:v=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.trim())?"":(v.trim()?"الإيميل مش مظبوط":"اكتب إيميلك (بنحتاجه لو نسيت الرقم السري)")};
   const check=(n,show)=>{const el=f.elements[n],e=RC[n](el.value,f),fl=el.closest(".fld");if(show||fl.classList.contains("touched")){fl.querySelector("em").textContent=e;fl.classList.toggle("bad",!!e);fl.classList.toggle("good",!e&&!!el.value)}return !e};
   Object.keys(RC).forEach(n=>{const el=f.elements[n];el.addEventListener("blur",()=>{el.closest(".fld").classList.add("touched");check(n)});el.addEventListener("input",()=>check(n))});
@@ -1497,10 +1533,10 @@ function regForm(box){
     const msg=f.querySelector(".msg");if(!ok){msg.className="msg small err";msg.textContent="صلّح الخانات اللي باللون الأحمر";(f.querySelector(".bad input")||{focus(){}}).focus();return}
     const btn=f.querySelector(".rg-send"),em=f.elements.email.value.trim().toLowerCase();btn.disabled=true;msg.className="msg small muted";msg.textContent="بيتبعت…";
     callApi("register",{name:f.elements.name.value.trim().replace(/\s+/g," "),birth:f.elements.birth.value,phone:normPhone(f.elements.phone.value),email:em,pin:toEn(f.elements.pin.value),gender:f.elements.gender.value},
-      r=>{lsSet("gsyf_reg",(r&&r.email)||em);lsSet("gsyf_reg_st",r&&r.status||"مستني");if(r&&r.tok)ySave(r);
+      r=>{lsSet("gsyf_lastph",normPhone(f.elements.phone.value));lsSet("gsyf_reg",(r&&r.email)||em);lsSet("gsyf_reg_st",r&&r.status||"مستني");if(r&&r.tok)ySave(r);
         if(window._afterReg&&r&&r.tok){bookAfterAuth();return}
         renderHome();setTimeout(()=>{const x=$("regSec");if(x)x.scrollIntoView({block:"center"})},50)},
-      e=>{btn.disabled=false;msg.className="msg small err";msg.textContent=e})};
+      e=>{btn.disabled=false;if(/متسجل قبل كده/.test(e)){yLoginForm(box,{phone:normPhone(f.elements.phone.value),note:"رقمك متسجل عندنا خلاص 👍 ادخل بالرقم السري بتاعك",done:window._afterReg?bookAfterAuth:undefined});return}msg.className="msg small err";msg.textContent=e})};
 }
 // الأعضاء المقبولين مبيظهرلهمش قسم التسجيل، فكان حجزهم مبيتحدثش من السيرفر وبيفضل القديم على الموبايل (زي "مستني الدفع" أو "انتظار" بعد ما اتأكد).
 // دلوقتي بيتجاب كل مرة الصفحة تفتح (ومرة كل دقيقة بالكتير) (MORCOS 20 نوفمبر)
@@ -1513,11 +1549,11 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function renderReg(){
   const box=$("regBox");if(!box){syncMine();return}const em=lsGet("gsyf_reg");
   if(em){const st0=REG_ST[lsGet("gsyf_reg_st")]||["…","بنشوف…"];
-    box.innerHTML=`<div class="rg-st"><span class="rg-ic">${st0[0]}</span><div><b>حالة طلبك</b><div class="muted small" dir="ltr">${esc(realEm(em))}</div><div class="rg-msg">${st0[1]}</div></div></div>${lsGet("gsyf_reg_st")!=="مقبول"?`<p class="small" style="margin:0">للمتابعة تواصل معانا على واتساب الخدمة:</p>${WA_BTN()}`:""}<div class="btns">${YT()?`<a class="btn primary" href="#me">👤 بروفايلي</a>`:`<button type="button" class="primary small rg-pin">ادخل بحسابك</button>`}<button type="button" class="rg-out small">خروج</button></div>${YT()&&!lsGet("gsyf_ynick")&&!lsGet("gsyf_nick_skip")?`<p class="small" style="margin:0">💡 الناس بتعرفك باسم تاني غير اسمك الرسمي؟ <a href="#me">ضيفه من بروفايلك</a></p>`:""}${YT()?"":`<p class="small muted" style="margin:0">ادخل برقم موبايلك واختار رقم سري، ويبقى ليك بروفايل محدش يدخله غيرك.</p>`}`;
-    box.querySelector(".rg-out").onclick=()=>{yOut();renderHome()};
+    box.innerHTML=`<div class="rg-st"><span class="rg-ic">${st0[0]}</span><div><b>حالة طلبك</b><div class="muted small" dir="ltr">${esc(realEm(em))}</div><div class="rg-msg">${st0[1]}</div></div></div>${lsGet("gsyf_reg_st")!=="مقبول"?`<p class="small" style="margin:0">للمتابعة تواصل معانا على واتساب الخدمة:</p>${WA_BTN()}`:""}<div class="btns">${YT()?`<a class="btn primary" href="#me">👤 بروفايلي</a>`:`<button type="button" class="primary small rg-pin">ادخل بحسابك</button>`}</div>${YT()&&!lsGet("gsyf_ynick")&&!lsGet("gsyf_nick_skip")?`<p class="small" style="margin:0">💡 الناس بتعرفك باسم تاني غير اسمك الرسمي؟ <a href="#me">ضيفه من بروفايلك</a></p>`:""}${YT()?"":`<p class="small muted" style="margin:0">ادخل برقم موبايلك واختار رقم سري، ويبقى ليك بروفايل محدش يدخله غيرك.</p>`}`;
     const pb=box.querySelector(".rg-pin");if(pb)pb.onclick=()=>yLoginForm(box);
-    callApi("regStatus",{email:em,tok:YT()},r=>{if(r.key&&!D.level){load(r.key,true);return}const was=regOk();lsSet("gsyf_reg_st",r.status||"");
-      if(!r.status){lsSet("gsyf_reg","");renderHome();return}
+    callApi("regStatus",{email:em,tok:YT()},r=>{if(r.key&&!D.level){load(r.key,true);return}if(r.email)lsSet("gsyf_reg",r.email);
+      if(!r.status){if(!YT()){lsSet("gsyf_reg","");lsSet("gsyf_reg_st","");renderHome()}return}   // الحساب اللي داخل بالرقم السري ما يتنسيش أبدًا لوحده
+      const was=regOk();lsSet("gsyf_reg_st",r.status);
       const first=!BK_SYNC;BK_SYNC=true;
       if(setMyBk(r.mine)||was!==regOk()||first){renderHome();return}
       const st=REG_ST[r.status];if(st){box.querySelector(".rg-ic").textContent=st[0];box.querySelector(".rg-msg").textContent=st[1]}},()=>{if(!BK_SYNC){BK_SYNC=true;renderHome()}});
@@ -1629,6 +1665,7 @@ function renderMe(){
   const real=(p&&p.name)||(sv&&sv.name)||"",nick=p?p.nick||"":sv?sv.nick||"":lsGet("gsyf_ynick")||"";
   const name=nick||real||lsGet("gsyf_yname")||"",gen=p?p.gender||"":(sv&&sv.gender)||lsGet("gsyf_ygender")||"";
   const photo=tok?(p?p.photo||"":lsGet("gsyf_yphoto")||""):"";
+  if(!sv&&!tok&&!D.level){box.innerHTML=`<section class="panel" id="inBox"></section>`;const ib=box.querySelector("#inBox");yLoginForm(ib,{done:()=>{location.hash="me";renderMe()},back:()=>{location.hash="home"}});return}
   if(!sv&&!tok){box.innerHTML=`<section class="panel"><h3>إنت داخل بالباسورد المشترك</h3><p class="muted" style="margin:0">البروفايل لكل واحد بحسابه. اخرج وادخل برقم موبايلك والرقم السري.</p><div class="btns"><button type="button" class="me-out">خروج</button></div></section>`;box.querySelector(".me-out").onclick=logout;return}
   const role=sv?srvTitle(sv.role,sv.group):p&&p.servant?srvTitle(p.servant,p.group):gen,st=p?p.status:lsGet("gsyf_reg_st")||"";
   const today=D.today,bk=(p&&p.bookings)||[],up=bk.filter(b=>!b.date||b.date>=today),past=bk.filter(b=>b.date&&b.date<today);
@@ -1642,15 +1679,16 @@ function renderMe(){
       :`<p class="muted" style="text-align:center;padding:16px">بيحمّل بياناتك…</p>`):""}
     ${!ok?`<p class="small muted" style="text-align:center;margin:0">مواعيد الاجتماعات هتتفتح لك أول ما طلبك يتقبل. الرحلات تقدر تحجزها من دلوقتي.</p>`:""}
     ${sv&&mcMeets().length?`<a class="btn primary me-mc" href="#follow" onclick="lsSet('gsyf_ftab','me');setTimeout(()=>{const x=$('mc');x&&x.scrollIntoView({behavior:'smooth'})},150)">📣 اكتب إعلان الاجتماع الجاي</a>`:""}
-    <div class="btns">${sv?`<a class="btn" href="#follow">شغلي</a>`:`<a class="btn" href="#home">الصفحة الرئيسية</a>`}<button type="button" class="me-out">خروج</button></div>`;
+    <div class="btns">${sv?`<a class="btn" href="#follow">شغلي</a>`:`<a class="btn" href="#home">الصفحة الرئيسية</a>`}</div>
+    <p class="small muted" style="text-align:center;margin:18px 0 0">الموقع فاكرك على الموبايل ده، مش محتاج تخرج. <a href="#" class="me-out">خروج من الحساب</a></p>`;
   if(tok)bindPhoto(box,tok);
   const qb=box.querySelector(".me-qrb");if(qb)qb.onclick=()=>{const c=lsGet("gsyf_mq_"+tok.slice(2,13));if(c){mqShow(c,nick||real.split(" ")[0]);return}qb.disabled=true;qb.textContent="…";
     callApi("myQr",{tok},r=>{qb.disabled=false;qb.textContent="اعرض الكود";lsSet("gsyf_mq_"+tok.slice(2,13),r.t);lsSet("gsyf_mq",r.t);mqShow(r.t,nick||real.split(" ")[0])},m=>{qb.disabled=false;qb.textContent="اعرض الكود";alert(m)})};
   if(p&&lsGet("gsyf_ggo")){lsSet("gsyf_ggo","");const g=box.querySelector(".me-p25");if(g)setTimeout(()=>g.scrollIntoView({behavior:"smooth",block:"center"}),200)}
   if(tok&&p){meData(box.querySelector(".me-data"),tok,p);bindAsk(box,tok,p);const md=box.querySelector("#md");if(md)mdLoad(md,tok,p)}
-  box.querySelector(".me-out").onclick=()=>{if(!confirm("تخرج من حسابك؟"))return;MEP=null;if(D.level)logout();else{yOut();location.hash="home";renderHome()}};
+  box.querySelector(".me-out").onclick=e=>{e.preventDefault();if(!confirm("تخرج من حسابك؟\nعلشان تدخل تاني هتحتاج رقم موبايلك والرقم السري."))return;MEP=null;if(D.level)logout();else{yOut();location.hash="home";renderHome()}};
   if(tok&&!p)callApi("profile",{tok},r=>{if(r.key&&!D.level){load(r.key,true);return}MEP={tok,me:r.me};ySave({name:r.me.name,nick:r.me.nick||"",gender:r.me.gender||"",status:r.me.status});lsSet("gsyf_yphoto",r.me.photo||"");meBtn();setMyBk(r.me.bookings||[]);if(location.hash==="#me")renderMe()},
-    m=>{if(/ادخل/.test(m)){yOut();location.hash="home";renderHome();return}box.insertAdjacentHTML("beforeend",`<p class="err small">${esc(m)}</p>`)});
+    m=>{if(/ادخل/.test(m)){yOut();box.innerHTML=`<section class="panel" id="inBox"></section>`;yLoginForm(box.querySelector("#inBox"),{note:"رقمك السري اتغير، ادخل بالرقم الجديد",done:()=>{location.hash="me";renderMe()}});return}box.insertAdjacentHTML("beforeend",`<p class="err small">${esc(m)}</p>`)});
 }
 
 /* ================= المتابعة (للخدام) ================= */
@@ -1917,7 +1955,6 @@ function renderFollow(){
     ${invPanel()}
     ${p25Panel()}`;
   const T3=`${bkSee()?`<a class="att-go" href="#trips">🚌 إدارة الرحلات والحجوزات</a>`:""}
-    <a class="fc-go" href="#plan">📅 توقع أنشطة السنة الجاية</a>
     ${can("tasks")&&!D.me?allTasks:""}
     ${can("tasks")&&D.me?fold("all","📋 كل التاسكات المفتوحة ("+(late.length+now.length)+")",allTasks):""}
     ${v25Panel(ev)}
@@ -1932,10 +1969,10 @@ function renderFollow(){
   const TB=[["me","📌 مطلوب مني",T1,mine.length+evmLeft()],["ppl","👥 الناس",T2,nP],["srv","⛪ الخدمة",T3,0]].filter(x=>x[2].replace(/\s+/g,""));
   const ft=TB.some(x=>x[0]===lsGet("gsyf_ftab"))?lsGet("gsyf_ftab"):TB[0][0];
   $("follow").innerHTML=`
-    ${D.me?`<p class="hello">أهلاً ${esc(D.me.nick||D.me.name.split(" ")[0])} 👋 <span class="me-tag">${esc(srvTitle(D.me.role,D.me.group))}</span></p>`:""}
+    ${D.me?`<p class="hello">أهلاً ${esc(D.me.nick||D.me.name.split(" ")[0])} 👋 <span class="me-tag">${esc(srvTitle(D.me.role,D.me.group))}</span><small>${esc($("heroDate").textContent)}</small></p>`:""}
     ${TB.length>1?`<div class="ftabs" role="tablist">${TB.map(x=>`<button type="button" role="tab" class="ftab${x[0]===ft?" on":""}" data-t="${x[0]}" aria-selected="${x[0]===ft}">${x[1]}${x[3]?`<i>${x[3]}</i>`:""}</button>`).join("")}</div>`:""}
     ${TB.map(x=>`<div class="ftp" data-t="${x[0]}"${x[0]===ft?"":" hidden"}>${x[2]}</div>`).join("")}
-    <p class="small muted"><a href="#guide">❓ إزاي أستخدم الموقع</a> · ${D.sheetUrl?`<a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">فتح الشيت</a> · `:""}<a href="#" id="logout">خروج</a></p>`;
+    <p class="small muted"><a href="#guide">❓ إزاي أستخدم الموقع</a> · ${D.sheetUrl?`<a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">فتح الشيت</a> · `:""}<a href="#me">بروفايلي</a></p>`;
   $("follow").querySelectorAll(".ftab").forEach(b=>b.onclick=()=>{lsSet("gsyf_ftab",b.dataset.t);$("follow").querySelectorAll(".ftab").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});$("follow").querySelectorAll(".ftp").forEach(p=>p.hidden=p.dataset.t!==b.dataset.t);window.scrollTo(0,0)});
   const F=$("follow"),fail=b=>m=>{b.disabled=false;b.textContent=m};
   openEv.forEach(r=>{const d=F.querySelector(`details[data-ev="${r}"]`);if(d)d.open=true});
@@ -1949,7 +1986,6 @@ function renderFollow(){
     const done=regAccept(r,b);callApi("regDecide",{row:r.row,email:r.email,status:b.dataset.v},x=>{done(x);renderFollow()},fail(b))});
   welcBind(F,renderFollow);
   aiBind();mcBind();prepBind(F,renderFollow);sayBind(F,renderFollow);invBind(F);evmBind(F);aqBind(F);aflBind(F);p25Bind(F);revBind(F);
-  $("logout").onclick=e=>{e.preventDefault();logout()};
 }
 
 /* ================= رسايل تقييم الاجتماع (MORCOS 27 نوفمبر): رسالة واتساب باسم كل واحد حضر اجتماع +25 بس (من الحضور)، بتفتح التقييم على طول ================= */
@@ -3312,10 +3348,11 @@ function route(){
   if(h==="info"){infShow();h=D.level?"follow":"home"}   // لينك تجميع البيانات: الفورم فوق كل حاجة، من غير دخول (MORCOS 1 ديسمبر)
   if(h==="data"){lsSet("gsyf_dgo","1");h="me";try{history.replaceState(null,"","#me")}catch(e){}}                       // لينك «كمّل بياناتك» اللي بيتبعت واتساب
   if(h==="plus25"||h==="alex"||h==="vote"||h==="rate")h="home";   // #rate = التقييم في الصفحة الرئيسية، للشباب والخدام (MORCOS 27 نوفمبر)                 // لينكات الإعلانات بتفتح الصفحة الرئيسية                                    // رابط تنزيل الأبلكيشن
-  if(h==="khadem")h=D.level?"me":"home";                  // مفيش تسجيل خدام لوحده: الكل بيسجل من الصفحة الرئيسية
+  if(h==="khadem")h=D.level?"me":"home";
+  if(h==="in"&&D.level)h="me";                  // مفيش تسجيل خدام لوحده: الكل بيسجل من الصفحة الرئيسية
   if(!D.level&&h==="abouna")h="servant";                  // لينك أبونا قبل ما يدخل: نفس تسجيل الخدام بكلام لأبونا
   if(h==="abouna"&&D.level&&!AB()&&myRank()<3)h="follow";
-  if(!D.level)h=h==="me"&&YT()?"me":h==="servant"?"servant":"home";   // servant = لينك الخدام (تسجيل + طلب، والأمين بيوافق)               // الشباب بيشوفوا صفحتهم وبروفايلهم بس
+  if(!D.level)h=h==="me"||h==="in"?"me":h==="servant"?"servant":"home";   // #in = صفحة الدخول (زرار «دخول» فوق)   // servant = لينك الخدام (تسجيل + طلب، والأمين بيوافق)               // الشباب بيشوفوا صفحتهم وبروفايلهم بس
   else if(!h)h=AB()?"abouna":tripsOnly()?"trips":"follow";   // أبونا: بيبدأ بصفحة الأرقام، وكل حاجة تانية مفتوحة له
   if(D.level&&tripsOnly()&&!["trips","me"].includes(h))h="trips";   // مسؤول الرحلات: صفحة الرحلات وبروفايله بس، من غير أي حاجة تانية
   if(h==="trips"&&D.level&&!bkSee())h="follow";
@@ -3324,8 +3361,8 @@ function route(){
   if(D.level===1&&!["follow","home","me","approve","att","servant","plan","trips","guide"].includes(h))h="follow";   // الخادم بيشوف شغله والشباب وبروفايله بس
   const m=/^m-(\d{4}-\d{2})$/.exec(h), mt=/^meet-(\d+)$/.exec(h), isHome=h==="home", isFollow=h==="follow", isAp=h==="approve", isK=h==="servant", isT=h==="team", isR=h==="ratings", isMe=h==="me", isA=h==="admin", isAt=h==="att", isP=h==="plan", isTr=h==="trips", isW=h==="week", isG=h==="guide", isAb=h==="abouna";
   $("year").hidden=!!(m||mt||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isW||isG||isAb);$("abouna").hidden=!isAb;$("week").hidden=!isW;$("guide").hidden=!isG;$("trips").hidden=!isTr;$("plan").hidden=!isP;$("admin").hidden=!isA;$("att").hidden=!isAt;$("me").hidden=!isMe;$("ratings").hidden=!isR;$("approve").hidden=!isAp;$("month").hidden=!m;$("back").hidden=!m;$("meet").hidden=!mt;
-  $("khadem").hidden=!isK;$("team").hidden=!isT;$("staff").hidden=!!D.level||isK;
-  $("home").hidden=!isHome;$("follow").hidden=!isFollow;
+  $("khadem").hidden=!isK;$("team").hidden=!isT;$("staff").hidden=!!D.level||isK||isMe||!!YT();   // اللي داخل بحسابه مش محتاج الفورم ده (الخادم بيدخل من نفس «دخول» فوق)
+  $("home").hidden=!isHome;$("follow").hidden=!isFollow;document.body.classList.toggle("fpage",isFollow&&!!D.me);
   document.body.classList.toggle("youth",isHome||((isMe||isK)&&!D.level));document.body.classList.toggle("mem",!!D.level||regOk());$("hero").hidden=!isHome;
   $("pdfBtn").hidden=!!D.preview||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isG||isAb;
   const w=mt&&D.weekly[+mt[1]-1];
@@ -3366,7 +3403,7 @@ function start(data){
   $("previewNote").hidden=!D.preview;$("pdfBtn").hidden=!!D.preview;
   $("staff").hidden=!!D.level;
   document.querySelector("footer span").hidden=!D.level;
-  if(D.sheetUrl){$("sheetLink").href=D.sheetUrl;$("sheetLink").hidden=false}
+  
   $("pdfBtn").onclick=()=>window.print();
   $("back").onclick=()=>{location.hash="year"};
   if(!startedOnce){startedOnce=true;bindLogin($("login"),$("lgPhone"),$("pw"),$("loginMsg"))}
