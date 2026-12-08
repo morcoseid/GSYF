@@ -2044,7 +2044,7 @@ function aflPanel(){if(!D||!D.afl||!D.level)return "";
   const mineName=x=>n2(x)===AFL.me;
   let who=AFL.all?(srvs.includes(AFL.who)?AFL.who:(srvs.find(mineName)!==undefined&&!AFL.who?srvs.find(mineName):"*")):"";
   let L=AFL.all&&who!=="*"?R.filter(r=>(r.srv||"")===who):R;
-  const F={"":["كل الحالات",()=>true],nw:["🆕 جداد",r=>r.src==="a"],todo:["لسه متكلمش",r=>!r.sent],grp:["🔐 مستوفي الجروب",r=>p25Ok(r)&&!r.grp],noacc:["📝 معندوش حساب",r=>r.meet==="الربع قرن"&&!r.acc]};
+  const F={"":["كل الحالات",()=>true],nw:["🆕 جداد",r=>r.src==="a"],todo:["لسه متكلمش",r=>!r.sent],grp:["🔐 مستوفي الجروب",r=>p25Ok(r)&&!r.grp],noacc:["📝 معندوش حساب",r=>r.meet==="الربع قرن"&&!r.acc],fix:["⚠️ بياناته محتاجة تتأكد",r=>r.code&&(!r.conf||r.inc)],nosrv:["👤 من غير خادم",r=>!r.srv]};
   const f=F[AFL.f]?AFL.f:"";L=L.filter(F[f][1]);
   const q=normAr(toEn(AFL.q||"")).trim();if(q)L=L.filter(r=>normAr(r.name+" "+(r.nick||"")).includes(q)||String(r.phone).includes(q));
   const sel=r=>{const S=(AFL.srvs||[]).filter(s=>(s.group===r.meet||s.group==="الاتنين")&&(!r.g||!s.g||s.g===r.g)&&n2(s.name)!==n2(r.srv));
