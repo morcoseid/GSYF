@@ -1674,7 +1674,7 @@ function renderMe(){
   const real=(p&&p.name)||(sv&&sv.name)||"",nick=p?p.nick||"":sv?sv.nick||"":lsGet("gsyf_ynick")||"";
   const name=nick||real||lsGet("gsyf_yname")||"",gen=p?p.gender||"":(sv&&sv.gender)||lsGet("gsyf_ygender")||"";
   const photo=tok?(p?p.photo||"":lsGet("gsyf_yphoto")||""):"";
-  if(!sv&&!tok&&!D.level){box.innerHTML=`<section class="panel" id="inBox"></section>`;const ib=box.querySelector("#inBox");yLoginForm(ib,{done:()=>{location.hash="me";renderMe()},back:()=>{location.hash="home"}});return}
+  if(!sv&&!tok&&!D.level){box.innerHTML=`<section class="panel" id="inBox"></section>`;const ib=box.querySelector("#inBox");yLoginForm(ib,{done:()=>{location.hash="me";renderMe()},back:()=>{location.hash="home"}});if(lsGet("gsyf_jgo")){lsSet("gsyf_jgo","");regForm(ib)}return}
   if(!sv&&!tok){box.innerHTML=`<section class="panel"><h3>إنت داخل بالباسورد المشترك</h3><p class="muted" style="margin:0">البروفايل لكل واحد بحسابه. اخرج وادخل برقم موبايلك والرقم السري.</p><div class="btns"><button type="button" class="me-out">خروج</button></div></section>`;box.querySelector(".me-out").onclick=logout;return}
   const role=sv?srvTitle(sv.role,sv.group):p&&p.servant?srvTitle(p.servant,p.group):gen,st=p?p.status:lsGet("gsyf_reg_st")||"";
   const today=D.today,bk=(p&&p.bookings)||[],up=bk.filter(b=>!b.date||b.date>=today),past=bk.filter(b=>b.date&&b.date<today);
@@ -1958,7 +1958,7 @@ function renderFollow(){
     ${sm?fold("sm","👥 اجتماع الخدام: "+dm(sm.date)+(sm.topic?" · "+esc(sm.topic):""),srvMeetPanel(),-daysAgo(sm.date)<=2):""}
     ${fold("say","💬 قول للأمناء (مشكلة، قرار، حاجة عملتها)",sayPanel(),!!SAY.k)}
     ${(D.news||[]).filter(n=>n.show==="الخدام").map(n=>`<div class="news">${esc(n.text)}</div>`).join("")}`;
-  const T2=`${revPanel()}
+  const T2=`${linkPanel(fold)}${revPanel()}
     ${can("regs")&&(D.regs||[]).some(r=>r.status==="مستني")?regPanel():""}
     ${aflPanel()}
     ${invPanel()}
@@ -1994,7 +1994,7 @@ function renderFollow(){
   F.querySelectorAll(".rgd").forEach(b=>b.onclick=()=>{const r=(D.regs||[]).find(x=>x.row===+b.dataset.row);b.disabled=true;
     const done=regAccept(r,b);callApi("regDecide",{row:r.row,email:r.email,status:b.dataset.v},x=>{done(x);renderFollow()},fail(b))});
   welcBind(F,renderFollow);
-  aiBind();mcBind();prepBind(F,renderFollow);sayBind(F,renderFollow);invBind(F);evmBind(F);aqBind(F);aflBind(F);p25Bind(F);revBind(F);
+  aiBind();mcBind();prepBind(F,renderFollow);sayBind(F,renderFollow);invBind(F);evmBind(F);aqBind(F);lkBind(F);aflBind(F);p25Bind(F);revBind(F);
 }
 
 /* ================= رسايل تقييم الاجتماع (MORCOS 27 نوفمبر): رسالة واتساب باسم كل واحد حضر اجتماع +25 بس (من الحضور)، بتفتح التقييم على طول ================= */
@@ -2002,13 +2002,27 @@ function evmMsg(r){const b=r.g==="بنت",f=String(r.nick||"").trim()||String(r.
   return `مساء الخير يا ${f} 🤍\n${b?"فرحنا بيكي":"فرحنا بيك"} النهارده، ومستنيينك الجمعة الجاية 🙏\n\nمن اللينك ده 👇\n⭐ ${b?"قوليلنا":"قولنا"} رأيك\n❓ ${b?"ابعتي":"ابعت"} سؤالك لأبونا\n📲 ${b?"ادخلي":"ادخل"} جروبنا\n\n${SITE}#n25`}
 const evmLeft=()=>{const M=D.evMsg;return M&&M.rows?M.rows.filter(r=>!r.srv&&r.phone&&!r.sent).length:0};
 // أسئلة لأبونا (من غير اسم): الأمين العام وأمناء ومساعدين +25. «اتناقش» علامة مشتركة
-function askQPanel(){const A=D.askQ;if(!A)return "";const R=A.rows||[],open=R.filter(r=>!r.done);
-  const row=r=>`<div class="rm-r${r.done?" done":""}" data-r="${r.row}"><div style="flex:1"><div style="white-space:pre-wrap">${esc(r.q)}</div><small class="muted">${esc(r.at)}${r.done?" · اتناقش":""}</small></div><button type="button" class="small aq-d">${r.done?"↩︎":"✓ اتناقش"}</button></div>`;
-  return `<section class="panel inv" id="aq"><h3>❓ أسئلة لأبونا (${open.length} جديد)</h3><p class="small muted" style="margin:0 0 6px">من غير أسامي. اللينك اللي بيتبعت للشباب: <span dir="ltr">${esc(SITE)}#n25</span></p>
-    ${open.length?open.map(row).join(""):`<p class="empty">لسه مفيش أسئلة جديدة.</p>`}
-    ${R.length>open.length?`<details><summary class="small muted" style="cursor:pointer">اللي اتناقش (${R.length-open.length})</summary>${R.filter(r=>r.done).map(row).join("")}</details>`:""}</section>`}
-function aqBind(F){const b=F.querySelector("#aq");if(!b)return;b.querySelectorAll(".aq-d").forEach(x=>x.onclick=()=>{const rw=+x.closest(".rm-r").dataset.r,r=(D.askQ.rows||[]).find(y=>y.row===rw);if(!r)return;const old=r.done;r.done=old?"":"دلوقتي";renderFollow();
-  callApi("askQDone",{row:rw,undo:!!old},()=>{},m=>{r.done=old;renderFollow();alert(m)})})}
+// لينكات للشباب (أبانوب 9 ديسمبر): التسجيل في الأبلكيشن + البيانات من غير دخول، بدوسة واتساب أو نسخ
+const LINKS=()=>[["join","📲 لينك التسجيل في الأبلكيشن",`سجّل على أبلكيشن خدمة الشباب (دقيقة واحدة) 👇\n${SITE}#join\n\nهتلاقي فيه مواعيد الاجتماعات والرحلات والحجز، وتقدر تنزّله على موبايلك 📲`],
+  ["info","📝 لينك البيانات (من غير تسجيل)",`ممكن تملا بياناتك هنا؟ دقيقة واحدة ومن غير تسجيل 🙏\n${SITE}#info`]];
+function linkPanel(fold){if(!D||!D.level)return "";
+  return fold("lk","🔗 لينكات تبعتها للشباب",`<section class="panel lk">${LINKS().map(([k,t,m])=>`<div class="rm-r"><div style="flex:1"><b>${t}</b><div class="small muted" dir="ltr" style="text-align:right">${SITE}#${k}</div></div><a class="af-b af-wa" href="https://wa.me/?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">💬 واتساب</a><button type="button" class="small lk-c" data-k="${k}">📋 انسخ</button></div>`).join("")}</section>`)}
+function lkBind(F){F.querySelectorAll(".lk-c").forEach(b=>b.onclick=()=>{const m=(LINKS().find(x=>x[0]===b.dataset.k)||[])[2]||"";const ok=()=>{b.textContent="✓ اتنسخ";setTimeout(()=>b.textContent="📋 انسخ",1500)};
+  try{navigator.clipboard.writeText(m).then(ok,()=>prompt("انسخ:",m))}catch(e){prompt("انسخ:",m)}})}
+// أسئلة لأبونا في مكان واحد (أبانوب 9 ديسمبر): أسئلة الشباب من اللينك + أسئلة تقييم +25 + اللي الخادم يضيفه. اللي اتجاوب بيختفي
+const AQ={last:null};
+function askQPanel(){const A=D&&D.askQ;if(!A)return "";const R=A.rows||[],open=R.filter(r=>!r.done);
+  const row=r=>`<div class="rm-r" data-r="${r.row}"><div style="flex:1"><div style="white-space:pre-wrap">${esc(r.q)}</div><small class="muted">${esc(String(r.at).slice(0,10))}</small></div>${r.row?`<button type="button" class="small aq-d">✓ اتجاوب</button>`:""}</div>`;
+  return `<section class="panel inv" id="aq"><h3>❓ أسئلة لأبونا (${open.length})</h3><p class="small muted" style="margin:0 0 6px">من غير أسامي. كل الأسئلة هنا: من لينك الشباب <span dir="ltr">${esc(SITE)}#n25</span> ومن التقييم واللي بتضيفوه. دوس «اتجاوب» ويختفي.</p>
+    ${AQ.last?`<p class="small" style="margin:0 0 6px">✓ اتشال. <a href="#" class="aq-u">↩︎ رجّعه</a></p>`:""}
+    ${open.length?open.map(row).join(""):`<p class="empty">مفيش أسئلة مستنية 👌</p>`}
+    ${AB()?"":`<div class="aq-add" style="display:flex;gap:6px;margin-top:8px"><input type="text" class="aq-q" maxlength="800" placeholder="ضيف سؤال وصلك (واتساب، كلام…)" style="flex:1"><button type="button" class="small primary aq-s">ضيف</button></div>`}</section>`}
+function aqBind(F,re){const b=F.querySelector("#aq");if(!b)return;re=re||renderFollow;
+  b.querySelectorAll(".aq-d").forEach(x=>x.onclick=()=>{const rw=+x.closest(".rm-r").dataset.r,r=(D.askQ.rows||[]).find(y=>y.row===rw);if(!r)return;r.done="دلوقتي";AQ.last=r;re();
+    callApi("askQDone",{row:rw},()=>{},m=>{r.done="";AQ.last=null;re();alert(m)})});
+  const u=b.querySelector(".aq-u");if(u)u.onclick=e=>{e.preventDefault();const r=AQ.last;if(!r)return;r.done="";AQ.last=null;re();callApi("askQDone",{row:r.row,undo:1},()=>{},m=>{r.done="دلوقتي";re();alert(m)})};
+  const s=b.querySelector(".aq-s");if(s)s.onclick=()=>{const i=b.querySelector(".aq-q"),q=i.value.trim();if(q.length<5){i.focus();return}s.disabled=true;
+    callApi("askQ",{q,meet:"+25"},()=>{D.askQ.rows=[{row:0,at:"دلوقتي",q,done:""}].concat(D.askQ.rows||[]);re()},m=>{s.disabled=false;alert(m)})}}
 function evmPanel(){const M=D.evMsg;if(!M||!M.rows||!M.rows.length)return "";
   const Y=M.rows.filter(r=>!r.srv),S=M.rows.filter(r=>r.srv),sent=Y.filter(r=>r.sent).length,pc=Y.length?Math.round(sent*100/Y.length):0;
   const row=r=>{const w=waNum(r.phone),i=M.rows.indexOf(r);return `<div class="rm-r in-r${r.sent?" done":""}" data-i="${i}"><b>${esc(r.nick||r.name)}${r.nick?` <small class="muted">${esc(r.name.split(" ").slice(0,2).join(" "))}</small>`:""}</b><span>${!w?`<span class="err small">⚠️ مفيش رقم</span>`:`${r.sent?`<button type="button" class="iv-un em-un" title="${esc(r.sent)}">↩︎ شيل العلامة</button> `:""}<a class="rm-wa em-wa" href="https://api.whatsapp.com/send?phone=${w}&text=${encodeURIComponent(evmMsg(r))}" target="_blank" rel="noopener">${r.sent?"✓ اتبعتت":"ابعت ↗"}</a>`}</span></div>`};
@@ -2068,6 +2082,7 @@ const meFirst=()=>D&&D.me?(D.me.nick||D.me.name.split(" ")[0]):"";
 // رسالة التعارف (للي مش في الداتا أو بياناته مش متطابقة) ورسالة السلام (للي موجود)
 function aflMsg(p,kind){const b=p.g==="بنت"||p.gender==="بنت",n=callName(p),mg=D&&D.me&&D.me.gender==="بنت",me=meFirst();
   const from=me?` أنا ${me} من خدمة شباب مارجرجس والأنبا شنودة.`:" من خدمة شباب مارجرجس والأنبا شنودة.";
+  if(kind==="w2"&&p.meet==="الربع قرن")return `مساء الفل 🤍 ${b?"عاملة":"عامل"} إيه يا ${n}؟\nيارب ${b?"تكوني":"تكون"} بخير 🙏\nاحنا ${b?"مستنيينك":"مستنيينك"} في اجتماعنا يوم الجمعة الساعة 6، ووجودك هيفرق معانا ✨\nو${b?"متنسيش":"متنساش"} ${b?"تجيبي":"تجيب"} صحابك معاك 😊`;
   if(kind==="w2")return `إزيك يا ${n} 🤍\n${b?"عاملة":"عامل"} إيه الأسبوع ده؟ حبيت ${b?"أطمن عليكي":"أطمن عليك"}.\nإيه أخبارك وأخبار ${p.meet==="جامعيين"?"الكلية":"الشغل"} ${b?"معاكي":"معاك"}؟`;
   if(kind==="chk")return `أهلاً يا ${n} 🤍${from}\n\nبنظبط بيانات الخدمة، ممكن ${b?"تأكديلي":"تأكدلي"} ${p.ask||"بياناتك"}؟ 🙏`;
   if(kind==="grp")return `أهلاً يا ${n} 🤍\n\nده لينك جروب *شباب +25* الخاص على واتساب 👇\n${AFL.link||D.afl.link||""}\n\nالجروب للأعضاء المسجلين بس، فياريت ${b?"متبعتيش":"متبعتش"} اللينك لحد 🙏 ولو حد من صحابك عايز يدخل، خليه يسجل على الموقع الأول.`;
@@ -2075,41 +2090,50 @@ function aflMsg(p,kind){const b=p.g==="بنت"||p.gender==="بنت",n=callName(p
   if(kind==="reg")return `أهلاً يا ${n} 🤍\n\nعملنا جروب واتساب خاص لشباب *+25* ✨ وعلشان ${b?"تدخليه":"تدخله"} لازم ${b?"تسجلي":"تسجل"} على موقع الخدمة الأول (دقيقة واحدة):\n${SITE}\n\nأول ما حسابك يتقبل هبعتلك لينك الجروب 🙏`;
   if(kind==="new")return `أهلاً ${b?"بيكي":"بيك"} يا ${n} 👋${from} شفنا طلب تسجيلك على الموقع ومبسوطين ${b?"بيكي":"بيك"} جدًا، بس اسمك لسه مش موجود عندنا في بيانات الخدمة.\n\n${mg?"حابة":"حابب"} أتعرف ${b?"عليكي":"عليك"} أكتر 😊 ممكن ${b?"تعرّفيني":"تعرّفني"} ${b?"بنفسك":"بنفسك"}؟ و${b?"عرفتي":"عرفت"} الموقع منين أو مين ${b?"بعتلك":"بعتلك"} اللينك؟ 🙏`;
   return `أهلاً ${b?"بيكي":"بيك"} يا ${n} 👋${from} مبسوطين إنك ${b?"سجلتي":"سجلت"} على موقع الخدمة 🤍\n\nأنا ${mg?"هكون":"هكون"} ${b?"معاكي":"معاك"} ${b?"ومتابعاكي":"ومتابعك"}، ولو ${b?"احتجتي":"احتجت"} أي حاجة ${b?"كلميني":"كلمني"} في أي وقت 🙏`}
-const aflKind=r=>r.db&&r.db!=="ok"?"new":"hi";
+const aflKind=r=>r.sent||r.src==="p"?"w2":r.db&&r.db!=="ok"?"new":"hi";
+// الأسبوع (أبانوب 9 ديسمبر): +25 من السبت للجمعة، جامعيين من الجمعة للخميس. «اتفتقد» = اتبعتله رسالة من أول الأسبوع ده
+const wkStart=meet=>{const t=parse(D.today),s=meet==="جامعيين"?5:6,k=(t.getDay()-s+7)%7;t.setDate(t.getDate()-k);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`};
+const sentWk=r=>{const m=/(\d{4}-\d{2}-\d{2})/.exec(r.sent||"");return !!m&&m[1]>=wkStart(r.meet)};
+const timesAr=n=>n===1?"مرة":n===2?"مرتين":n<=10?n+" مرات":n+" مرة";
+const attTag=r=>r.code===undefined||r.att===undefined?"":r.att?`<span class="af-t ok" title="آخر مرة: ${esc(r.attL||"")}">🙋 حضر ${timesAr(r.att)}${r.attL?" · آخر مرة "+dm(r.attL):""}</span>`:`<span class="af-t">🙋 لسه محضرش</span>`;
 const aflUrl=(r,kind)=>{const w=waNum(r.wa||r.phone);return w?`https://api.whatsapp.com/send?phone=${w}&text=${encodeURIComponent(aflMsg(r,kind))}`:""};
-const AFL={rows:null,at:0,busy:false,who:"",f:"",link:"",q:""};
+const AFL={rows:null,at:0,busy:false,who:"*",f:"",link:"",q:""};
 function aflLoad(force){if(!D||!D.level||!D.afl||AFL.busy)return;if(!force&&AFL.rows&&Date.now()-AFL.at<120000)return;
-  AFL.busy=true;callApi("aflList",{},r=>{AFL.busy=false;Object.assign(AFL,{rows:r.rows||[],pend:r.pend||[],dq:r.dq||null,all:r.all,lead:r.lead,p25:r.p25,me:r.me,srvs:r.srvs||[],link:r.link||"",at:Date.now()});if(location.hash==="#follow")renderFollow()},
+  AFL.busy=true;callApi("aflList",{},r=>{AFL.busy=false;Object.assign(AFL,{rows:r.rows||[],pend:r.pend||[],dq:r.dq||null,all:r.all,lead:r.lead,p25:r.p25,me:r.me,srvs:r.srvs||[],link:r.link||"",lastMeet:r.lastMeet||{},at:Date.now()});if(location.hash==="#follow")renderFollow()},
     m=>{AFL.busy=false;AFL.err=m;AFL.at=Date.now();if(location.hash==="#follow")renderFollow()})}
 const accTag=r=>r.acc==="مقبول"?`<span class="af-t ok">✅ حساب مقبول</span>`:r.acc==="مستني"?`<span class="af-t mid">⏳ مستني موافقة</span>`:`<span class="af-t">معندوش حساب</span>`;
 const p25Ok=r=>r.meet==="الربع قرن"&&r.acc==="مقبول";
 function aflPanel(){if(!D||!D.afl||!D.level)return "";
   if(!AFL.rows)return `<section class="panel"><h3>👥 ${AFL.all?"الافتقاد":"افتقادي"}</h3><p class="small muted" style="margin:0">${AFL.err?esc(AFL.err):"بيحمّل…"}</p></section>`;
-  const R=AFL.rows,srvs=[...new Set(R.map(r=>r.srv||""))].sort((a,b)=>!a?-1:!b?1:a.localeCompare(b,"ar"));
-  const mineName=x=>n2(x)===AFL.me;
-  let who=AFL.all?(srvs.includes(AFL.who)?AFL.who:(srvs.find(mineName)!==undefined&&!AFL.who?srvs.find(mineName):"*")):"";
-  let L=AFL.all&&who!=="*"?R.filter(r=>(r.srv||"")===who):R;
-  const F={"":["كل الحالات",()=>true],nw:["🆕 جداد",r=>r.src==="a"],todo:["لسه متكلمش",r=>!r.sent],grp:["🔐 مستوفي الجروب",r=>p25Ok(r)&&!r.grp],noacc:["📝 معندوش حساب",r=>r.meet==="الربع قرن"&&!r.acc],fix:["⚠️ بياناته محتاجة تتأكد",r=>r.code&&(!r.conf||r.inc)],nosrv:["👤 من غير خادم",r=>!r.srv]};
-  const f=F[AFL.f]?AFL.f:"";L=L.filter(F[f][1]);
+  const RA=AFL.rows,R=RA.filter(r=>!r.hid),srvs=[...new Set(R.map(r=>r.srv||""))].sort((a,b)=>!a?-1:!b?1:a.localeCompare(b,"ar"));
+  // الأمين بيشوف الكل (ولاد وبنات) من الأول، ويقدر يختار خادم (أبانوب 9 ديسمبر)
+  let who=AFL.all?(srvs.includes(AFL.who)?AFL.who:"*"):"";
+  const LM=AFL.lastMeet||{},hidN=RA.length-R.length;
+  let L=AFL.all&&who!=="*"?RA.filter(r=>(r.srv||"")===who):RA;
+  const F={"":["كل الحالات",()=>true],wk:["لسه متفتقدش الأسبوع ده",r=>!sentWk(r)],abs:["🚫 مجاش آخر اجتماع",r=>!!LM[r.meet]&&r.code&&r.attL!==LM[r.meet]],nw:["🆕 جداد",r=>r.src==="a"],grp:["🔐 مستوفي الجروب",r=>p25Ok(r)&&!r.grp],noacc:["📝 معندوش حساب",r=>r.meet==="الربع قرن"&&!r.acc],fix:["⚠️ بياناته محتاجة تتأكد",r=>r.code&&(!r.conf||r.inc)],nosrv:["👤 من غير خادم",r=>!r.srv]};
+  if(hidN)F.hid=["🙈 مخفيين ("+hidN+")",r=>!!r.hid];
+  const f=F[AFL.f]?AFL.f:"";L=L.filter(r=>f==="hid"?!!r.hid:!r.hid).filter(F[f][1]);
   const q=normAr(toEn(AFL.q||"")).trim();if(q)L=L.filter(r=>normAr(r.name+" "+(r.nick||"")).includes(q)||String(r.phone).includes(q));
   const sel=r=>{const S=(AFL.srvs||[]).filter(s=>(s.group===r.meet||s.group==="الاتنين")&&(!r.g||!s.g||s.g===r.g)&&n2(s.name)!==n2(r.srv));
     return S.length?`<select class="af-mv" aria-label="انقل لخادم تاني"><option value="">↔ انقل لـ…</option>${S.map(s=>`<option value="${s.row}">${esc(s.name.split(" ").slice(0,2).join(" "))}${s.role!=="خادم"?" ("+esc(s.role)+")":""}</option>`).join("")}</select>`:""};
   const row=r=>{const w=waNum(r.wa||r.phone),k=r.src+":"+r.row,ag=age(r.birth),lk=AFL.link,own=!!AFL.me&&n2(r.srv||"")===AFL.me;
     const grpB=r.meet==="الربع قرن"?(p25Ok(r)?(lk?`<a class="af-b af-grp${r.grp?" sent":""}" href="${aflUrl(r,"grp")}" target="_blank" rel="noopener">${r.grp?"✓ لينك الجروب اتبعت":"🔐 ابعت لينك الجروب"}</a>`:""):!r.acc&&w?`<a class="af-b af-reg" href="${aflUrl(r,"reg")}" target="_blank" rel="noopener">📝 ابعت لينك التسجيل</a>`:""):"";
-    return `<div class="af-r${r.sent?" done":""}" data-k="${k}"><div class="af-h"><b>${esc(r.nick?r.nick+" ("+r.name+")":r.name)}</b><span class="small muted">${ag!==""?ag+" سنة · ":""}${r.meet==="الربع قرن"?"+25":"جامعيين"}${AFL.all?" · "+(r.srv?esc(r.srv.split(" ").slice(0,2).join(" ")):`<span class="err">مش متوزع</span>`):""}</span></div>
-      <div class="af-tags">${r.src==="a"&&DBS[r.db]?`<span class="af-t db-${DBS[r.db][0]}" title="${esc(r.dbh)}">${({ok:"✅ في الداتا",name:"⚠️ الاسم بس",phone:"⛔ الرقم باسم حد تاني","new":"🆕 جديد"})[r.db]}</span>`:""}${r.conf?`<span class="af-t ok" title="الاسم والموبايل والميلاد والنوع اتأكدوا">✔ بياناته مؤكدة</span>`:""}${r.inc?`<span class="af-t mid">📋 بياناته ناقصة</span>`:""}${accTag(r)}${r.moved?`<span class="af-t" title="${esc(r.moved)}">↔ اتنقل</span>`:""}${r.wa?`<span class="af-t" dir="ltr">💬 ${esc(r.wa)}</span>`:""}</div>
-      <div class="af-btns">${w?`<a class="af-b af-wa${r.sent?" sent":""}" href="${aflUrl(r,r.sent?"w2":aflKind(r))}" target="_blank" rel="noopener" title="${r.sent?"رسالة خفيفة تفتح كلام بعد أول رسالة":""}">${r.sent?"✓ اتكلم · 💬 رسالة الأسبوع ده":"💬 كلمه واتساب"}</a>`:`<span class="err small">⚠️ مفيش رقم</span>`}${grpB}<button type="button" class="af-nb${r.note?" has":""}" aria-label="ملاحظة">📝</button>${own||AFL.lead?`<button type="button" class="af-de" title="عدّل بياناته">✏️ بياناته</button>`:""}${(own||AFL.lead)&&r.code&&!r.conf?`<button type="button" class="af-ok" title="الاسم والموبايل والميلاد والنوع صح">✓ بياناته صح</button>`:""}${r.sent?`<button type="button" class="af-un" title="${esc(r.sent)}">↩︎</button>`:""}${AFL.lead?sel(r):""}</div>
+    if(r.hid)return `<div class="af-r" data-k="${k}"><div class="af-h"><b>${esc(r.nick?r.nick+" ("+r.name+")":r.name)}</b><span class="small muted">${r.srv?esc(r.srv.split(" ").slice(0,2).join(" ")):""}</span></div><div class="small">🙈 مخفي: ${esc(r.hid)}</div><div class="af-btns"><button type="button" class="small af-uh">↩︎ رجّعه</button></div></div>`;
+    const wk=sentWk(r);
+    return `<div class="af-r${wk?" done":""}" data-k="${k}"><div class="af-h"><b>${esc(r.nick?r.nick+" ("+r.name+")":r.name)}</b><span class="small muted">${ag!==""?ag+" سنة · ":""}${r.meet==="الربع قرن"?"+25":"جامعيين"}${AFL.all?" · "+(r.srv?esc(r.srv.split(" ").slice(0,2).join(" ")):`<span class="err">مش متوزع</span>`):""}</span></div>
+      <div class="af-tags">${attTag(r)}${r.src==="a"&&DBS[r.db]?`<span class="af-t db-${DBS[r.db][0]}" title="${esc(r.dbh)}">${({ok:"✅ في الداتا",name:"⚠️ الاسم بس",phone:"⛔ الرقم باسم حد تاني","new":"🆕 جديد"})[r.db]}</span>`:""}${r.conf?`<span class="af-t ok" title="الاسم والموبايل والميلاد والنوع اتأكدوا">✔ بياناته مؤكدة</span>`:""}${r.inc?`<span class="af-t mid">📋 بياناته ناقصة</span>`:""}${accTag(r)}${r.moved?`<span class="af-t" title="${esc(r.moved)}">↔ اتنقل</span>`:""}${r.wa?`<span class="af-t" dir="ltr">💬 ${esc(r.wa)}</span>`:""}</div>
+      <div class="af-btns">${w?`<a class="af-b af-wa${wk?" sent":""}" href="${aflUrl(r,aflKind(r))}" target="_blank" rel="noopener" title="${esc(r.sent||"")}">${wk?"✓ اتفتقد الأسبوع ده · 💬 تاني":aflKind(r)==="w2"?"💬 رسالة الأسبوع":"💬 كلمه واتساب"}</a>`:`<span class="err small">⚠️ مفيش رقم</span>`}${grpB}<button type="button" class="af-nb${r.note?" has":""}" aria-label="ملاحظة">📝</button>${r.code?`<button type="button" class="af-hd" title="بياناته غلط أو مش تبعنا: يختفي من اللستة والأمين يشوفه" aria-label="إخفاء">🙈</button>`:""}${own||AFL.lead?`<button type="button" class="af-de" title="عدّل بياناته">✏️ بياناته</button>`:""}${(own||AFL.lead)&&r.code&&!r.conf?`<button type="button" class="af-ok" title="الاسم والموبايل والميلاد والنوع صح">✓ بياناته صح</button>`:""}${r.sent?`<button type="button" class="af-un" title="${esc(r.sent)}">↩︎</button>`:""}${AFL.lead?sel(r):""}</div>
       ${r.note?`<div class="in-nt">📝 ${esc(r.note)}</div>`:""}<div class="af-df" hidden></div><div class="af-ne" hidden><input type="text" maxlength="300" class="af-ni" value="${esc(r.note||"")}" placeholder="مثلاً: رد، جه الاجتماع، الرقم غلط…"><button type="button" class="small primary af-ns">حفظ</button></div></div>`};
   const cnt=x=>R.filter(r=>(r.srv||"")===x),miss=(AFL.srvs||[]).filter(s=>!s.g);
-  const done=L.filter(r=>r.sent).length;
+  const done=L.filter(sentWk).length;
   return `<section class="panel af" id="afl"><h3>👥 ${AFL.all?"الافتقاد":"افتقادي"} <span class="small muted">(${R.length})</span></h3>
     <p class="small muted" style="margin:0">${AFL.all?"كل مخدوم جديد بيتوزع لوحده على خادم من نوعه في اجتماعه. النقل من هنا (للأمين بس).":"دول اللي عليك. دوس «كلمه واتساب» والرسالة هتفتح جاهزة باسمه."}</p>
     ${aflDq()}${aflPend()}
     ${AFL.lead&&miss.length?`<div class="db-st db-warn"><b>⚠️ خدام نوعهم مش متحدد (مش بيتوزع عليهم):</b>${miss.map(s=>`<span class="af-sg" data-row="${s.row}">${esc(s.name.split(" ").slice(0,2).join(" "))} <button type="button" data-g="شاب">👦</button><button type="button" data-g="بنت">👧</button></span>`).join(" ")}</div>`:""}
-    ${AFL.all?`<div class="chips in-ch af-who"><button type="button" class="chip${who==="*"?" on":""}" data-s="*">الكل ${R.length}</button>${srvs.map(x=>`<button type="button" class="chip${x===who?" on":""}" data-s="${esc(x)}">${x?esc(x.split(" ").slice(0,2).join(" ")):"⚠️ مش متوزع"} ${cnt(x).length}</button>`).join("")}</div>`:""}
+    ${AFL.all?`<div class="chips in-ch af-who"><button type="button" class="chip${who==="*"?" on":""}" data-s="*">الكل ${R.filter(sentWk).length}/${R.length}</button>${srvs.map(x=>`<button type="button" class="chip${x===who?" on":""}" data-s="${esc(x)}">${x?esc(x.split(" ").slice(0,2).join(" ")):"⚠️ مش متوزع"} ${cnt(x).filter(sentWk).length}/${cnt(x).length}</button>`).join("")}</div>`:""}
     <div class="chips in-ch af-f">${Object.keys(F).map(k=>`<button type="button" class="chip${k===f?" on":""}" data-f="${k}">${F[k][0]}</button>`).join("")}</div>
     <input type="search" class="af-q" placeholder="دوّر بالاسم أو الموبايل" value="${esc(AFL.q||"")}">
-    <p class="small" style="margin:2px 0"><b>${done}</b> من <b>${L.length}</b> اتكلموا</p>
+    <p class="small" style="margin:2px 0"><b>${done}</b> من <b>${L.length}</b> اتفتقدوا الأسبوع ده${AFL.all?` <span class="muted">(الرقم جنب كل خادم = اتفتقد / عليه)</span>`:""}</p>
     <div class="af-list">${L.slice(0,150).map(row).join("")||`<p class="empty">مفيش حد هنا.</p>`}${L.length>150?`<p class="small muted">وكمان ${L.length-150}… استخدم البحث.</p>`:""}</div></section>`}
 // «⚠️ اتأكد»: كل حاجة اتغيرت أو متلخبطة في بيانات حد عليك، والقرار بدوسة (MORCOS 28 نوفمبر: داتا واحدة فاينل)
 const PFLD={"الاسم":"اسمك بالكامل","الميلاد":"تاريخ ميلادك","الموبايل":"رقم موبايلك","النوع":"","واتساب":"رقم الواتساب بتاعك","المنطقة":"منطقتك","العنوان":"عنوانك","أب الاعتراف":"اسم أب اعترافك","المؤهل":"","الوظيفة":"","الكلية والسنة":"","ملاحظات":""};
@@ -2136,7 +2160,11 @@ function aflBind(F){const box=F.querySelector("#afl");if(!box)return;
   const q=box.querySelector(".af-q");q.oninput=()=>{clearTimeout(AFL.t);AFL.t=setTimeout(()=>{AFL.q=q.value;renderFollow();const n=$("follow").querySelector(".af-q");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},350)};
   const who=()=>(D.me?D.me.name.split(" ").slice(0,2).join(" "):"أمين")+" · دلوقتي";
   const mark=(r,act,fld,undo)=>{const old=r[fld];r[fld]=undo?"":who();callApi(act,{src:r.src,row:r.row,undo:!!undo},()=>{},m=>{r[fld]=old;renderFollow();alert(m)})};
-  box.querySelectorAll(".af-wa").forEach(a=>a.addEventListener("click",()=>{const r=aflFind(a);if(r&&!r.sent)mark(r,"aflMark","sent");setTimeout(renderFollow,300)}));
+  box.querySelectorAll(".af-wa").forEach(a=>a.addEventListener("click",()=>{const r=aflFind(a);if(r&&!sentWk(r))mark(r,"aflMark","sent");setTimeout(renderFollow,300)}));
+  // 🙈 إخفاء (بياناته غلط / مش تبعنا): «الناس» متتمسحش، والأمين بيشوفه في «مخفيين» ويرجّعه لو لزم
+  box.querySelectorAll(".af-hd").forEach(b=>b.onclick=()=>{const r=aflFind(b),why=prompt(`ليه تخفي ${r.name.split(" ").slice(0,2).join(" ")}؟ (مثلاً: الرقم غلط، مش تبعنا، اسمه متكرر)`);if(!why||why.trim().length<3)return;
+    b.disabled=true;callApi("aflHide",{src:r.src,row:r.row,why:why.trim()},x=>{r.hid=x&&x.hid||"دلوقتي · "+why.trim();renderFollow()},m=>{b.disabled=false;alert(m)})});
+  box.querySelectorAll(".af-uh").forEach(b=>b.onclick=()=>{const r=aflFind(b),old=r.hid;b.disabled=true;callApi("aflHide",{src:r.src,row:r.row,undo:1},()=>{r.hid="";renderFollow()},m=>{r.hid=old;b.disabled=false;alert(m)})});
   box.querySelectorAll(".af-grp").forEach(a=>a.addEventListener("click",()=>{const r=aflFind(a);if(r&&!r.grp)mark(r,"p25Mark","grp");setTimeout(renderFollow,300)}));
   box.querySelectorAll(".af-un").forEach(b=>b.onclick=()=>{mark(aflFind(b),"aflMark","sent",true);renderFollow()});
   box.querySelectorAll(".af-de").forEach(b=>b.onclick=()=>{const r=aflFind(b),bx=b.closest(".af-r").querySelector(".af-df");if(!bx.hidden){bx.hidden=true;return}
@@ -2937,12 +2965,12 @@ function renderAbouna(){
   const sDet=s=>`<div class="ab-d">${li([["🙋 حضر",s.aL.length?s.aL.map(dd).join("، "):"—"],["📞 افتقاد",`${nf(s.f[1])} من ${nf(s.f[0])}`],["🕐 آخر دخول",s.last?dd(s.last):"—"]])}<h4>✅ الشغل ${pl} (${nf(s.nw)})</h4>${li(s.wL.slice().reverse().map(x=>[esc(x[1]),dd(x[0])]))}</div>`;
   const row=s=>{const o=op==="s:"+s.n;return `<button type="button" class="ab-s${s.sc?"":" zero"}" data-o="s:${esc(s.n)}" aria-expanded="${o}"><div class="t"><b>${esc(s.n)}</b><small>${s.r!=="خادم"?esc(s.r)+" · ":""}${o?"▴":"▾"}</small></div><div class="bar"><i style="width:${Math.round(s.sc/mx*100)}%"></i></div><div class="n"><span>🙋 حضر ${nf(s.na)}</span><span>✅ شغل ${nf(s.nw)}</span><span>📞 افتقاد ${nf(s.f[1])}/${nf(s.f[0])}</span></div></button>${o?sDet(s):""}`};
   B.innerHTML=hi+fl+`<div class="ab-k">${K.map(([k,ic,n,l,x])=>`<button type="button" data-o="${k}" aria-expanded="${op===k}"${op===k?' class="on"':""}><span class="ic">${ic}</span><b>${n}</b><span>${l}</span><small>${esc(x)}</small><em>${op===k?"▴ اقفل":"▾ التفاصيل"}</em></button>`).join("")}</div>`+
-    (kOpen?`<section class="panel ab-d"><h3>${kOpen[1]} ${kOpen[3]}</h3>${DET[op]()}</section>`:"")+bars+
+    (kOpen?`<section class="panel ab-d"><h3>${kOpen[1]} ${kOpen[3]}</h3>${DET[op]()}</section>`:"")+askQPanel()+bars+
     `<section class="panel"><h3>إنجاز الخدام (${nf(sv.length)})</h3><p class="small muted" style="margin:0 0 4px">حضر = اجتماعات حضرها · شغل = حاجات خلصها (إعلان، ترويج، مسؤول اجتماع أو إيفنت) · افتقاد = اتواصل مع كام من اللي عليه</p>${sv.map(row).join("")||`<p class="empty">مفيش خدام</p>`}</section>`+
     `<p class="small muted" style="text-align:center;margin:0">الأرقام بتتحدث لوحدها كل ١٠ دقايق</p>`+out;
   abBind(B);
 }
-function abBind(B){B.querySelectorAll(".ab-f .pt").forEach(b=>b.onclick=()=>{AB_S[b.dataset.k]=b.dataset.v;renderAbouna()});
+function abBind(B){aqBind(B,renderAbouna);B.querySelectorAll(".ab-f .pt").forEach(b=>b.onclick=()=>{AB_S[b.dataset.k]=b.dataset.v;renderAbouna()});
   B.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{AB_S.open=AB_S.open===b.dataset.o?"":b.dataset.o;renderAbouna();const n=B.querySelector(`[data-o="${CSS.escape(b.dataset.o)}"]`);if(n&&AB_S.open)n.scrollIntoView({block:"nearest",behavior:"smooth"})});
   const r=B.querySelector(".ab-r");if(r)r.onclick=()=>{AB_S.at=0;AB_S.d=null;abLoad();renderAbouna()};
   const x=B.querySelector(".ab-x");if(x)x.onclick=e=>{e.preventDefault();if(confirm("تخرج من حسابك؟"))logout()}}
@@ -2957,7 +2985,7 @@ function v25Panel(ev){const R=(ev||[]).filter(r=>r.target===VOICE25.target);if(!
   const qs=R.map(r=>r.a[2]).filter(Boolean);
   return `<section class="panel v25"><h3>🎯 صوت شباب +25 (${R.length} رد)</h3><p class="small muted">من غير أسامي. استخدموه في اختيار مواضيع الاجتماع.</p>
     <h4>اللي شاغلهم</h4>${bars(cnt(VOICE25.worries,0,1))}<h4>روحيًا</h4>${bars(cnt(VOICE25.spirit,1))}
-    ${qs.length?`<details><summary>أسئلة لأبونا (${qs.length})</summary><ul>${qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ul></details>`:""}</section>`}
+    ${qs.length?`<p class="small muted">❓ أسئلة أبونا اللي في التقييم (${qs.length}) بقت في «أسئلة لأبونا» في «مطلوب مني».</p>`:""}</section>`}
 // نتيجة تصويت +25 للخدام: العدد بالظبط لكل اختيار
 function pollPanel(){const P=D.poll;if(!P||!P.opts||!P.voters||(P.id==="p25-guess"&&D.today>"2026-11-15"))return "";const mx=Math.max(1,...P.counts);
   return `<section class="panel v25"><h3>🗳 ${esc(P.q)} (${P.voters} صوّتوا)</h3>${P.opts.map((o,i)=>[o,P.counts[i]]).sort((a,b)=>b[1]-a[1]).map(([o,n])=>`<div class="bar"><span>${esc(o)}</span><i style="width:${Math.round(n/mx*40)}%"></i><b>${n}</b></div>`).join("")}</section>`}
@@ -3003,7 +3031,14 @@ function rpBind(){const b=$("ratings");b.querySelectorAll(".rp-seg button").forE
 
 /* ================= الغياب برقم التليفون ================= */
 // الخادم يكتب رقم المخدوم، يظهر الاسم بس، يدوس "حاضر". البيانات من GSYF DATA والحضور بيتكتب في تاب "الحضور"
-const ATT={meet:"",busy:false,mode:""};
+const ATT={meet:"",busy:false,mode:"",day:""};
+// حضور يوم فات (أبانوب 9 ديسمبر): الأمين والمساعد يختاروا آخر اجتماعين من «الأسامي». day = dd/MM/yyyy، فاضي = النهارده
+const attDayP=()=>ATT.day?{day:ATT.day}:{};
+function attPastDays(){const t=parse(D.today),wd=ATT.meet==="+25"?5:4,out=[];const d=new Date(t);d.setDate(d.getDate()-1);
+  while(out.length<3){if(d.getDay()===wd)out.push(new Date(d));d.setDate(d.getDate()-1)}
+  return out.map(x=>[`${String(x.getDate()).padStart(2,"0")}/${String(x.getMonth()+1).padStart(2,"0")}/${x.getFullYear()}`,`${x.getDate()} ${GM[x.getMonth()]}`])}
+function attDayBar(){if(myRank()<1||!ATT.canDay)return "";const P=attPastDays();if(ATT.day&&!P.some(x=>x[0]===ATT.day))ATT.day="";
+  return `<div class="att-seg att-day"><button type="button" data-day="" aria-pressed="${!ATT.day}">النهارده</button>${P.map(([v,l])=>`<button type="button" data-day="${v}" aria-pressed="${ATT.day===v}">${l}</button>`).join("")}</div>${ATT.day?`<p class="small" style="margin:0;text-align:center;color:#B7791F"><b>⏪ بتسجل حضور يوم ${esc(P.find(x=>x[0]===ATT.day)[1])}</b></p>`:""}`}
 function attDefMeet(){const d=parse(D.today).getDay();return d===4?"جامعيين":d===5?"+25":(lsGet("gsyf_att_meet")||"جامعيين")}
 // الحضور بالـ QR (MORCOS 23 نوفمبر): الشاشة عليها كود بيتغير كل دقيقتين، الشاب يمسحه من موبايله ويتسجل لوحده.
 // اللي معهوش موبايل أو نت: الخادم يدوّر على اسمه في «الأسامي» ويعلّم. و«بالرقم» زي الأول (وللناس الجديدة)
@@ -3011,13 +3046,15 @@ function renderAtt(force){
   if(!ATT.meet)ATT.meet=attDefMeet();
   if(!ATT.mode)ATT.mode=lsGet("gsyf_att_mode")||"names";
   // التحديث في الخلفية مبيعيدش رسم الصفحة وإنت بتدوّر (كان بيمسح البحث ويهنّج) (MORCOS 27 نوفمبر)
-  const key=ATT.meet+"|"+ATT.mode;if(!force&&ATT.drawn===key&&$("att").firstChild)return;ATT.drawn=key;
+  if(ATT.mode!=="names")ATT.day="";
+  const key=ATT.meet+"|"+ATT.mode+"|"+ATT.day;if(!force&&ATT.drawn===key&&$("att").firstChild)return;ATT.drawn=key;
   clearTimeout(ATT.qt);scStop();
   setTimeout(()=>{attQBar();attQFlush()},0);
   const seg=`<div class="att-seg">${["جامعيين","+25"].map(m=>`<button type="button" data-m="${m}" aria-pressed="${ATT.meet===m}">اجتماع ${m}</button>`).join("")}</div>
     <div class="att-seg att-md">${[["scan","📷 سكان"],["names","📋 الأسامي"],["qr","📱 QR"],["phone","☎️ رقم"]].map(([k,l])=>`<button type="button" data-md="${k}" aria-pressed="${ATT.mode===k}">${l}</button>`).join("")}</div>`;
   const tail=`<div id="attQb"></div><section class="panel"><div class="att-cnt" id="attCnt">…</div><div id="attList"></div></section>`;
-  const bind=()=>{$("att").querySelectorAll(".att-seg button[data-m]").forEach(b=>b.onclick=()=>{ATT.meet=b.dataset.m;lsSet("gsyf_att_meet",ATT.meet);renderAtt(1)});
+  const bind=()=>{$("att").querySelectorAll(".att-seg button[data-m]").forEach(b=>b.onclick=()=>{ATT.meet=b.dataset.m;ATT.day="";lsSet("gsyf_att_meet",ATT.meet);renderAtt(1)});
+    $("att").querySelectorAll(".att-day button").forEach(b=>b.onclick=()=>{ATT.day=b.dataset.day;ATT.people=null;renderAtt(1)});
     $("att").querySelectorAll(".att-md button").forEach(b=>b.onclick=()=>{ATT.mode=b.dataset.md;lsSet("gsyf_att_mode",ATT.mode);renderAtt(1)})};
   if(ATT.mode==="qr"){
     $("att").innerHTML=seg+`<section class="panel att-qr"><div id="attQr" class="qr-box"><p class="muted">…</p></div>
@@ -3034,7 +3071,7 @@ function renderAtt(force){
     bind();$("scGo").onclick=scStart;attPeopleLoad(()=>{});scStart();return;
   }
   if(ATT.mode==="names"){
-    $("att").innerHTML=seg+`<input id="attQ" class="att-q" placeholder="🔍 اكتب أول الاسم" autocomplete="off"><div class="att-f2" id="attF2"></div><div id="attRes" style="display:flex;flex-direction:column;gap:8px"><p class="muted small">…</p></div>`+tail;
+    $("att").innerHTML=seg+attDayBar()+`<input id="attQ" class="att-q" placeholder="🔍 اكتب أول الاسم" autocomplete="off"><div class="att-f2" id="attF2"></div><div id="attRes" style="display:flex;flex-direction:column;gap:8px"><p class="muted small">…</p></div>`+tail;
     bind();let qT;$("attQ").oninput=()=>{clearTimeout(qT);qT=setTimeout(attNamesShow,60)};
     attPeopleLoad(m=>attMsg(m,1));
     setTimeout(()=>{const q=$("attQ");if(q)q.focus()},50);return;
@@ -3053,8 +3090,10 @@ function renderAtt(force){
 function attPeopleLoad(fail){
   try{const c=JSON.parse(localStorage.getItem("gsyf_att_ppl")||"null");if(c&&c.length&&!ATT.people){ATT.people=c;ATT.people.forEach(x=>x.done=false)}}catch(e){}
   if(ATT.people)attNamesShow();
-  const mm=ATT.meet;callApi("attNames",{meet:mm},r=>{if(ATT.meet!==mm)return;const pend=(ATT.people||[]).filter(x=>x.done).map(x=>x.code);ATT.people=r.people||[];ATT.people.forEach(x=>{if(pend.includes(x.code))x.done=true});
-    try{localStorage.setItem("gsyf_att_ppl",JSON.stringify(ATT.people.map(x=>({code:x.code,name:x.name,meet:x.meet,srv:x.srv}))))}catch(e){}
+  const mm=ATT.meet,dd=ATT.day;callApi("attNames",Object.assign({meet:mm},attDayP()),r=>{if(ATT.meet!==mm||ATT.day!==dd)return;
+    if(r.day&&!ATT.canDay&&myRank()>=1){ATT.canDay=true;if(ATT.mode==="names"){renderAtt(1);return}}   // السيرفر الجديد بس بيفهم «يوم فات»
+    const pend=(ATT.people||[]).filter(x=>x.done).map(x=>x.code);ATT.people=r.people||[];ATT.people.forEach(x=>{if(pend.includes(x.code))x.done=true});
+    try{localStorage.setItem("gsyf_att_ppl",JSON.stringify(ATT.people.map(x=>({code:x.code,name:x.name,meet:x.meet,srv:x.srv,n:x.n}))))}catch(e){}
     attShowList(r);attNamesShow()},m=>{if(!ATT.people)fail(m)});
 }
 setInterval(()=>{if(document.visibilityState!=="visible"||location.hash!=="#att"||!/^(names|scan)$/.test(ATT.mode))return;const q=$("attQ");if(q&&q.value)return;attPeopleLoad(()=>{})},30000);
@@ -3112,7 +3151,7 @@ function attQrTick(){
 }
 function attNamesShow(){
   const q=normAr(($("attQ")||{}).value||""),P=ATT.people||[],box=$("attRes");if(!box)return;
-  const qc=attQ().filter(i=>i.p.meet===ATT.meet&&i.c).map(i=>i.c);P.forEach(x=>{if(qc.includes(x.code))x.done=true});
+  const qc=attQ().filter(i=>i.p.meet===ATT.meet&&(i.p.day||"")===ATT.day&&i.c).map(i=>i.c);P.forEach(x=>{if(qc.includes(x.code))x.done=true});
   // البحث بأي جزء من الاسم (كذا كلمة: "مينا عادل")، والخدام الأول، واللي حضر تحت
   const qs=q.split(" ").filter(Boolean),hit=x=>{const n=x._n||(x._n=normAr(x.name));return qs.every(w=>n.includes(w))};
   // «لسه ما اتسجلوش» (MORCOS 27 نوفمبر): عشان تتأكد إن كل اللي جم اتسجلوا
@@ -3120,7 +3159,7 @@ function attNamesShow(){
   if(f2){f2.innerHTML=[["all","الكل ("+M.length+")"],["no","لسه ما اتسجلوش ("+nd+")"],["yes","حضروا ("+(M.length-nd)+")"]].map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${ATT.f===k}">${l}</button>`).join("");
     f2.querySelectorAll("button").forEach(b=>b.onclick=()=>{ATT.f=b.dataset.f;attNamesShow()})}
   const L=(q?P.filter(hit):M.filter(x=>ATT.f==="no"?!x.done:ATT.f==="yes"?x.done:true)).sort((a,b)=>(a.done-b.done)||(b.srv-a.srv)||(q?(a.meet===ATT.meet?0:1)-(b.meet===ATT.meet?0:1):0)||a.name.localeCompare(b.name,"ar")).slice(0,q?40:400);
-  const sub=x=>(x.srv?"🙋 خادم":"")+(x.meet?(x.srv?" · ":"")+"اجتماع "+x.meet:"");
+  const sub=x=>(x.srv?"🙋 خادم":"")+(x.meet?(x.srv?" · ":"")+"اجتماع "+x.meet:"")+(x.n?" · حضر "+timesAr(x.n):"");
   box.innerHTML=L.length?L.map(x=>x.done?`<div class="att-p done"><div><b>${esc(x.name)}</b><small>${esc(sub(x))}</small></div><span class="ok">حاضر ✓</span></div>`:
     `<div class="att-p"><div><b>${esc(x.name)}</b><small>${esc(sub(x))}</small></div><span style="display:flex;gap:6px;flex:none">${x.srv?"":`<button type="button" class="ap-wa" data-w="${esc(x.code)}" title="ابعتله الـ QR بتاعه واتساب" aria-label="ابعتله الـ QR بتاعه واتساب">📲</button>`}<button type="button" class="ap-ok" data-c="${esc(x.code)}">✓ حاضر</button></span></div>`).join(""):`<p class="empty">${q?"مفيش اسم كده":ATT.f==="no"?"كله اتسجل ✓":"مفيش أسامي للاجتماع ده"}</p>`;
   // 📲 = يبعتله لينك الـ QR الشخصي بتاعه على الواتساب (المرة الجاية يوريه على الباب ويتسكان)
@@ -3133,15 +3172,15 @@ function attNamesShow(){
   const raw=(($("attQ")||{}).value||"").trim().replace(/\s+/g," ");
   if(raw)box.insertAdjacentHTML("beforeend",`<div class="att-p att-nw"><div><b>${esc(raw)}</b><small>${raw.split(" ").length<2?"اكتب الاسم ثنائي عشان تسجله جديد":"مش في القايمة؟ سجّله حاضر كجديد"}</small></div>${raw.split(" ").length<2?"":`<button type="button" class="ap-ok" id="attNwB">＋ حاضر (جديد)</button>`}</div>`);
   const nb=$("attNwB");if(nb)nb.onclick=()=>{nb.disabled=true;nb.textContent="…";
-    attSend("attNewN",{name:raw,meet:ATT.meet},raw+" (جديد)","",r=>{attShowList(r);const q2=$("attQ");if(q2){q2.value="";attNamesShow();q2.focus()}
+    attSend("attNewN",Object.assign({name:raw,meet:ATT.meet},attDayP()),raw+" (جديد)","",r=>{attShowList(r);const q2=$("attQ");if(q2){q2.value="";attNamesShow();q2.focus()}
       const rb=$("attRes");if(rb)rb.insertAdjacentHTML("afterbegin",`<div class="att-p done"><div><b>${esc(raw)}</b><small>جديد</small></div><span class="ok">حاضر ✓</span></div>`)},
       m=>{nb.disabled=false;nb.textContent="＋ حاضر (جديد)";alert("متسجلش: "+m)})};
   // دوسة واحدة = حاضر على طول (من غير ما نستنى السيرفر)، ولو حصلت مشكلة بيرجع ويقولك
   box.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{const x=P.find(y=>y.code===b.dataset.c);x.done=true;
     const card=b.closest(".att-p");card.classList.add("done");b.outerHTML=`<span class="ok">حاضر ✓</span>`;
     const q2=$("attQ");if(q2&&q2.value){setTimeout(()=>{q2.value="";attNamesShow();q2.focus()},350)}
-    ATT.cnt=(ATT.cnt||0)+1;const ce=$("attCnt");if(ce)ce.innerHTML=`حضروا النهارده: <b class="num">${ATT.cnt}</b>`;
-    attSend("attMarkC",{code:x.code,meet:ATT.meet},x.name,x.code,r=>attShowList(r),m=>{x.done=false;ATT.cnt--;attNamesShow();alert("متسجلش "+x.name+": "+m)})});
+    ATT.cnt=(ATT.cnt||0)+1;const ce=$("attCnt");if(ce)ce.innerHTML=`${attCntL()}: <b class="num">${ATT.cnt}</b>`;
+    attSend("attMarkC",Object.assign({code:x.code,meet:ATT.meet},attDayP()),x.name,x.code,r=>attShowList(r),m=>{x.done=false;ATT.cnt--;attNamesShow();alert("متسجلش "+x.name+": "+m)})});
 }
 /* ===== الغياب محفوظ على الموبايل (MORCOS 4 ديسمبر): لو الشيت مش بيقبل يتكتب فيه (مساحة درايف مليانة / مفيش نت)
    الحضور ميضيعش: بيتحفظ على موبايل الخادم، وبيتبعت لوحده كل نص دقيقة لحد ما يعدّي. الحاجات من يوم فات مبتتبعتش لوحدها
@@ -3152,11 +3191,11 @@ function attQSet(q){try{localStorage.setItem(ATTQ_K,JSON.stringify(q))}catch(e){
 function attDay(t){return new Date(t).toLocaleDateString("en-GB",{timeZone:"Africa/Cairo"})}
 function attHM(t){return new Date(t).toLocaleTimeString("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit"})}
 // الغلطات دي من البيانات نفسها (مش من الشيت)، فمفيش فايدة نعيد
-function attQBad(m){return /مش لاقيينه|مش QR|اختار الاجتماع|اكتب الاسم|اكتب الرقم|متسجل خلاص|مش متسجل للشخص|غير معروف/.test(String(m||""))}
+function attQBad(m){return /مش لاقيينه|مش QR|اختار الاجتماع|اكتب الاسم|اكتب الرقم|متسجل خلاص|مش متسجل للشخص|غير معروف|يوم فات|آخر 3 أسابيع|التاريخ غلط/.test(String(m||""))}
 function attSend(action,payload,name,code,ok,fail){
   callApi(action,payload,r=>{ok(r);attQFlush()},m=>{
     if(attQBad(m)){fail(m);return}
-    const q=attQ(),k=action+"|"+(payload.code||payload.t||payload.name||"")+"|"+payload.meet;
+    const q=attQ(),k=action+"|"+(payload.code||payload.t||payload.name||"")+"|"+payload.meet+"|"+(payload.day||"");
     if(!q.some(i=>i.k===k&&attDay(i.at)===attDay(Date.now())))q.push({k,a:action,p:payload,n:name,c:code,at:Date.now()});
     attQSet(q);ok(null)});
 }
@@ -3186,10 +3225,11 @@ function attQBar(){
 }
 setInterval(()=>{if(attQ().length)attQFlush()},30000);
 window.addEventListener("online",()=>attQFlush());
+const attCntL=()=>ATT.day&&ATT.mode==="names"?"حضروا يوم "+ATT.day.slice(0,5):"حضروا النهارده";
 function attMsg(t,err){$("attRes").innerHTML=`<p class="${err?"err":"muted"} small" style="margin:0">${esc(t)}</p>`}
 function attShowList(r){
   attQBar();if(!r||!$("attCnt"))return;
-  ATT.cnt=r.count||0;$("attCnt").innerHTML=`حضروا النهارده: <b class="num">${r.count||0}</b>`;
+  ATT.cnt=r.count||0;$("attCnt").innerHTML=`${attCntL()}: <b class="num">${r.count||0}</b>`;
   $("attList").innerHTML=(r.list||[]).length?(r.list||[]).map(x=>`<div class="row"><div class="d num"><small>${esc(x.at||"")}</small></div><div class="t">${esc(x.name)}${x.isNew?` <span class="small muted">· جديد</span>`:""}</div></div>`).join(""):`<p class="empty">لسه محدش اتسجل.</p>`;
 }
 function attReset(){const ph=$("attPh");ph.value="";ph.focus()}
@@ -3355,6 +3395,7 @@ function route(){
   if(h==="n25"){h="home";try{history.replaceState(null,"","#home")}catch(e){}setTimeout(n25Show,50)}   // لينك واحد بعد الاجتماع: تقييم + جروب (MORCOS 27 نوفمبر)
   if(h==="grp"){lsSet("gsyf_ggo","1");h="me";try{history.replaceState(null,"","#me")}catch(e){}}   // لينك جروب +25 في رسالة التقييم: بيفتح البروفايل على زرار الجروب (MORCOS 27 نوفمبر)
   if(h==="info"){infShow();h=D.level?"follow":"home"}   // لينك تجميع البيانات: الفورم فوق كل حاجة، من غير دخول (MORCOS 1 ديسمبر)
+  if(h==="join"){if(!D.level&&!YT())lsSet("gsyf_jgo","1");h=D.level?"follow":"me";try{history.replaceState(null,"","#"+h)}catch(e){}}   // لينك التسجيل اللي الخدام بيبعتوه (أبانوب 9 ديسمبر): بيفتح فورم التسجيل على طول
   if(h==="data"){lsSet("gsyf_dgo","1");h="me";try{history.replaceState(null,"","#me")}catch(e){}}                       // لينك «كمّل بياناتك» اللي بيتبعت واتساب
   if(h==="plus25"||h==="alex"||h==="vote"||h==="rate")h="home";   // #rate = التقييم في الصفحة الرئيسية، للشباب والخدام (MORCOS 27 نوفمبر)                 // لينكات الإعلانات بتفتح الصفحة الرئيسية                                    // رابط تنزيل الأبلكيشن
   if(h==="khadem")h=D.level?"me":"home";
