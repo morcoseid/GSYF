@@ -1957,6 +1957,7 @@ function renderFollow(){
     ${monthNow?fold("mo1","📝 قيّم الخدمة الشهر ده",monthPanel(ev)):""}
     ${sm?fold("sm","👥 اجتماع الخدام: "+dm(sm.date)+(sm.topic?" · "+esc(sm.topic):""),srvMeetPanel(),-daysAgo(sm.date)<=2):""}
     ${fold("say","💬 قول للأمناء (مشكلة، قرار، حاجة عملتها)",sayPanel(),!!SAY.k)}
+    ${D.brand?fold("brand","🎨 رأيك في الهوية الجديدة"+(D.brand.me?` <span class="ok small">✓ بعت رأيك</span>`:` <span class="late small">مستنيين رأيك</span>`),brandPanel(),!D.brand.me&&BR.open):""}
     ${(D.news||[]).filter(n=>n.show==="الخدام").map(n=>`<div class="news">${esc(n.text)}</div>`).join("")}`;
   const T2=`${linkPanel(fold)}${revPanel()}
     ${can("regs")&&(D.regs||[]).some(r=>r.status==="مستني")?regPanel():""}
@@ -1994,7 +1995,7 @@ function renderFollow(){
   F.querySelectorAll(".rgd").forEach(b=>b.onclick=()=>{const r=(D.regs||[]).find(x=>x.row===+b.dataset.row);b.disabled=true;
     const done=regAccept(r,b);callApi("regDecide",{row:r.row,email:r.email,status:b.dataset.v},x=>{done(x);renderFollow()},fail(b))});
   welcBind(F,renderFollow);
-  aiBind();mcBind();prepBind(F,renderFollow);sayBind(F,renderFollow);invBind(F);evmBind(F);aqBind(F);lkBind(F);aflBind(F);p25Bind(F);revBind(F);
+  aiBind();mcBind();prepBind(F,renderFollow);sayBind(F,renderFollow);invBind(F);evmBind(F);aqBind(F);brBind(F);lkBind(F);aflBind(F);p25Bind(F);revBind(F);
 }
 
 /* ================= رسايل تقييم الاجتماع (MORCOS 27 نوفمبر): رسالة واتساب باسم كل واحد حضر اجتماع +25 بس (من الحضور)، بتفتح التقييم على طول ================= */
@@ -2009,6 +2010,37 @@ function linkPanel(fold){if(!D||!D.level)return "";
   return fold("lk","🔗 لينكات تبعتها للشباب",`<section class="panel lk">${LINKS().map(([k,t,m])=>`<div class="rm-r"><div style="flex:1"><b>${t}</b><div class="small muted" dir="ltr" style="text-align:right">${SITE}#${k}</div></div><a class="af-b af-wa" href="https://wa.me/?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">💬 واتساب</a><button type="button" class="small lk-c" data-k="${k}">📋 انسخ</button></div>`).join("")}</section>`)}
 function lkBind(F){F.querySelectorAll(".lk-c").forEach(b=>b.onclick=()=>{const m=(LINKS().find(x=>x[0]===b.dataset.k)||[])[2]||"";const ok=()=>{b.textContent="✓ اتنسخ";setTimeout(()=>b.textContent="📋 انسخ",1500)};
   try{navigator.clipboard.writeText(m).then(ok,()=>prompt("انسخ:",m))}catch(e){prompt("انسخ:",m)}})}
+// رأي الخدام في الهوية الجديدة (MORCOS 9 ديسمبر): الشكلين 1 و2 لكل جزء، اختيار + تعليق، وفي الآخر الشكل المفضل
+const BR_T=[["01","الإحساس العام"],["05","العلامة"],["06","الألوان"],["07","الخطوط"],["08","الزخارف"],["09","الخدمة (الهوية الأم)"],["10","اجتماع جامعيين"],["11","الربع قرن +25"],["12","ملح الأرض"],["13","الرحلات والمؤتمرات"],["14","أغابي"],["15","الكورال"],["16","المسرح"],["17","النشاط الرياضي"],["18","الكأس لمين"],["19","الميديا"],["20","السوشيال والواتساب"],["21","المطبوعات"]];
+const BR_C=["1","2","الاتنين","ولا واحد"],BR={a:null,final:"",general:"",open:true,edit:false,busy:false};
+function brInit(){if(BR.a)return;const m=D.brand&&D.brand.me;BR.a=JSON.parse(JSON.stringify((m&&m.a)||{}));BR.final=(m&&m.final)||"";BR.general=(m&&m.general)||""}
+function brandPanel(){const B=D.brand;if(!B)return "";brInit();
+  const sum=B.sum?`<p class="small" style="margin:0 0 8px">📊 بعت رأيه ${B.sum.n} خادم · الشكل 1: ${B.sum.f1} · الشكل 2: ${B.sum.f2}</p>`:"";
+  if(B.me&&!BR.edit)return `<section class="panel" id="br">${sum}<p style="margin:0 0 8px">✓ رأيك وصل، شكرًا 🙏 اخترت الشكل <b>${esc(B.me.final)}</b>.</p><button type="button" class="small br-e">✏️ عدّل رأيك</button></section>`;
+  const btns=(k,list,cur)=>`<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${list.map(v=>`<button type="button" class="pt br-c" data-k="${k}" data-v="${v}" aria-pressed="${cur===v}">${v==="الاتنين"?"الاتنين حلوين":v}</button>`).join("")}</div>`;
+  const done=BR_T.filter(t=>(BR.a["t"+t[0]]||{}).c).length;
+  return `<section class="panel" id="br">${sum}<p class="small muted" style="margin:0 0 10px">عندنا شكلين للهوية: <b>1</b> فوق و<b>2</b> تحت في كل صورة. قول أنهي أحلى في كل جزء، والتعليق اختياري. دوس على الصورة تكبر. (${done} من ${BR_T.length})</p>
+    ${BR_T.map((t,i)=>{const k="t"+t[0],x=BR.a[k]||{};return `<div style="border-top:1px solid var(--line);padding:10px 0"><b>${i+1}. ${t[1]}</b>
+      <a href="brand-review/${t[0]}.jpg" target="_blank" rel="noopener"><img src="brand-review/${t[0]}.jpg" loading="lazy" alt="${t[1]}: الشكل 1 فوق والشكل 2 تحت" style="display:block;width:100%;max-width:560px;border-radius:8px;margin:6px 0;border:1px solid var(--line)"></a>
+      ${btns(k,BR_C,x.c||"")}<input type="text" class="br-m" data-k="${k}" maxlength="600" placeholder="تعليق (اختياري)" value="${esc(x.m||"")}" style="width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-sizing:border-box"></div>`}).join("")}
+    <div style="border-top:2px solid var(--line);padding:12px 0 4px"><b>في الآخر: لو هنختار شكل واحد للخدمة كلها؟</b>${btns("final",["1","2"],BR.final)}
+      <textarea class="br-g" maxlength="1500" placeholder="أي حاجة تانية عايز تقولها؟" style="width:100%;min-height:60px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-sizing:border-box">${esc(BR.general)}</textarea>
+      <button type="button" class="primary br-s" style="margin-top:8px"${BR.busy?" disabled":""}>${BR.busy?"بيتبعت…":"ابعت رأيك"}</button> <span class="small br-msg"></span></div></section>`}
+function brBind(F){const b=F.querySelector("#br");if(!b)return;
+  const fd=b.closest("details");if(fd)fd.ontoggle=()=>{BR.open=fd.open};
+  const e=b.querySelector(".br-e");if(e)e.onclick=()=>{BR.edit=true;renderFollow()};
+  b.querySelectorAll(".br-c").forEach(x=>x.onclick=()=>{const k=x.dataset.k,v=x.dataset.v;
+    if(k==="final")BR.final=BR.final===v?"":v;else{const o=BR.a[k]||(BR.a[k]={});o.c=o.c===v?"":v}
+    x.parentNode.querySelectorAll(".br-c").forEach(y=>y.setAttribute("aria-pressed",String(y.dataset.v===(k==="final"?BR.final:BR.a[k].c))))});
+  b.querySelectorAll(".br-m").forEach(x=>x.oninput=()=>{(BR.a[x.dataset.k]||(BR.a[x.dataset.k]={})).m=x.value});
+  const g=b.querySelector(".br-g");if(g)g.oninput=()=>{BR.general=g.value};
+  const s=b.querySelector(".br-s");if(s)s.onclick=()=>{const msg=b.querySelector(".br-msg");
+    if(!BR.final){msg.textContent="اختار الشكل اللي يعجبك أكتر في الآخر";msg.className="small late br-msg";return}
+    BR.busy=true;s.disabled=true;s.textContent="بيتبعت…";
+    callApi("brandVote",{a:JSON.stringify(BR.a),final:BR.final,general:BR.general},()=>{BR.busy=false;BR.edit=false;
+      const was=!!D.brand.me;D.brand.me={final:BR.final,general:BR.general,a:JSON.parse(JSON.stringify(BR.a))};
+      if(D.brand.sum&&!was){D.brand.sum.n++;D.brand.sum["f"+BR.final]++}renderFollow()},
+      m=>{BR.busy=false;s.disabled=false;s.textContent="ابعت رأيك";msg.textContent=m;msg.className="small late br-msg"})}}
 // أسئلة لأبونا في مكان واحد (أبانوب 9 ديسمبر): أسئلة الشباب من اللينك + أسئلة تقييم +25 + اللي الخادم يضيفه. اللي اتجاوب بيختفي
 const AQ={last:null};
 function askQPanel(){const A=D&&D.askQ;if(!A)return "";const R=A.rows||[],open=R.filter(r=>!r.done);
