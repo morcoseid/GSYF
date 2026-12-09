@@ -8,7 +8,7 @@
 <meta property="og:title" content="G.S.Y. Family · خدمة شباب مارجرجس والأنبا شنودة">
 <meta property="og:description" content="«يتجدد مثل النسر شبابك» · الاجتماعات، الإيفنتات، الحجز والتقييم">
 <meta property="og:image" content="https://morcoseid.github.io/GSYF/og.png">
-<meta name="theme-color" content="#5A0E09">
+<meta name="theme-color" content="#8E1B1B">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -717,17 +717,82 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .fc-c.calm .n{color:var(--muted);font-weight:400;font-size:.85rem}
 .fc-p{flex:none;font-size:.7rem;padding:2px 8px;border-radius:99px;font-weight:700;white-space:nowrap}
 .fc-p.fix{background:var(--accent);color:#fff}.fc-p.hi{background:var(--accent-soft);color:var(--accent)}.fc-p.mid{background:var(--mid-soft);color:var(--mid)}.fc-p.low{color:var(--muted);border:1px dashed var(--line)}
+
+/* ================= هوية الأيقونة القبطية المعاصرة (دليل MORCOS 2026-12-04) =================
+   الباليتة القبطية بس (دهبي أوكر، أحمر قرمزي، كريمي، أزرق لازوردي، بني ترابي، زيتوني، بني غامق للكونتور)
+   ألوان مسطحة من غير لمعة ولا ظلال ساقطة، كونتور بني غامق حوالين الكروت، تماثل، شريط نسيج قبطي، صليب قبطي بجناحين.
+   ممنوع: نيون، باستيل، تدرجات لامعة، ظل درامي. */
+:root{
+  --c-gold:#C9A227;--c-gold2:#D8B45A;--c-red:#8E1B1B;--c-red2:#A8322A;--c-cream:#F2EAD8;--c-lapis:#2F5D8C;--c-lapis2:#6C9BC3;
+  --c-mauve:#5B3A5E;--c-earth:#6B4A2B;--c-earth2:#A0703F;--c-olive:#5E6B3A;--c-umber:#1F1A17;
+  --navy:#8E1B1B;--navy2:#A8322A;--ink:#1F1A17;--gold:#C9A227;--goldhi:#D8B45A;--onnavy:#F2EAD8;
+  --contour:rgba(31,26,23,.78);
+  --band:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 24 10'%3E%3Crect width='24' height='10' fill='%231F1A17'/%3E%3Cpath d='M12 1v8M8 5h8' stroke='%23C9A227' stroke-width='2'/%3E%3Cpath d='M0 5l3-3 3 3-3 3zM18 5l3-3 3 3-3 3z' fill='%23A8322A'/%3E%3C/svg%3E");
+  /* الصفحات العامة (الخدام) */
+  --bg:#F2EAD8;--surface:#FBF7EE;--fg:#1F1A17;--muted:#6B5A48;--line:#D9CCB2;
+  --accent:#8E1B1B;--accent-soft:#F1DED6;
+  --calm:#5E6B3A;--calm-soft:#E6E7D3;--mid:#8A6410;--mid-soft:#F3E6C4;--busy:#A8322A;--busy-soft:#F3DCD5;--blue:#2F5D8C;--blue-soft:#DDE6EF;
+  --y-bg:#F2EAD8;--y-surface:#FBF7EE;--y-fg:#1F1A17;--y-muted:#6B5A48;--y-line:#D9CCB2;--y-accent:#8E1B1B;--y-gold:#7A5C0E;--y-soft:#EFE2C6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1F1A17;--surface:#2A231E;--fg:#F2EAD8;--muted:#BFAF98;--line:#4A3D33;--accent:#D8B45A;--accent-soft:#3A2B1E;
+  --calm:#A9B57E;--calm-soft:#2A2C1E;--mid:#D8B45A;--mid-soft:#3A2F1A;--busy:#E08A78;--busy-soft:#3A201B;--blue:#6C9BC3;--blue-soft:#1E2A36;
+  --y-bg:#1F1A17;--y-surface:#2A231E;--y-fg:#F2EAD8;--y-muted:#BFAF98;--y-line:#4A3D33;--y-accent:#D8B45A;--y-gold:#D8B45A;--y-soft:#3A2B1E;--contour:rgba(216,180,90,.45)}}
+:root[data-theme="dark"]{
+  --bg:#1F1A17;--surface:#2A231E;--fg:#F2EAD8;--muted:#BFAF98;--line:#4A3D33;--accent:#D8B45A;--accent-soft:#3A2B1E;
+  --calm:#A9B57E;--calm-soft:#2A2C1E;--mid:#D8B45A;--mid-soft:#3A2F1A;--busy:#E08A78;--busy-soft:#3A201B;--blue:#6C9BC3;--blue-soft:#1E2A36;
+  --y-bg:#1F1A17;--y-surface:#2A231E;--y-fg:#F2EAD8;--y-muted:#BFAF98;--y-line:#4A3D33;--y-accent:#D8B45A;--y-gold:#D8B45A;--y-soft:#3A2B1E;--contour:rgba(216,180,90,.45)}
+/* الكونتور: خط بني غامق ثابت حوالين كل كارت، وزوايا أهدى (شكل هندسي) */
+.card,.panel,.ans,.next,.adm-i,.gd,.fold-p,.y-card,.y-meet,.y-feat,.y-follow,.y-surp,.me-p25{border:1.5px solid var(--contour)!important}
+.y-card,.y-meet,.y-feat,.y-follow,.y-surp,.card,.adm-i{border-radius:12px}
+/* ألوان مسطحة: لا لمعة ولا ظل ساقط */
+.hero{background:var(--c-red)}
+.hero::before,.hero::after{content:"";position:absolute;inset-inline:0;height:10px;background:var(--band) repeat-x center/auto 10px}
+.hero::before{top:0;z-index:2}.hero::after{bottom:0;top:auto}
+.hero .bgeagle{display:none}
+.hero .badge{filter:none}
+.wordmark,.sp-w{background:none!important;color:var(--c-gold2)!important;-webkit-text-fill-color:currentColor}
+.y-meet{background:var(--c-red)}
+.y-meet.off{background:#4A3D33}
+.y-feat{background:var(--c-red);box-shadow:none}
+.y-feat::before{display:none}
+.y-follow{background:var(--c-umber);position:relative;overflow:hidden;padding-top:30px}
+.y-follow::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:var(--band) repeat-x center/auto 10px}
+.y-surp{background:var(--c-umber)}
+.y-surp::before{display:none}
+.y-meet.surprise{box-shadow:none}
+.y-poll{background:var(--c-gold);box-shadow:none}
+.pl-in{background:var(--c-umber)}
+.pl-r i{background:rgba(201,162,39,.3)}
+.sp-go,.pl-go,.sp-open{box-shadow:none!important;animation:none;border:1.5px solid var(--c-umber)}
+.me-av{background:var(--c-gold);color:var(--c-umber);border:1.5px solid var(--c-umber)}
+.me-p25{background:var(--c-red)}
+.me-p25 b{color:var(--c-gold2)}.me-p25 a{background:var(--c-gold2);color:var(--c-umber)}
+.mc .mc-ai{background:var(--c-mauve)}
+.y-h::after{background:var(--contour);height:1.5px}
+.chk-c{box-shadow:none;border:1.5px solid var(--c-umber)}
+#splash{background:var(--c-red)!important}
+#splash::before,#splash::after{content:"";position:absolute;inset-inline:0;height:10px;background:var(--band) repeat-x center/auto 10px}
+#splash::before{top:0}#splash::after{bottom:0}
+/* الزراير: دهبي مسطح بكونتور، والكتابة بني غامق (أوضح من الأبيض على الدهبي) */
+body.youth .primary{background:var(--c-gold)!important;border:1.5px solid var(--c-umber)!important;color:var(--c-umber)!important}
+.primary{border-width:1.5px}
+.link,.y-more>summary{color:var(--y-gold)}
+/* الصليب القبطي في نص الجناحين = الصليب المجنح (رمز قرص الشمس المجنح في الفن القبطي) */
+.wings{position:relative}
+.wings .wx{position:absolute;left:50%;bottom:30%;width:13%;max-width:58px;height:auto;transform:translateX(-50%);color:var(--c-gold2)}
+#splash .wings .wx{bottom:26%}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E3B0"/><stop offset=".5" stop-color="#E4C47E"/><stop offset="1" stop-color="#B8862B"/></linearGradient>
-    <linearGradient id="wg" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#A97A22" stop-opacity="0"/><stop offset=".35" stop-color="#E0BC6A"/><stop offset="1" stop-color="#F7E6B5"/></linearGradient><symbol id="wing" viewBox="0 0 320 250"><g fill="none" stroke="url(#wg)" stroke-linecap="round"><path d="M300 230Q170 20 20 40" stroke-width="3.2" opacity="0.95"/><path d="M300 230Q165 35 28 61" stroke-width="3.0" opacity="0.88"/><path d="M300 230Q160 50 35 82" stroke-width="2.8" opacity="0.81"/><path d="M300 230Q155 65 42 104" stroke-width="2.6" opacity="0.74"/><path d="M300 230Q150 80 50 125" stroke-width="2.4" opacity="0.67"/><path d="M300 230Q145 95 58 146" stroke-width="2.2" opacity="0.61"/><path d="M300 230Q140 110 65 168" stroke-width="2.0" opacity="0.54"/><path d="M300 230Q135 125 72 189" stroke-width="1.8" opacity="0.47"/><path d="M300 230Q130 140 80 210" stroke-width="1.6" opacity="0.40"/></g></symbol>
+    <linearGradient id="wg" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#C9A227" stop-opacity="0"/><stop offset=".3" stop-color="#C9A227"/><stop offset="1" stop-color="#D8B45A"/></linearGradient><symbol id="wing" viewBox="0 0 320 250"><g fill="none" stroke="url(#wg)" stroke-linecap="round"><path d="M300 230Q170 20 20 40" stroke-width="3.2" opacity="0.95"/><path d="M300 230Q165 35 28 61" stroke-width="3.0" opacity="0.88"/><path d="M300 230Q160 50 35 82" stroke-width="2.8" opacity="0.81"/><path d="M300 230Q155 65 42 104" stroke-width="2.6" opacity="0.74"/><path d="M300 230Q150 80 50 125" stroke-width="2.4" opacity="0.67"/><path d="M300 230Q145 95 58 146" stroke-width="2.2" opacity="0.61"/><path d="M300 230Q140 110 65 168" stroke-width="2.0" opacity="0.54"/><path d="M300 230Q135 125 72 189" stroke-width="1.8" opacity="0.47"/><path d="M300 230Q130 140 80 210" stroke-width="1.6" opacity="0.40"/></g></symbol>
+<symbol id="ccross" viewBox="0 0 40 40"><g fill="currentColor"><rect x="17" y="7" width="6" height="26"/><rect x="7" y="17" width="26" height="6"/><circle cx="20" cy="5" r="3.2"/><circle cx="23.6" cy="7.5" r="2.6"/><circle cx="16.4" cy="7.5" r="2.6"/><circle cx="20" cy="35" r="3.2"/><circle cx="16.4" cy="32.5" r="2.6"/><circle cx="23.6" cy="32.5" r="2.6"/><circle cx="35" cy="20" r="3.2"/><circle cx="32.5" cy="23.6" r="2.6"/><circle cx="32.5" cy="16.4" r="2.6"/><circle cx="5" cy="20" r="3.2"/><circle cx="7.5" cy="16.4" r="2.6"/><circle cx="7.5" cy="23.6" r="2.6"/></g><rect x="18.6" y="18.6" width="2.8" height="2.8" fill="#8E1B1B" transform="rotate(45 20 20)"/></symbol>
   </defs>
 </svg>
 <div id="splash" role="status" aria-label="بيحمّل">
-  <div class="wings" aria-hidden="true"><svg viewBox="0 0 320 250"><use href="#wing"/></svg><svg viewBox="0 0 320 250" class="flip"><use href="#wing"/></svg></div>
+  <div class="wings" aria-hidden="true"><svg viewBox="0 0 320 250"><use href="#wing"/></svg><svg viewBox="0 0 320 250" class="flip"><use href="#wing"/></svg><svg class="wx" viewBox="0 0 40 40"><use href="#ccross"/></svg></div>
   <div class="sp-w" dir="ltr">G.S.Y. Family</div>
   <div class="sp-n">خدمة شباب مارجرجس والأنبا شنودة</div>
   <div class="sp-v">«يتجدد مثل النسر شبابك»</div>
@@ -736,7 +801,7 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 </div>
 <section id="hero" class="hero" hidden>
     <div class="hero-in">
-    <div class="wings" aria-hidden="true"><svg viewBox="0 0 320 250"><use href="#wing"/></svg><svg viewBox="0 0 320 250" class="flip"><use href="#wing"/></svg></div>
+    <div class="wings" aria-hidden="true"><svg viewBox="0 0 320 250"><use href="#wing"/></svg><svg viewBox="0 0 320 250" class="flip"><use href="#wing"/></svg><svg class="wx" viewBox="0 0 40 40"><use href="#ccross"/></svg></div>
     <div class="wordmark" dir="ltr">G.S.Y. Family</div>
     <div class="fullname">خدمة شباب مارجرجس والأنبا شنودة</div>
     <ul class="acro" dir="ltr">
