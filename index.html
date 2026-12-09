@@ -16,9 +16,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="G.S.Y. Family">
-<script>(function(){var q=new URLSearchParams(location.search);window.VIEW_KEY=q.get("k")||"";var m=q.get("m");window.START_VIEW=/^\d+$/.test(m||"")?"meet-"+m:"";})();</script>
+<script>(function(){var q=new URLSearchParams(location.search);window.VIEW_KEY=q.get("k")||"";var m=q.get("m");window.START_VIEW=/^\d+$/.test(m||"")?"meet-"+m:"";
+/* السرعة (MORCOS 10 ديسمبر): طلب البيانات بيبدأ هنا أول ما الصفحة تفتح، قبل ما باقي الصفحة يتقري.
+   والتقويم (أكبر جزء ومبيتغيرش) بيتحفظ على الموبايل وبيتجدد مرة كل يوم بس */
+window.GSYF_API="https://script.google.com/macros/s/AKfycbxIUqWldwsg62dQ9WzmNdkbJCPXYyj6XLdQXB615QJ048366UsdQpCrnQYZzmp_QnpZ/exec";
+try{var k=window.VIEW_KEY||localStorage.getItem("gsyf_key")||"",c=JSON.parse(localStorage.getItem("gsyf_cal")||"null"),nc=c&&c.cal&&Date.now()-c.t<864e5?"1":"";
+window.EARLY={k:k,nc:nc,p:fetch(window.GSYF_API+"?"+new URLSearchParams({api:"data",k:k,nc:nc})).then(function(r){return r.json()})};window.EARLY.p.catch(function(){})}catch(e){}})();</script>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&family=Aref+Ruqaa:wght@700&family=Cinzel:wght@700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&family=Aref+Ruqaa:wght@700&family=Cinzel:wght@700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Year at a glance: 12 calm month cards answering 3 questions (busy?, church, trip?). Click a card for that month's meetings. */
 :root{
@@ -3499,21 +3507,31 @@ function start(data){
 /* الباسورد: من اللينك (?k=) أو اللي اتكتب قبل كده على نفس الموبايل */
 let KEY="";try{KEY=window.VIEW_KEY||localStorage.getItem("gsyf_key")||""}catch(e){KEY=window.VIEW_KEY||""}
 // كل البيانات بتيجي من Apps Script (نفس الشيت). الصفحة نفسها على GitHub Pages فبتفتح فورًا.
-const API="https://script.google.com/macros/s/AKfycbxIUqWldwsg62dQ9WzmNdkbJCPXYyj6XLdQXB615QJ048366UsdQpCrnQYZzmp_QnpZ/exec";
+const API=window.GSYF_API;   // اللينك نفسه في أول الصفحة (فوق في الـ head)
 const CACHE_KEY="gsyf_pub_data";
 function apiGet(params){return fetch(API+"?"+new URLSearchParams(params)).then(r=>r.json())}
+// التقويم محفوظ على الموبايل: لو السيرفر مبعتهوش (nc=1) بناخده من المحفوظ، ولو بعته بنحفظه
+function calGet(){try{const c=JSON.parse(localStorage.getItem("gsyf_cal")||"null");return c&&c.cal&&Date.now()-c.t<864e5?c.cal:null}catch(e){return null}}
+function dataGet(key){
+  const E=window.EARLY;window.EARLY=null;
+  const nc=calGet()?"1":"",p=E&&E.k===key&&(E.nc!=="1"||nc)?E.p:apiGet({api:"data",k:key,nc});
+  return p.then(d=>{if(d&&d.ok!==false){if(d.cal){try{localStorage.setItem("gsyf_cal",JSON.stringify({t:Date.now(),cal:d.cal}))}catch(e){}}else d.cal=calGet()||{}}return d});
+}
+const SCACHE="gsyf_sdata";   // آخر بيانات الخادم على موبايله بس (بتتمسح لما يخرج)
 function load(k,fromLogin){
   if(PREVIEW_DATA){start(PREVIEW_DATA);return}
   const key=k===undefined?KEY:k;
   // صفحة الشباب: اعرض آخر بيانات اتشافت على طول، وحدّث في الخلفية
-  if(!key&&!fromLogin&&!D){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(c){start(c);$("updated").textContent="بيتحدث…"}}catch(e){}}
+  if(!key)try{localStorage.removeItem(SCACHE)}catch(e){}
+  if(!key&&!fromLogin&&!D){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(c){if(!c.cal)c.cal=calGet()||{};start(c);$("updated").textContent="بيتحدث…"}}catch(e){}}
+  else if(key&&!fromLogin&&!D){try{const c=JSON.parse(localStorage.getItem(SCACHE)||"null");if(c&&c.k===key&&c.d){if(!c.d.cal)c.d.cal=calGet()||{};start(c.d);$("updated").textContent="بيتحدث…"}else $("sub").textContent="بيحمّل…"}catch(e){}}
   else if(!D){$("sub").textContent="بيحمّل…"}
-  apiGet({api:"data",k:key}).then(d=>{
+  dataGet(key).then(d=>{
     if(d&&d.ok===false)throw new Error(d.error);
     if(fromLogin&&!d.level){$("loginMsg").textContent="الباسورد غلط";return}
     if(k!==undefined)KEY=k;
     try{d.level?localStorage.setItem("gsyf_key",KEY):localStorage.removeItem("gsyf_key")}catch(e){}
-    if(!d.level){try{localStorage.setItem(CACHE_KEY,JSON.stringify(d))}catch(e){}}
+    try{const x=Object.assign({},d);delete x.cal;d.level?localStorage.setItem(SCACHE,JSON.stringify({k:KEY,d:x})):localStorage.setItem(CACHE_KEY,JSON.stringify(x))}catch(e){try{localStorage.removeItem(SCACHE)}catch(e2){}}
     if(fromLogin)location.hash=d.me&&d.me.role==="أبونا"?"abouna":"follow";
     const h=location.hash;start(d);if(h&&location.hash!==h)location.hash=h;
   }).catch(err=>{if(!D){$("sub").textContent="مقدرناش نقرا البيانات، جرّب تاني: "+String(err&&err.message||err);if($("splash")){$("spBar").hidden=true;$("spErr").hidden=false}}else $("updated").textContent="مقدرناش نحدّث دلوقتي"});
