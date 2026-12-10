@@ -1474,7 +1474,7 @@ const pinEyes=f=>f.querySelectorAll(".pin-eye").forEach(b=>b.onclick=()=>{const 
 const okLogin=(r,o)=>{if(r.tok)ySave(r);if(r.key){load(r.key,true);return}if(o.done){o.done(r);return}location.hash="me";renderHome()};
 function yLoginForm(box,o){o=o||{};const ph0=o.phone||lsGet("gsyf_lastph")||lsGet("gsyf_kh_phone")||"";
   box.innerHTML=`<form class="rgf yl" novalidate><div class="rg-head"><b>ادخل بحسابك</b><span>${esc(o.note||"رقم موبايلك والرقم السري (4 أرقام) اللي اخترته وإنت بتسجل")}</span></div>
-    <label class="fld"><span>رقم الموبايل</span><input name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx" value="${esc(ph0)}"><em></em></label>
+    <label class="fld"><span class="y-idl">رقم الموبايل</span><input name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx" value="${esc(ph0)}"><small class="hint"><a href="#" class="y-byem">مش فاكر رقمك؟ ادخل بالإيميل</a></small><em></em></label>
     ${pinFld("pin","الرقم السري","current-password")}
     <label class="fld y-em" hidden><span>الإيميل اللي سجلت بيه (مرة واحدة بس)</span><input name="email" type="email" dir="ltr" autocomplete="email"><em></em></label>
     <label class="fld y-bd" hidden><span>تاريخ ميلادك (للتأكيد، مرة واحدة بس)</span><input name="birth" type="date"><em></em></label>
@@ -1485,15 +1485,21 @@ function yLoginForm(box,o){o=o||{};const ph0=o.phone||lsGet("gsyf_lastph")||lsGe
   if(ph0&&!o.noFocus)setTimeout(()=>{try{f.elements.pin.focus({preventScroll:true})}catch(e){}},60);
   const bk=f.querySelector(".y-back");if(bk)bk.onclick=e=>{e.preventDefault();o.back()};
   f.querySelector(".y-new").onclick=e=>{e.preventDefault();regForm(box)};
+  const idI=f.elements.phone,byEm=()=>{idI.type="email";idI.inputMode="email";idI.placeholder="name@gmail.com";idI.value="";f.querySelector(".y-idl").textContent="الإيميل اللي سجلت بيه";f.querySelector(".y-byem").parentNode.hidden=true;idI.focus()};
+  f.querySelector(".y-byem").onclick=e=>{e.preventDefault();byEm()};
   f.querySelector(".y-fgt").onclick=e=>{e.preventDefault();pinResetForm(box,Object.assign({},o,{phone:normPhone(f.elements.phone.value)}))};
-  f.onsubmit=e=>{e.preventDefault();const phone=normPhone(f.elements.phone.value),pin=toEn(f.elements.pin.value).trim();
-    if(!/^01[0125]\d{8}$/.test(phone)){msg.className="msg small err";msg.textContent="اكتب رقم موبايلك صح (11 رقم)";f.elements.phone.focus();return}
+  f.onsubmit=e=>{e.preventDefault();const raw=f.elements.phone.value.trim(),isEm=/@/.test(raw),phone=isEm?raw.toLowerCase():normPhone(raw),pin=toEn(f.elements.pin.value).trim();
+    if(isEm?!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(raw):!/^01[0125]\d{8}$/.test(phone)){msg.className="msg small err";msg.textContent=isEm?"الإيميل مش مظبوط":"اكتب رقم موبايلك صح (11 رقم يبدأ بـ 01)";f.elements.phone.focus();return}
     if(!/^\d{4}$/.test(pin)){msg.className="msg small err";msg.textContent="الرقم السري 4 أرقام";f.elements.pin.focus();return}
-    lsSet("gsyf_lastph",phone);
+    if(!isEm)lsSet("gsyf_lastph",phone);
     const b=f.querySelector("button[type=submit]");b.disabled=true;msg.className="msg small muted";msg.textContent="بيدخل…";
     const emF=f.elements.email,em=(emF.value.trim()||lsGet("gsyf_reg")||"").toLowerCase();
-    callApi("yLogin",{phone,pin,email:em,birth:f.elements.birth.value},r=>{if(r.needBirth){b.disabled=false;f.querySelector(".y-bd").hidden=false;f.elements.birth.focus();msg.className="msg small muted";msg.textContent="أكّد إنه إنت: اختار تاريخ ميلادك اللي سجلت بيه، والرقم السري اللي كتبته هيبقى رقمك على طول";return}if(r.needEmail){b.disabled=false;f.querySelector(".y-em").hidden=false;emF.focus();msg.className="msg small muted";msg.textContent="أول مرة تدخل: اكتب الإيميل اللي سجلت بيه، والرقم السري اللي كتبته هيبقى رقمك على طول";return}r.phone=phone;okLogin(r,o)},
-      m=>{b.disabled=false;msg.className="msg small err";msg.innerHTML=esc(m)+(/غلط/.test(m)?` · <a href="#" class="y-fgt2">غيّر الرقم السري</a>`:"");const l=msg.querySelector(".y-fgt2");if(l)l.onclick=ev=>{ev.preventDefault();pinResetForm(box,Object.assign({},o,{phone}))}})};
+    callApi("yLogin",{phone,pin,email:em,birth:f.elements.birth.value},r=>{if(r.needBirth){b.disabled=false;f.querySelector(".y-bd").hidden=false;f.elements.birth.focus();msg.className="msg small muted";msg.textContent="أكّد إنه إنت: اختار تاريخ ميلادك اللي سجلت بيه، والرقم السري اللي كتبته هيبقى رقمك على طول";return}if(r.needEmail){b.disabled=false;f.querySelector(".y-em").hidden=false;emF.focus();msg.className="msg small muted";msg.textContent="أول مرة تدخل: اكتب الإيميل اللي سجلت بيه، والرقم السري اللي كتبته هيبقى رقمك على طول";return}if(!isEm)r.phone=phone;okLogin(r,o)},
+      m=>{b.disabled=false;msg.className="msg small err";const nr=/مش متسجل/.test(m);
+        msg.innerHTML=esc(m)+(nr?` · <a href="#" class="y-reg2">سجّل</a>`+(isEm?"":` · <a href="#" class="y-em2">ادخل بالإيميل</a>`):/مظبوط|غلط|كتير/.test(m)?`<br><a href="#" class="y-fgt2">نسيت الرقم السري؟ اعمل واحد جديد</a>`:"");
+        const l=msg.querySelector(".y-fgt2");if(l)l.onclick=ev=>{ev.preventDefault();pinResetForm(box,Object.assign({},o,{phone:isEm?"":phone}))};
+        const g=msg.querySelector(".y-reg2");if(g)g.onclick=ev=>{ev.preventDefault();regForm(box)};
+        const x=msg.querySelector(".y-em2");if(x)x.onclick=ev=>{ev.preventDefault();msg.textContent="";byEm()}})};
 }
 // نسيت الرقم السري: الشاب يغيّره بنفسه (تاريخ ميلاده + الإيميل اللي سجل بيه) ويدخل على طول. الخدام: الطلب بيروح للأمين
 function pinResetForm(box,o){o=o||{};
@@ -1503,10 +1509,13 @@ function pinResetForm(box,o){o=o||{};
     <label class="fld"><span>الإيميل اللي سجلت بيه</span><input name="email" type="email" dir="ltr" autocomplete="email" placeholder="name@gmail.com" value="${esc(realEm(lsGet("gsyf_reg")))}"><em></em></label>
     ${pinFld("pin","الرقم السري الجديد (4 أرقام)","new-password")}
     <button type="submit" class="primary rg-send">غيّر وادخل</button><p class="msg small"></p>
-    <p class="small yl-links"><a href="#" class="y-back">رجوع للدخول</a></p></form>`;
+    <p class="small yl-links"><a href="#" class="y-back">رجوع للدخول</a><a href="#" class="y-ask">مش فاكر الإيميل؟ اطلب لينك دخول</a></p></form>`;
   const f=box.querySelector("form"),msg=f.querySelector(".msg");pinEyes(f);
   f.querySelector(".y-back").onclick=e=>{e.preventDefault();yLoginForm(box,Object.assign({},o,{phone:normPhone(f.elements.phone.value)}))};
-  const asked=()=>{msg.className="msg small ok";msg.innerHTML=`✓ طلبك وصل للأمناء. أول ما يمسحوا الرقم القديم، ادخل برقمك واكتب رقم سري جديد.<br>محتاجه بسرعة؟ كلّمنا واتساب:`;msg.insertAdjacentHTML("beforeend",WA_BTN())};
+  const asked=()=>{msg.className="msg small ok";msg.innerHTML=`✓ طلبك وصل للخدام. هيبعتولك لينك دخول على واتساب على رقمك، تدوس عليه وتختار رقم سري جديد وتدخل على طول.<br>محتاجه بسرعة؟ كلّمنا واتساب:`;msg.insertAdjacentHTML("beforeend",WA_BTN())};
+  f.querySelector(".y-ask").onclick=e=>{e.preventDefault();const phone=normPhone(f.elements.phone.value);
+    if(!/^01[0125]\d{8}$/.test(phone)){msg.className="msg small err";msg.textContent="اكتب رقم موبايلك اللي سجلت بيه الأول";f.elements.phone.focus();return}
+    msg.className="msg small muted";msg.textContent="بيبعت…";callApi("pinForgot",{phone},r=>{f.querySelector(".rg-send").hidden=true;asked()},m=>{msg.className="msg small err";msg.textContent=m})};
   f.onsubmit=e=>{e.preventDefault();const phone=normPhone(f.elements.phone.value),pin=toEn(f.elements.pin.value).trim(),birth=f.elements.birth.value,email=f.elements.email.value.trim().toLowerCase();
     const bad=(el,t)=>{msg.className="msg small err";msg.textContent=t;el.focus()};
     if(!/^01[0125]\d{8}$/.test(phone))return bad(f.elements.phone,"اكتب رقم موبايلك صح (11 رقم)");
@@ -1519,6 +1528,17 @@ function pinResetForm(box,o){o=o||{};
         if(/غير معروف/.test(m)){callApi("pinForgot",{phone},r=>{b.hidden=true;if(r.noPin){msg.className="msg small ok";msg.textContent="رقمك القديم اتمسح خلاص ✓ ارجع للدخول واكتب رقم سري جديد.";return}asked()},x=>{msg.className="msg small err";msg.textContent=x});return}   // السيرفر القديم
         msg.className="msg small err";msg.textContent=m})};
 }
+// لينك الدخول: الاسم بيظهر، يختار رقم سري (أو يسيب القديم) ويدخل على طول. اللينك مرة واحدة ولمدة يومين
+function goForm(box,g){box.innerHTML=`<p class="muted" style="text-align:center;padding:12px">بيفتح…</p>`;
+  const bad=m=>{window._go="";box.innerHTML=`<p class="msg small err">${esc(m)}</p>`;const d=document.createElement("div");box.appendChild(d);yLoginForm(d,{done:()=>{location.hash="me";renderMe()}})};
+  callApi("yGo",{g},r=>{const girl=r.gender==="بنت";if(r.phone)lsSet("gsyf_lastph",r.phone);
+    box.innerHTML=`<form class="rgf yl" novalidate><div class="rg-head"><b>أهلاً ${esc(r.name||"")} 👋</b><span>${r.hasPin?`${girl?"اختاري":"اختار"} رقم سري جديد (4 أرقام) ${girl?"تفتكريه":"تفتكره"}، أو ${girl?"اكتبي":"اكتب"} القديم لو فاكره`:`${girl?"اختاري":"اختار"} رقم سري (4 أرقام) ${girl?"تفتكريه":"تفتكره"}، وبعد كده ${girl?"هتدخلي":"هتدخل"} بيه برقم موبايلك`}</span></div>
+      ${pinFld("pin","الرقم السري","new-password")}<button type="submit" class="primary rg-send">ادخل</button><p class="msg small"></p></form>`;
+    const f=box.querySelector("form"),msg=f.querySelector(".msg");pinEyes(f);setTimeout(()=>{try{f.elements.pin.focus()}catch(e){}},60);
+    f.onsubmit=e=>{e.preventDefault();const pin=toEn(f.elements.pin.value).trim();if(!/^\d{4}$/.test(pin)){msg.className="msg small err";msg.textContent="الرقم السري 4 أرقام";return}
+      const b=f.querySelector("button");b.disabled=true;msg.className="msg small muted";msg.textContent="بيدخل…";
+      callApi("yGo",{g,pin},x=>{window._go="";okLogin(x,{done:()=>{location.hash="me";renderMe()}})},m=>{b.disabled=false;msg.className="msg small err";msg.textContent=m})}},
+    m=>/غير معروف/.test(m)?bad("اللينك ده لسه مش شغال. ادخل برقمك والرقم السري"):bad(m))}
 const toEn=x=>String(x||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 const normPhone=x=>{let v=toEn(x).replace(/[\s\-().]/g,"");v=v.replace(/^(\+|00)?20(?=1)/,"0");return v};
 const REG_CHECK={
@@ -1685,6 +1705,7 @@ function renderMe(){
   const real=(p&&p.name)||(sv&&sv.name)||"",nick=p?p.nick||"":sv?sv.nick||"":lsGet("gsyf_ynick")||"";
   const name=nick||real||lsGet("gsyf_yname")||"",gen=p?p.gender||"":(sv&&sv.gender)||lsGet("gsyf_ygender")||"";
   const photo=tok?(p?p.photo||"":lsGet("gsyf_yphoto")||""):"";
+  if(window._go&&!D.level){const g=window._go;box.innerHTML=`<section class="panel" id="inBox"></section>`;goForm(box.querySelector("#inBox"),g);return}
   if(!sv&&!tok&&!D.level){box.innerHTML=`<section class="panel" id="inBox"></section>`;const ib=box.querySelector("#inBox");yLoginForm(ib,{done:()=>{location.hash="me";renderMe()},back:()=>{location.hash="home"}});if(lsGet("gsyf_jgo")){lsSet("gsyf_jgo","");regForm(ib)}return}
   if(!sv&&!tok){box.innerHTML=`<section class="panel"><h3>إنت داخل بالباسورد المشترك</h3><p class="muted" style="margin:0">البروفايل لكل واحد بحسابه. اخرج وادخل برقم موبايلك والرقم السري.</p><div class="btns"><button type="button" class="me-out">خروج</button></div></section>`;box.querySelector(".me-out").onclick=logout;return}
   const role=sv?srvTitle(sv.role,sv.group):p&&p.servant?srvTitle(p.servant,p.group):gen,st=p?p.status:lsGet("gsyf_reg_st")||"";
@@ -2583,7 +2604,7 @@ function renderApprove(){
   const edits=R.filter(r=>r.edited).sort((a,b)=>b.edited.localeCompare(a.edited)).slice(0,15);
   const fg=R.filter(r=>r.forgot).sort((a,b)=>b.forgot.localeCompare(a.forgot));
   // نسيان الرقم السري: الرقم متشفر ومحدش يقدر يقراه، فالخادم بيمسحه والشاب يعمل رقم جديد بالإيميل اللي سجل بيه
-  const pinRow=r=>`<div class="row" data-reg="${r.row}" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><div class="t"><b>${esc(dn(r))}</b><div class="why" dir="ltr" style="text-align:right">${esc(r.phone||"")}</div>${r.forgot?`<div class="why">طلب <span dir="ltr">${esc(r.forgot)}</span></div>`:""}</div>${r.pin?`<button type="button" class="small primary pin-rs" style="flex:none;width:auto;min-height:0;padding:8px 12px;align-self:center">امسح الرقم السري</button>`:`<span class="small muted">مفيش رقم سري، يدخل ويعمل رقم جديد</span>`}</div>`;
+  const pinRow=r=>`<div class="row" data-reg="${r.row}" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><div class="t"><b>${esc(dn(r))}</b><div class="why" dir="ltr" style="text-align:right">${esc(r.phone||"")}</div>${r.forgot?`<div class="why">طلب <span dir="ltr">${esc(r.forgot)}</span></div>`:""}</div><button type="button" class="small primary pin-go" style="flex:none;width:auto;min-height:0;padding:8px 12px;align-self:center">🔗 لينك دخول</button></div>`;
   const card=r=>`<article class="ap-card" data-row="${r.row}"><div class="ap-top"><b>${esc(dn(r))}</b><span class="muted small">${esc(r.at)}</span></div>
     <div class="ap-meta">${r.gender?`<span>${gTag(r.gender)}</span>`:""}<span>🎂 ${esc(r.birth)}${age(r.birth)!==""?` · ${age(r.birth)} سنة`:""}</span>${r.phone?`<a href="https://wa.me/2${esc(r.phone)}" target="_blank" rel="noopener" dir="ltr">📱 ${esc(r.phone)}</a>`:""}${realEm(r.email)?`<span dir="ltr">✉️ ${esc(r.email)}</span>`:""}</div>
     ${regExtra(r)}
@@ -2591,23 +2612,29 @@ function renderApprove(){
   $("approve").innerHTML=`<div class="ap-head"><span><b class="num">${wait.length}</b> طلب مستني</span><button type="button" id="apRef">↻ تحديث</button></div>
     ${welcPanel(["reg","regd","pin"])}
     ${wait.length&&!canDecide()?`<p class="small muted" style="margin:0 0 4px">🔒 القبول والرفض للأمناء بس. لو تعرف حد من دول قول للأمين.</p>`:""}
-    ${fg.length?`<section class="panel tm-hot"><h3>🔑 نسيوا الرقم السري (${fg.length})</h3><p class="small muted" style="margin:0">امسحه، وبعدها الشاب يدخل برقم موبايله ويكتب رقم سري جديد، والموقع هيسأله على الإيميل اللي سجل بيه.</p>${fg.map(pinRow).join("")}</section>`:""}
+    ${fg.length?`<section class="panel tm-hot"><h3>🔑 نسيوا الرقم السري (${fg.length})</h3><p class="small muted" style="margin:0">دوس «لينك دخول» وابعته واتساب على رقمه: يفتحه ويختار رقم سري جديد ويدخل على طول. اللينك مرة واحدة ولمدة يومين.</p>${fg.map(pinRow).join("")}</section>`:""}
     ${wait.length?wait.map(card).join(""):`<p class="empty" style="text-align:center;padding:30px 0">مفيش طلبات جديدة 🎉</p>`}
-    <details class="panel"><summary class="small muted" style="cursor:pointer">🔑 حد نسي الرقم السري؟</summary><p class="small muted" style="margin:6px 0 0">دوّر عليه وامسح الرقم السري. بعدها يدخل برقم موبايله ويكتب رقم سري جديد، والموقع هيسأله على الإيميل اللي سجل بيه مرة واحدة.</p>
+    <details class="panel"><summary class="small muted" style="cursor:pointer">🔑 حد مش عارف يدخل؟</summary><p class="small muted" style="margin:6px 0 0">دوّر عليه وابعتله لينك دخول على واتساب: يفتحه ويختار رقم سري جديد ويدخل على طول.</p>
       <input type="search" class="pin-q" placeholder="اكتب الاسم أو الموبايل" style="margin-top:6px"><div class="pin-res"></div></details>
     ${done.length?`<details class="panel"><summary class="small muted" style="cursor:pointer">آخر اللي اتراجع (${done.length})</summary>${done.map(r=>`<div class="row"><div class="d"><small>${esc(r.at)}</small></div><div class="t"><b>${esc(dn(r))}</b> · <span class="${r.status==="مقبول"?"ok":"err"}">${esc(r.status)}</span>${r.status==="مقبول"?`<div style="margin-top:4px">${welcBtn(r,"reg")}</div>`:""}</div></div>`).join("")}</details>`:""}
     ${edits.length?`<details class="panel"><summary class="small muted" style="cursor:pointer">✏️ آخر تعديلات الأعضاء في بياناتهم (${edits.length})</summary>${edits.map(r=>`<div class="ed-row"><b>${esc(dn(r))}</b><div class="small muted">${esc(r.edited)}</div></div>`).join("")}</details>`:""}`;
   $("apRef").onclick=()=>{$("apRef").textContent="…";load()};
   welcBind($("approve"),renderApprove);
   const A=$("approve"),pq=A.querySelector(".pin-q"),pres=A.querySelector(".pin-res");
+  // لينك الدخول: السيرفر بيعمله، وبعدين زرار واتساب برسالة جاهزة على رقمه هو بس
+  const goBind=box=>box.querySelectorAll(".pin-go").forEach(b=>b.onclick=()=>{const r=R.find(x=>x.row===+b.closest("[data-reg]").dataset.reg);b.disabled=true;b.textContent="…";
+    callApi("loginLink",{row:r.row,email:r.email},x=>{const w=waNum(r.phone),girl=r.gender==="بنت",n=callName(r);
+      const t=`أهلا يا ${n} 🤍\n\nده لينك دخول ${girl?"ليكي إنتي":"ليك إنت"} بس على موقع الخدمة 👇\n${SITE}#go=${x.go}\n\n${girl?"دوسي":"دوس"} عليه و${girl?"اختاري":"اختار"} رقم سري جديد (4 أرقام)، و${girl?"هتدخلي":"هتدخل"} على طول.\nاللينك شغال مرة واحدة لمدة يومين، ${girl?"متبعتيهوش":"متبعتهوش"} لحد 🙏`;
+      b.outerHTML=w?`<a class="rm-wa wl-wa" href="https://api.whatsapp.com/send?phone=${w}&text=${encodeURIComponent(t)}" target="_blank" rel="noopener" style="flex:none">📲 ابعته واتساب</a>`:`<span class="err small">⚠️ رقمه مش مظبوط</span>`;r.forgot="";renderNav("approve")},
+      m=>{b.disabled=false;b.textContent="🔗 لينك دخول";alert(/غير معروف/.test(m)?"الخاصية دي لسه بتتحدّث على السيرفر، جرّب كمان شوية":m)})});
   const pinBind=box=>box.querySelectorAll(".pin-rs").forEach(b=>b.onclick=()=>{const r=R.find(x=>x.row===+b.closest("[data-reg]").dataset.reg);
     if(!confirm(`تمسح الرقم السري بتاع ${dn(r)}؟ هيدخل برقم موبايله ويعمل رقم سري جديد بالإيميل اللي سجل بيه.`))return;
     b.disabled=true;b.textContent="…";
     callApi("regResetPin",{row:r.row,email:r.email},()=>{r.pin=false;r.forgot="";b.outerHTML=`<span class="small ok">اتمسح ✓</span> `+welcBtn(r,"pin");welcAdd(r,"pin");renderNav("approve")},m=>{b.disabled=false;b.textContent="امسح الرقم السري";alert(m)})});
-  pinBind(A);
+  pinBind(A);goBind(A);
   pq.oninput=()=>{const v=normAr(toEn(pq.value)).trim();if(v.length<2){pres.innerHTML="";return}
     const L=R.filter(r=>r.status!=="مرفوض"&&(normAr(r.name).includes(v)||normAr(r.nick).includes(v)||String(r.phone).includes(v))).slice(0,8);
-    pres.innerHTML=L.map(pinRow).join("")||`<p class="small muted">مفيش حد بالاسم ده متسجل.</p>`;pinBind(pres)};
+    pres.innerHTML=L.map(pinRow).join("")||`<p class="small muted">مفيش حد بالاسم ده متسجل.</p>`;pinBind(pres);goBind(pres)};
   $("approve").querySelectorAll(".rgd").forEach(b=>b.onclick=()=>{const r=R.find(x=>x.row===+b.dataset.row),c=b.closest(".ap-card");c.querySelectorAll("button").forEach(x=>x.disabled=true);b.textContent="…";
     const done=regAccept(r,b);callApi("regDecide",{row:r.row,email:r.email,status:b.dataset.v},x=>{done(x);if(r.status==="مقبول"){renderApprove();renderNav("approve");window.scrollTo({top:0,behavior:"smooth"});return}c.classList.add("is-no");c.querySelector(".ap-btns").innerHTML=`<b>اترفض</b>`;setTimeout(()=>{renderApprove();renderNav("approve")},900)},
       m=>{c.querySelectorAll("button").forEach(x=>x.disabled=false);b.textContent=m})});
@@ -3490,6 +3517,7 @@ function route(){
   if(h==="grp"){lsSet("gsyf_ggo","1");h="me";try{history.replaceState(null,"","#me")}catch(e){}}   // لينك جروب +25 في رسالة التقييم: بيفتح البروفايل على زرار الجروب (MORCOS 27 نوفمبر)
   if(h==="info"){infShow();h=D.level?"follow":"home"}   // لينك تجميع البيانات: الفورم فوق كل حاجة، من غير دخول (MORCOS 1 ديسمبر)
   if(h==="join"){if(!D.level&&!YT())lsSet("gsyf_jgo","1");h=D.level?"follow":"me";try{history.replaceState(null,"","#"+h)}catch(e){}}   // لينك التسجيل اللي الخدام بيبعتوه (أبانوب 9 ديسمبر): بيفتح فورم التسجيل على طول
+  if(/^go=/.test(h)){window._go=h.slice(3);h="me";try{history.replaceState(null,"","#me")}catch(e){}}   // لينك دخول من الخادم (MORCOS 10 ديسمبر)
   if(h==="data"){lsSet("gsyf_dgo","1");h="me";try{history.replaceState(null,"","#me")}catch(e){}}                       // لينك «كمّل بياناتك» اللي بيتبعت واتساب
   if(h==="plus25"||h==="alex"||h==="vote"||h==="rate")h="home";   // #rate = التقييم في الصفحة الرئيسية، للشباب والخدام (MORCOS 27 نوفمبر)                 // لينكات الإعلانات بتفتح الصفحة الرئيسية                                    // رابط تنزيل الأبلكيشن
   if(h==="khadem")h=D.level?"me":"home";
