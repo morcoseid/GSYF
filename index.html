@@ -143,6 +143,10 @@ details.syn p{white-space:pre-line;margin:6px 0 0;font-size:.86rem}
 .pr-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
 .pp-row{display:flex;flex-wrap:wrap;gap:6px}.pp{font:inherit;font-size:.84rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
 .pp.ok{background:#E8F3EA;border-color:#9BC8A3;color:#1E5B2A}.pp.bad{border-color:var(--busy);color:var(--busy);font-weight:600}
+.pp.skip{opacity:.55;text-decoration:line-through}.ops-wk{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}.ops-rh{font-size:.85rem;color:var(--muted)}.ops-x{font-size:.92rem}
+.ops-late{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}.ops-wa{white-space:nowrap}.fc-t2{margin:14px 0 0;font-family:var(--display)}
+.ops-f{display:flex;flex-direction:column;gap:8px;background:var(--bg);border-radius:10px;padding:10px}.ops-fr{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}.ops-fr b{grid-column:1/-1;font-size:.9rem}
+.ops-fr select,.ops-fr input{font:inherit;font-size:.9rem;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);width:100%;min-width:0}.ops-fr.add .l{grid-column:1/-1}
 .link{font:inherit;font-size:.82rem;background:none;border:0;color:var(--gold);cursor:pointer;padding:0 4px;text-decoration:underline}
 .own-f{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:8px;border:1px dashed var(--line);border-radius:10px;margin-top:4px}.own-f label{display:flex;flex-direction:column;font-size:.82rem;gap:2px}.own-f select{font:inherit;padding:4px}
 .say-k{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.say-k button{font:inherit;font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}.say-k button.on{background:var(--navy);color:var(--goldhi);border-color:var(--navy)}
@@ -1985,6 +1989,7 @@ function renderFollow(){
     ${D.me&&mine.length?`<section class="panel"><h3>تاسكاتي (${mine.length})</h3>${mine.map(taskRow).join("")}</section>`:""}
     ${D.me&&!mine.length&&!prepH.trim()?`<p class="empty" style="text-align:center">مفيش حاجة عليك دلوقتي 👌</p>`:""}
     <a class="att-go" href="#att">📋 خد الغياب برقم التليفون</a>
+    <a class="att-go" href="#plan">🗓 جدول التشغيل وتجهيز الإيفنتات</a>
     ${mcS?fold("mc","📣 إعلان الاجتماع الجاي"+(mcS.need?` <span class="late small">لسه ما اتكتبش</span>`:` <span class="ok small">✓ اتكتب</span>`),mcPanel(),mcS.need):""}
     ${monthNow?fold("mo1","📝 قيّم الخدمة الشهر ده",monthPanel(ev)):""}
     ${sm?fold("sm","👥 اجتماع الخدام: "+dm(sm.date)+(sm.topic?" · "+esc(sm.topic):""),srvMeetPanel(),-daysAgo(sm.date)<=2):""}
@@ -2028,7 +2033,7 @@ function renderFollow(){
   F.querySelectorAll(".rgd").forEach(b=>b.onclick=()=>{const r=(D.regs||[]).find(x=>x.row===+b.dataset.row);b.disabled=true;
     const done=regAccept(r,b);callApi("regDecide",{row:r.row,email:r.email,status:b.dataset.v},x=>{done(x);renderFollow()},fail(b))});
   welcBind(F,renderFollow);
-  aiBind();mcBind();prepBind(F,renderFollow);sayBind(F,renderFollow);invBind(F);evmBind(F);aqBind(F);brBind(F);lkBind(F);aflBind(F);p25Bind(F);revBind(F);
+  aiBind();mcBind();prepBind(F,renderFollow);opsBind(F,renderFollow);sayBind(F,renderFollow);invBind(F);evmBind(F);aqBind(F);brBind(F);lkBind(F);aflBind(F);p25Bind(F);revBind(F);
 }
 
 /* ================= رسايل تقييم الاجتماع (MORCOS 27 نوفمبر): رسالة واتساب باسم كل واحد حضر اجتماع +25 بس (من الحضور)، بتفتح التقييم على طول ================= */
@@ -2893,11 +2898,11 @@ function ownForm(box,o,k,save,re){
 function prepPanel(fold){
   const in30=iso(addDays(parse(D.today),30)),L=D.events.filter(e=>prepEv(e)&&e.date<=in30).sort((a,b)=>a.date.localeCompare(b.date));
   const mine=L.filter(mineEv),rest=L.filter(e=>!mineEv(e));
-  const mm=myMeets();
-  let h="";
-  if(mine.length||mm.length)h+=`<section class="panel prep"><h3>📌 عليّا (${mine.length+mm.length})</h3>
+  const mm=myMeets(),om=opsMinePanel(mine.map(e=>e.row));
+  let h=opsLatePanel(fold);
+  if(mine.length||mm.length||om.n)h+=`<section class="panel prep"><h3>📌 عليّا (${mine.length+mm.length+om.n})</h3>
     ${mm.map(x=>`<div class="pr-ev"><div class="pr-h"><b>${esc(x.w.title)}</b><span class="small muted">${WD[parse(x.d).getDay()]} ${dm(x.d)}</span></div><div class="why">${x.p.topic?`✓ الإعلان مكتوب: ${esc(x.p.topic)}`:`<span class="late">لسه الإعلان متكتبش</span> · اكتبه من «إعلان الاجتماع الجاي» فوق`} · ${isMine(x.p.owner||"",D.me.name)?"إنت المسؤول":"إنت الاحتياطي"}</div></div>`).join("")}
-    ${mine.map(e=>prepRow(e)).join("")}<p class="small muted" style="margin:6px 0 0">دوس على الخطوة أول ما تخلصها. الإعلان قبلها بـ 10 أيام، البانر بـ 7، والترويج كل يومين.</p></section>`;
+    ${mine.map(e=>om.x[e.row]?prepRow(e).replace(/<\/div><\/div>$/,om.x[e.row]+"</div></div>"):prepRow(e)).join("")}${om.h}<p class="small muted" style="margin:6px 0 0">دوس على الخطوة أول ما تخلصها. الإعلان قبلها بـ 10 أيام، البانر بـ 7، والترويج كل يومين.</p></section>`;
   if(rest.length&&D.level===2)h+=fold("prep","📣 تجهيز الإيفنتات الجاية ("+rest.length+")",`<section class="panel prep"><h3>تجهيز الإيفنتات</h3>${rest.map(e=>prepRow(e)).join("")}</section>`,!mine.length&&!mm.length&&D.level===2);
   return h;
 }
@@ -2936,6 +2941,133 @@ function thuNote(){
   return `<p class="note" style="margin:0">🗓 ${dw===4?"بكرة الجمعة":"النهارده الجمعة"}: يوم المتابعة. ${n?`عليك ${n} إيفنت فيه خطوة متأخرة تحت. `:""}علّم اللي عملته، واكتب أي حاجة تانية في «قول للأمناء».</p>`;
 }
 
+/* ===== جدول التشغيل وخطوات تجهيز الإيفنتات (MORCOS 10 ديسمبر 2026) =====
+   كل إيفنت (حفلة/رحلة/مؤتمر/زيارة/أغابي/روحي) بيطلع له لوحده خطوات تجهيز بمواعيد محسوبة بالرجوع من يوم التنفيذ:
+   المشتريات (هدايا وزينة) قبلها بأسابيع، والأكل قبلها بأيام عشان ميبوظش. كل خطوة ليها مسؤول (مسؤول الإيفنت لو محدش اتحدد) وميعاد.
+   اللي اتأخر بيبان بالأحمر في «شغلي» عند صاحبه وعند الأمناء وفي تقرير أبونا. الأمين يقدر يغيّر المسؤول والميعاد ويزوّد خطوة.
+   مفيش فلوس هنا (الماليات لمرقس وأبونا بس). التخزين: تاب «خطوات التجهيز» (اللي اتغير بس). */
+const OPS_T={
+  party:[["date","📍","تثبيت اليوم والمكان",60],["prog","📝","الفقرات ومين مسؤول عن إيه",30],["budget","🧾","الميزانية مع أمين الخدمة",30],["buy","🎁","شراء الهدايا والزينة",21],["food","🍲","الأكل: مين يطبخ أو نطلب منين",7],["fbuy","🛒","شراء خامات الأكل",2],["setup","🎤","تجهيز المكان والصوت",0]],
+  trip:[["date","📍","تثبيت اليوم والبرنامج",45],["bus","🚌","حجز الأتوبيس والأماكن",30],["book","🎟","فتح الحجز على الموقع",21],["grp","💬","جروب الواتساب وخطة التحرك",7],["food","🥪","الأكل والمية",3]],
+  conf:[["date","🏨","حجز المكان",75],["prog","📝","البرنامج والمتكلمين",30],["book","🎟","فتح الحجز على الموقع",30],["buy","🎁","المشتريات (هدايا وأدوات)",14],["grp","💬","الجروب والغرف وخطة التحرك",7]],
+  visit:[["coord","📞","التنسيق مع المكان",21],["team","👥","تجميع الفريق",10],["buy","🎁","شراء الهدايا والزينة",7]],
+  agape:[["food","🍲","مين هيطبخ أو يجيب الأكل",5],["fbuy","🛒","شراء الأكل",1]],
+  spirit:[["prog","🎶","البرنامج والألحان (تسبحنا)",7]]
+};
+const OPS_N={party:"حفلة",trip:"رحلة",conf:"مؤتمر",visit:"زيارة / خدمة",agape:"أغابي",spirit:"روحي"};
+function opsKinds(e){
+  if(!e||e.type==="ديدلاين"||e.type==="اجتماع")return [];
+  const t=[e.title,e.type,e.cat].join(" "),K=[];
+  if(/حفل/.test(t))K.push("party");
+  else if(/مؤتمر/.test(t))K.push("conf");
+  else if(/رحل/.test(t))K.push("trip");
+  else if(/زيار|قافل|ملجأ|ملجا|قري/.test(t)||/ملح الأرض/.test(e.committee||""))K.push("visit");
+  if(/تسبح|روحي|سهر|ليتورج/.test(t)&&!K.includes("party"))K.push("spirit");
+  if(/أغابي|اغابي|قافل/.test(t)&&!K.includes("party"))K.push("agape");
+  return K;
+}
+const opsEv=e=>e.status!=="تم"&&e.status!=="اتلغى"&&(e.end||e.date)>=D.today&&opsKinds(e).length>0;
+const opsSaved=e=>(D.steps||[]).filter(s=>s.t===e.title&&s.d===e.date);
+function opsSteps(e){
+  const S=opsSaved(e),seen={},L=[],eo=noOwner(e)?"":e.owner;
+  const mk=(k,ic,l,n,x)=>{const due=x&&x.due||iso(addDays(parse(e.date),-n)),st=x?x.st:"",owner=x&&x.o||eo;
+    return {e,k,ic,l:x&&x.l||l,due,owner,own:!!(x&&x.o),st,done:st==="تم",skip:st==="مش محتاجة"||st==="اتشالت",late:!st&&D.today>due,at:x?x.at:"",by:x?x.by:""}};
+  opsKinds(e).forEach(K=>OPS_T[K].forEach(([k,ic,l,n])=>{if(seen[k])return;seen[k]=1;L.push(mk(k,ic,l,n,S.find(s=>s.k===k)))}));
+  S.filter(s=>/^c\d+$/.test(s.k)&&s.st!=="اتشالت").forEach(s=>L.push(mk(s.k,"➕",s.l,0,s)));
+  return L.sort((a,b)=>a.due.localeCompare(b.due));
+}
+const opsMine=s=>!!D.me&&((!!s.owner&&isMine(s.owner,D.me.name))||(!s.own&&isMine(s.e.backup||"",D.me.name)));
+const opsOpen=s=>!s.done&&!s.skip;
+function opsAll(){return D.events.filter(opsEv).flatMap(opsSteps)}
+const opsLateAll=()=>opsAll().filter(s=>s.late);
+function opsChip(s,o){
+  o=o||{};const d=-daysAgo(s.due);
+  const when=s.done?"✓":s.skip?"مش محتاجة":s.late?`متأخر ${-d} يوم`:d===0?"النهارده":d===1?"بكرة":"لحد "+dm(s.due);
+  return `<button type="button" class="pp ops-c${s.done?" ok":s.late?" bad":""}${s.skip?" skip":""}" data-row="${s.e.row}" data-k="${s.k}" title="${esc(s.done?"اتعملت "+s.at+" · "+s.by:"")}">${s.ic} ${esc(s.l)}${o.ev?` · <b>${esc(s.e.title)}</b>`:""}${o.own?` · 👤 ${esc(s.owner?first2(s.owner):"مفيش مسؤول")}`:""} · ${when}</button>`;
+}
+function opsFind(b){const e=D.events.find(x=>x.row===+b.dataset.row);return e?opsSteps(e).find(s=>s.k===b.dataset.k):null}
+function opsSave(s,p,ok,fail){
+  callApi("opsStep",Object.assign({title:s.e.title,date:s.e.date,k:s.k},p),r=>{
+    D.steps=(D.steps||[]).filter(x=>!(x.t===r.step.t&&x.d===r.step.d&&x.k===r.step.k));D.steps.push(r.step);ok&&ok()},fail);
+}
+function opsBind(root,re){
+  root.querySelectorAll(".ops-c").forEach(b=>b.onclick=()=>{const s=opsFind(b);if(!s)return;
+    if(s.skip&&D.level!==2)return;
+    if((s.done||s.skip)&&!confirm(`ترجّع «${s.l}» لسه متعملتش؟`))return;
+    b.disabled=true;b.textContent="…";opsSave(s,{st:s.done||s.skip?"":"تم"},re,m=>{b.disabled=false;b.textContent=m})});
+  root.querySelectorAll(".ops-ed").forEach(b=>b.onclick=()=>{const box=b.closest(".ops-ev"),e=D.events.find(x=>x.row===+box.dataset.row);if(!e||box.querySelector(".ops-f"))return;
+    const N=srvNames(),sel=cur=>`<option value="">مسؤول الإيفنت</option>${N.map(n=>`<option value="${esc(n.v)}"${cur&&normAr(cur).includes(normAr(n.v))?" selected":""}>${esc(n.l)}</option>`).join("")}`;
+    const f=document.createElement("div");f.className="ops-f";
+    f.innerHTML=opsSteps(e).map(s=>`<div class="ops-fr" data-k="${s.k}"><b>${s.ic} ${esc(s.l)}</b><select class="o">${sel(s.own?s.owner:"")}</select><input type="date" class="d" value="${s.due}"><select class="st"><option value="">لسه</option><option${s.done?" selected":""}>تم</option><option${s.st==="مش محتاجة"?" selected":""}>مش محتاجة</option>${/^c/.test(s.k)?`<option value="اتشالت">امسحها</option>`:""}</select></div>`).join("")+
+      `<div class="ops-fr add"><input class="l" maxlength="60" placeholder="➕ خطوة زيادة (مثلا: طباعة الدعوات)"><select class="o">${sel("")}</select><input type="date" class="d"></div>
+      <div class="btns"><button type="button" class="primary sv">حفظ</button><button type="button" class="cx">إلغاء</button></div><p class="err"></p>`;
+    box.appendChild(f);
+    f.querySelector(".cx").onclick=()=>f.remove();
+    f.querySelector(".sv").onclick=async()=>{const bt=f.querySelector(".sv"),er=f.querySelector(".err"),St=opsSteps(e),jobs=[];
+      f.querySelectorAll(".ops-fr:not(.add)").forEach(r=>{const s=St.find(x=>x.k===r.dataset.k);if(!s)return;const o=r.querySelector(".o").value,d=r.querySelector(".d").value,st=r.querySelector(".st").value,p={};
+        if(o!==(s.own?first2(s.owner):""))p.owner=o;if(d&&d!==s.due)p.due=d;if(st!==(s.st||""))p.st=st;if(Object.keys(p).length)jobs.push([s,p])});
+      const a=f.querySelector(".add"),al=a.querySelector(".l").value.trim();
+      if(al){const ad=a.querySelector(".d").value;if(!ad){er.textContent="اختار ميعاد الخطوة الزيادة";return}
+        jobs.push([{e,k:"c"+Date.now()},{label:al,due:ad,owner:a.querySelector(".o").value}])}
+      if(!jobs.length){f.remove();return}
+      bt.disabled=true;bt.textContent="بيحفظ…";
+      for(const [s,p] of jobs){const ok=await new Promise(res=>opsSave(s,p,()=>res(true),m=>{er.textContent=m;res(false)}));if(!ok){bt.disabled=false;bt.textContent="حفظ";return}}
+      re()};
+  });
+}
+// رسالة تذكير لطيفة لصاحب الخطوة (الأمين بيدوس، واتساب بيفتح والرسالة جاهزة، ومبتتبعتش لوحدها)
+function opsNudge(s){
+  const u=(D.users||[]).find(x=>x.status==="مقبول"&&s.owner&&isMine(s.owner,x.name)),w=u&&waNum(u.phone);if(!w)return "";
+  const nm=u.nick||u.name.split(" ")[0];
+  const t=`أهلاً يا ${nm} 🌿\nبفكّرك بس بـ«${s.l}» بتاعة ${s.e.title} (${dm(s.e.date)}). كان ميعادها ${dm(s.due)}.\nلو خلصت علّم عليها من «شغلي» في الموقع، ولو محتاج مساعدة قولّي 🙏`;
+  return `<a class="small ops-wa" href="https://api.whatsapp.com/send?phone=${w}&text=${encodeURIComponent(t)}" target="_blank" rel="noopener">💬 فكّره</a>`;
+}
+// «شغلي»: خطواتي (المتأخرة + اللي جاية في أسبوعين)
+function opsMinePanel(inRows){
+  if(!D.me)return {h:"",n:0,x:{}};
+  const in14=iso(addDays(parse(D.today),14)),L=opsAll().filter(s=>opsOpen(s)&&opsMine(s)&&s.due<=in14);
+  if(!L.length)return {h:"",n:0,x:{}};
+  const by={},x={};L.forEach(s=>(by[s.e.row]=by[s.e.row]||[]).push(s));
+  (inRows||[]).forEach(r=>{if(by[r]){x[r]=by[r].map(s=>opsChip(s)).join("");delete by[r]}});   // الإيفنت ظاهر فوق في «عليّا»: الخطوات بتتحط في نفس السطر
+  return {n:L.length,x,h:Object.values(by).map(S=>{const e=S[0].e;return `<div class="pr-ev"><div class="pr-h"><b>🧰 ${esc(e.title)}</b><span class="small muted">${dm(e.date)} · فاضل ${-daysAgo(e.date)} يوم</span></div><div class="pp-row">${S.map(s=>opsChip(s)).join("")}</div></div>`}).join("")};
+}
+// «شغلي» للأمين: كل الخطوات المتأخرة ومين عليها
+function opsLatePanel(fold){
+  if(D.level!==2)return "";
+  const L=opsLateAll();if(!L.length)return "";
+  return fold("opsl",`🔴 تجهيز متأخر عند الخدام (${L.length})`,`<section class="panel prep">${L.map(s=>`<div class="pp-row" style="align-items:center">${opsChip(s,{ev:1,own:1})}${opsNudge(s)}</div>`).join("")}<p class="small muted" style="margin:6px 0 0"><a href="#plan">🗓 جدول التشغيل كله</a></p></section>`);
+}
+// صفحة «جدول التشغيل» (فوق التوقع في #plan): أسابيع الشهر، الإيقاع الثابت، الإيفنتات، وخطوات التجهيز بمواعيدها
+function opsPage(M){
+  const wk=fcWeeks(M),WN=["الأول","التاني","التالت","الرابع","الخامس"],all=opsAll(),lead=D.level===2;
+  const dmx=d=>d.getDate()+" "+GM[d.getMonth()];
+  const firstFri=(()=>{const [y,m]=M.split("-").map(Number);for(let d=1;d<8;d++){const t=new Date(y,m-1,d);if(t.getDay()===5)return iso(t)}})();
+  const meetLine=w=>{const out=[];for(let i=0;i<7;i++){const d=iso(addDays(w.sat,i)),dw=parse(d).getDay();
+      D.weekly.forEach(x=>{if(x.day!==dw)return;const p=((D.programs||{})[x.title]||{})[d]||{},off=p.status==="ملغي"||p.status==="اتأجل";
+        out.push(`${WD[dw]} ${parse(d).getDate()}: ${esc(mName(x))}${x.time?" "+esc(x.time):""}${off?` <span class="late">${esc(p.status)}</span>`:p.topic?` «${esc(p.topic)}»`:""}`)});
+      if(d===firstFri)out.push(`👥 اجتماع الخدام الشهري`)}
+    return out.length?`<div class="ops-rh">🔁 ${out.join(" · ")}</div>`:""};
+  const evIn=(e,a,b)=>e.status!=="اتلغى"&&e.type!=="ديدلاين"&&e.type!=="اجتماع"&&e.date<=b&&(e.end||e.date)>=a;
+  const ready=e=>{const S=opsSteps(e).filter(s=>!s.skip);return S.length?S.filter(s=>s.done).length+" من "+S.length:""};
+  const weeks=wk.map(w=>{const a=iso(w.sat),b=iso(w.fri),now=a<=D.today&&D.today<=b;
+    const evs=D.events.filter(e=>evIn(e,a,b)),st=all.filter(s=>s.due>=a&&s.due<=b&&!s.skip);
+    return `<div class="fc-wh${now?" now":""}">الأسبوع ${WN[w.n-1]}<small>${dmx(w.sat)} – ${dmx(w.fri)}</small></div>
+      <div class="ops-wk">${meetLine(w)}
+      ${evs.map(e=>{const r=ready(e),lt=opsEv(e)&&opsSteps(e).some(s=>s.late);return `<div class="ops-x">⭐ <b>${esc(e.title)}</b> <span class="small muted">${dm(e.date)}${e.end&&e.end!==e.date?" – "+dm(e.end):""} · ${noOwner(e)?`<span class="late">مفيش مسؤول</span>`:esc(first2(e.owner))}${r?` · التجهيز ${r}`:""}</span>${lt?` <span class="late small">فيه متأخر</span>`:""}</div>`}).join("")}
+      ${st.length?`<div class="pp-row">${st.map(s=>opsChip(s,{ev:1,own:1})).join("")}</div>`:""}
+      ${!evs.length&&!st.length?`<div class="small muted">مفيش تجهيزات الأسبوع ده</div>`:""}</div>`}).join("");
+  const late=all.filter(s=>s.late&&(s.due<iso(wk[0].sat)));   // متأخر من قبل الشهر ده
+  const up=D.events.filter(e=>opsEv(e)&&e.date<=iso(addDays(parse(D.today),120))).sort((a,b)=>a.date.localeCompare(b.date));
+  const evBox=e=>{const S=opsSteps(e),lt=S.filter(s=>s.late).length;return `<div class="pr-ev ops-ev" data-row="${e.row}"><div class="pr-h"><b>${esc(e.title)}</b><span class="small muted">${dm(e.date)} · ${opsKinds(e).map(k=>OPS_N[k]).join(" + ")} · فاضل ${-daysAgo(e.date)} يوم</span></div>
+    <div class="why">${noOwner(e)?`<span class="late">مفيش مسؤول لسه</span>`:`👤 ${esc(e.owner)}`} · التجهيز ${ready(e)||"—"}${lt?` · <span class="late">${lt} متأخر</span>`:""}${lead?` <button type="button" class="link ops-ed">✏️ المسؤولين والمواعيد</button>`:""}</div>
+    <div class="pp-row">${S.map(s=>opsChip(s,{own:1})).join("")}</div></div>`};
+  return `<section class="panel ops"><h3>🗓 جدول التشغيل</h3>
+    <p class="small muted" style="margin:0 0 6px">كل إيفنت ليه خطوات تجهيز بتبدأ قبله بوقت كفاية: المشتريات قبلها بأسابيع، والأكل قبلها بأيام. دوس على الخطوة أول ما تخلص. الأحمر = متأخر.</p>
+    ${late.length?`<div class="ops-late"><b class="late">🔴 متأخر من قبل كده (${late.length})</b><div class="pp-row">${late.map(s=>opsChip(s,{ev:1,own:1})).join("")}</div></div>`:""}
+    <div class="fc-tl">${weeks}</div></section>
+    ${up.length?`<details class="fold-p"${lead?" open":""}><summary>🧰 الإيفنتات الجاية وخطواتها (${up.length})</summary><section class="panel prep">${up.map(evBox).join("")}</section></details>`:""}`;
+}
+
 /* ===== تقرير الأسبوع لأبونا (للأمناء) ===== */
 const WK={off:0};
 const attKey=w=>/جامع/.test(w.title)?"جامعيين":"+25";
@@ -2965,6 +3097,10 @@ function weekData(){
     }
     if(e.type!=="ديدلاين"?false:e.status!=="تم"&&e.status!=="اتلغى"&&e.date<D.today&&e.date>=iso(addDays(parse(D.today),-21)))R.prob.push({t:`ديدلاين عدّى ولسه: ${e.title} (${dm(e.date)})`});
   });
+  // خطوات تجهيز متأخرة (جدول التشغيل)
+  const in45=iso(addDays(parse(D.today),45));
+  const og={};opsLateAll().filter(s=>s.e.date<=in45).forEach(s=>{const k=s.e.row+"|"+s.owner;(og[k]=og[k]||[]).push(s)});
+  Object.values(og).forEach(S=>R.prob.push({t:`${S[0].e.title}: متأخر ${S.map(s=>"«"+s.l+"»").join(" و")}${S[0].owner?" ("+first2(S[0].owner)+")":" (مفيش مسؤول)"}`}));
   // التسجيلات الجديدة
   const nr=(D.regs||[]).filter(r=>inR(String(r.at).slice(0,10))&&r.status!=="مرفوض").length;if(nr)R.done.push({t:`${nr} شاب جديد عمل حساب على الموقع`});
   // «قول للأمناء»
@@ -3039,7 +3175,7 @@ const ADM_PAGES=["admin","approve","team","ratings","year","week","abouna"];
 function renderAdmin(){
   const nw=(D.regs||[]).filter(r=>r.status==="مستني").length,nf=(D.regs||[]).filter(r=>r.forgot).length,nu=(D.users||[]).filter(u=>u.status==="مستني").length;
   const R0=weekData(),hot=R0.dec.length+R0.prob.length;
-  const L=[...(myRank()>=3?[["abouna","🙏","الخدمة بالأرقام (صفحة أبونا)",""]]:[]),["week","📊","تقرير الأسبوع لأبونا",hot?hot+" محتاج تتابعه":"جاهز"],["trips","🚌","إدارة الرحلات",""],...(can("regs")?[["approve","📝","طلبات التسجيل",[nw?nw+" مستني":"",nf?nf+" نسي الرقم السري مستني":""].filter(Boolean).join(" · ")||"مفيش جديد"]]:[]),["team","👥","الخدام والصلاحيات",nu?nu+" مستني":""],["ratings","⭐","التقييمات لايف",""],["year","📅","خطة السنة",""],["plan","🔮","توقع السنة الجاية",""],
+  const L=[...(myRank()>=3?[["abouna","🙏","الخدمة بالأرقام (صفحة أبونا)",""]]:[]),["week","📊","تقرير الأسبوع لأبونا",hot?hot+" محتاج تتابعه":"جاهز"],["trips","🚌","إدارة الرحلات",""],...(can("regs")?[["approve","📝","طلبات التسجيل",[nw?nw+" مستني":"",nf?nf+" نسي الرقم السري مستني":""].filter(Boolean).join(" · ")||"مفيش جديد"]]:[]),["team","👥","الخدام والصلاحيات",nu?nu+" مستني":""],["ratings","⭐","التقييمات لايف",""],["year","📅","خطة السنة",""],["plan","🗓","جدول التشغيل وتجهيز الإيفنتات",(n=>n?n+" خطوة متأخرة محتاج تتابعها":"")(opsLateAll().length)],
     ...D.weekly.map((w,i)=>["meet-"+(i+1),"📖","برنامج "+(w.short||w.title.replace("اجتماع ","")),""])];
   // أبونا متسجل كشاب ومعندوش صفحته لسه: زرار واحد يفتحهاله (MORCOS 27 نوفمبر)
   const abR=myRank()>=3&&!(D.users||[]).some(u=>u.role==="أبونا"&&u.status==="مقبول")?(D.regs||[]).find(r=>r.status==="مقبول"&&/^(القس|القمص|ابونا|أبونا)\s/.test(String(r.name||"").trim())):null;
@@ -3495,7 +3631,8 @@ function renderPlan(){
       (its.length?its.map(i=>{const c=FC_CATS[i[2]];return `<div class="fc-c" style="border-right-color:${c.c}"><div class="r"><span class="k" style="color:${c.c}">${c.i} ${esc(c.n)}</span><span class="fc-p ${i[3]}">${FC_CONF[i[3]]}</span></div><div class="n">${esc(i[4])}</div><div class="w">📊 ${esc(i[5])}</div></div>`}).join("")
         :no?"":`<div class="fc-c calm" style="border-right-color:var(--line)"><div class="n">${FCS.c?"مفيش حاجة من النوع ده":"اجتماع عادي"}</div></div>`);
   }).join("");
-  $("plan").innerHTML=`<p class="fc-intro">توقع مبني على اللي اتعمل من 2022 لـ 2026، ومربوط بمواسم الكنيسة والإجازات. دوس على أي شهر.</p>
+  const MH=`<div class="fc-mh"><button type="button" class="fc-pv" ${mi<=0?"disabled":""} aria-label="الشهر اللي فات">→</button><h2>${GM[+M.slice(5)-1]} ${M.slice(0,4)}</h2><button type="button" class="fc-nx" ${mi>=months.length-1?"disabled":""} aria-label="الشهر الجاي">←</button></div>`;
+  $("plan").innerHTML=`${D.level?MH+opsPage(M)+`<h3 class="fc-t2">🔮 توقع السنة (من اللي اتعمل قبل كده)</h3>`:""}<p class="fc-intro">توقع مبني على اللي اتعمل من 2022 لـ 2026، ومربوط بمواسم الكنيسة والإجازات. دوس على أي شهر.</p>
     <div class="fc-map"><table><tr><th class="ic"></th>${head}</tr>${rows}</table>
       <div class="fc-key"><span><i class="fc-dot o4"></i>متقرر</span><span><i class="fc-dot o3"></i>متوقع جدًا</span><span><i class="fc-dot o2"></i>متوقع</span><span><i class="fc-dot o1"></i>فكرة</span></div></div>
     <div class="fc-cats"><button type="button" data-c="" class="${FCS.c?"":"on"}">الكل</button>${cats.map(c=>`<button type="button" data-c="${c}" class="${FCS.c===c?"on":""}">${FC_CATS[c].i} ${esc(FC_CATS[c].n)}</button>`).join("")}</div>
@@ -3507,7 +3644,8 @@ function renderPlan(){
   P.querySelectorAll(".fc-map td[data-m]").forEach(e=>e.onclick=()=>go(e.dataset.m,e.querySelector(".fc-dot")?e.dataset.c:undefined));
   P.querySelectorAll(".fc-map td.ic").forEach(e=>e.onclick=()=>go(null,e.dataset.c));
   P.querySelectorAll(".fc-cats button").forEach(e=>e.onclick=()=>{FCS.c=e.dataset.c;renderPlan()});
-  P.querySelector(".fc-pv").onclick=()=>go(months[mi-1]);P.querySelector(".fc-nx").onclick=()=>go(months[mi+1]);
+  P.querySelectorAll(".fc-pv").forEach(b=>b.onclick=()=>go(months[mi-1]));P.querySelectorAll(".fc-nx").forEach(b=>b.onclick=()=>go(months[mi+1]));
+  opsBind(P,renderPlan);
 }
 
 function route(){
@@ -3538,7 +3676,7 @@ function route(){
   document.body.classList.toggle("youth",isHome||((isMe||isK)&&!D.level));document.body.classList.toggle("mem",!!D.level||regOk());$("hero").hidden=!isHome;
   $("pdfBtn").hidden=!!D.preview||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isG||isAb;
   const w=mt&&D.weekly[+mt[1]-1];
-  $("title").textContent=m?"تفاصيل الشهر":w?w.title:isHome?"خدمة الشباب":isTr?"إدارة الرحلات":isFollow?"شغلي":isA?"الإدارة":isAp?"طلبات التسجيل":isK?"أنا خادم":isT?"الخدام":isR?"التقييمات":isMe?"بروفايلي":isAt?"الغياب":isP?"توقع السنة":isW?"تقرير الأسبوع":isG?"دليل الخادم":isAb?"الخدمة بالأرقام":"خطة السنة";
+  $("title").textContent=m?"تفاصيل الشهر":w?w.title:isHome?"خدمة الشباب":isTr?"إدارة الرحلات":isFollow?"شغلي":isA?"الإدارة":isAp?"طلبات التسجيل":isK?"أنا خادم":isT?"الخدام":isR?"التقييمات":isMe?"بروفايلي":isAt?"الغياب":isP?"جدول التشغيل":isW?"تقرير الأسبوع":isG?"دليل الخادم":isAb?"الخدمة بالأرقام":"خطة السنة";
   renderNav(isAb?"abouna":isTr?"trips":isW?"week":mt?h:isHome?"home":isFollow||isAt||isP||isG?"follow":isAp?"approve":isK?"me":isT?"team":isR?"ratings":isMe?"me":isA?"admin":"year");
   if(isA)renderAdmin();
   if(isW)renderWeek();
