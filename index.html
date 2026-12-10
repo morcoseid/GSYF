@@ -666,7 +666,7 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .tm-hot{border-color:var(--busy)!important}.tm-sec h3{margin:0}
 .ap-acc:disabled{opacity:.55}
 .tm-more{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem}
-.lg-f{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:10px}.lg-f .chips{display:flex;flex-wrap:wrap;gap:6px}.lg-f .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}.lg-ul{margin:6px 0 0;padding-inline-start:16px;font-size:.88rem;display:flex;flex-direction:column;gap:6px}.lg-due{color:var(--busy)!important;border-color:var(--busy)!important;font-weight:700}
+.lg-f{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:10px}.lg-f .chips{display:flex;flex-wrap:wrap;gap:6px}.lg-f .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}.lg-ul{margin:6px 0 0;padding-inline-start:16px;font-size:.88rem;display:flex;flex-direction:column;gap:6px}.lg-due{color:var(--busy)!important;border-color:var(--busy)!important;font-weight:700}.lg-q{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;padding:6px 8px;border-radius:10px;background:var(--bg2,#f6f1ea)}.lg-go{display:block;width:100%;text-align:start;margin:4px 0;border:1px solid var(--busy);color:var(--busy);background:none;border-radius:10px;padding:6px 10px;cursor:pointer}
 .sv{border-top:1px solid var(--line);padding:8px 0}.sv>summary{cursor:pointer;list-style-position:inside}.sv-line{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);margin-top:2px}.sv-line b{color:var(--ink,inherit)}
 .sv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.sv-grid>div{border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;display:flex;flex-direction:column;gap:2px}.sv-grid b{font-size:1.15rem}.sv-grid small{color:var(--muted);font-size:.72rem;line-height:1.35}
 @media(max-width:420px){.sv-grid{grid-template-columns:repeat(2,1fr)}}.sv-ul{margin:2px 0 0;padding-inline-start:18px;font-size:.85rem}.tm-more a{color:var(--muted)}
@@ -2176,7 +2176,7 @@ function aflPanel(){if(!D||!D.afl||!D.level)return "";
   let who=AFL.all?(srvs.includes(AFL.who)?AFL.who:"*"):"";
   const LM=AFL.lastMeet||{},hidN=RA.length-R.length;
   let L=AFL.all&&who!=="*"?RA.filter(r=>(r.srv||"")===who):RA;
-  const F={"":["كل الحالات",()=>true],wk:["لسه متفتقدش الأسبوع ده",r=>!sentWk(r)],abs:["🚫 مجاش آخر اجتماع",r=>!!LM[r.meet]&&r.code&&r.attL!==LM[r.meet]],nw:["🆕 جداد",r=>r.src==="a"],grp:["🔐 مستوفي الجروب",r=>p25Ok(r)&&!r.grp],noacc:["📝 معندوش حساب",r=>r.meet==="الربع قرن"&&!r.acc],due:["👀 محتاج متابعة",r=>lgDue(r)],fix:["⚠️ بياناته محتاجة تتأكد",r=>r.code&&(!r.conf||r.inc)],nosrv:["👤 من غير خادم",r=>!r.srv]};
+  const F={"":["كل الحالات",()=>true],wk:["لسه متفتقدش الأسبوع ده",r=>!sentWk(r)],abs:["🚫 مجاش آخر اجتماع",r=>!!LM[r.meet]&&r.code&&r.attL!==LM[r.meet]],nw:["🆕 جداد",r=>r.src==="a"],grp:["🔐 مستوفي الجروب",r=>p25Ok(r)&&!r.grp],noacc:["📝 معندوش حساب",r=>r.meet==="الربع قرن"&&!r.acc],due:["👀 محتاج متابعة",r=>lgDue(r)],old:["🕒 بقاله 3 أسابيع من غير كلام",r=>lgSince(r)>=21],fix:["⚠️ بياناته محتاجة تتأكد",r=>r.code&&(!r.conf||r.inc)],nosrv:["👤 من غير خادم",r=>!r.srv]};
   if(hidN)F.hid=["🙈 مخفيين ("+hidN+")",r=>!!r.hid];
   const f=F[AFL.f]?AFL.f:"";L=L.filter(r=>f==="hid"?!!r.hid:!r.hid).filter(F[f][1]);
   const q=normAr(toEn(AFL.q||"")).trim();if(q)L=L.filter(r=>normAr(r.name+" "+(r.nick||"")).includes(q)||String(r.phone).includes(q));
@@ -2187,11 +2187,11 @@ function aflPanel(){if(!D||!D.afl||!D.level)return "";
     if(r.hid)return `<div class="af-r" data-k="${k}"><div class="af-h"><b>${esc(r.nick?r.nick+" ("+r.name+")":r.name)}</b><span class="small muted">${r.srv?esc(r.srv.split(" ").slice(0,2).join(" ")):""}</span></div><div class="small">🙈 مخفي: ${esc(r.hid)}</div><div class="af-btns"><button type="button" class="small af-uh">↩︎ رجّعه</button></div></div>`;
     const wk=sentWk(r);
     return `<div class="af-r${wk?" done":""}" data-k="${k}"><div class="af-h"><b>${esc(r.nick?r.nick+" ("+r.name+")":r.name)}</b><span class="small muted">${ag!==""?ag+" سنة · ":""}${r.meet==="الربع قرن"?"+25":"جامعيين"}${AFL.all?" · "+(r.srv?esc(r.srv.split(" ").slice(0,2).join(" ")):`<span class="err">مش متوزع</span>`):""}</span></div>
-      <div class="af-tags">${aflLogTag(r)}${attTag(r)}${r.src==="a"&&DBS[r.db]?`<span class="af-t db-${DBS[r.db][0]}" title="${esc(r.dbh)}">${({ok:"✅ في الداتا",name:"⚠️ الاسم بس",phone:"⛔ الرقم باسم حد تاني","new":"🆕 جديد"})[r.db]}</span>`:""}${r.conf?`<span class="af-t ok" title="الاسم والموبايل والميلاد والنوع اتأكدوا">✔ بياناته مؤكدة</span>`:""}${r.inc?`<span class="af-t mid">📋 بياناته ناقصة</span>`:""}${accTag(r)}${r.moved?`<span class="af-t" title="${esc(r.moved)}">↔ اتنقل</span>`:""}${r.wa?`<span class="af-t" dir="ltr">💬 ${esc(r.wa)}</span>`:""}</div>
+      <div class="af-tags">${aflLogTag(r)}${lgSinceTag(r)}${attTag(r)}${r.src==="a"&&DBS[r.db]?`<span class="af-t db-${DBS[r.db][0]}" title="${esc(r.dbh)}">${({ok:"✅ في الداتا",name:"⚠️ الاسم بس",phone:"⛔ الرقم باسم حد تاني","new":"🆕 جديد"})[r.db]}</span>`:""}${r.conf?`<span class="af-t ok" title="الاسم والموبايل والميلاد والنوع اتأكدوا">✔ بياناته مؤكدة</span>`:""}${r.inc?`<span class="af-t mid">📋 بياناته ناقصة</span>`:""}${accTag(r)}${r.moved?`<span class="af-t" title="${esc(r.moved)}">↔ اتنقل</span>`:""}${r.wa?`<span class="af-t" dir="ltr">💬 ${esc(r.wa)}</span>`:""}</div>
       <div class="af-btns">${w?`<a class="af-b af-wa${wk?" sent":""}" href="${aflUrl(r,aflKind(r))}" target="_blank" rel="noopener" title="${esc(r.sent||"")}">${wk?"✓ اتفتقد الأسبوع ده · 💬 تاني":aflKind(r)==="w2"?"💬 رسالة الأسبوع":"💬 كلمه واتساب"}</a>`:`<span class="err small">⚠️ مفيش رقم</span>`}${grpB}<button type="button" class="af-lg">➕ سجّل</button>${r.logN?`<button type="button" class="af-lh">📖 ${r.logN}</button>`:""}<button type="button" class="af-nb${r.note?" has":""}" aria-label="ملاحظة">📝</button>${r.code?`<button type="button" class="af-hd" title="بياناته غلط أو مش تبعنا: يختفي من اللستة والأمين يشوفه" aria-label="إخفاء">🙈</button>`:""}${own||AFL.lead?`<button type="button" class="af-de" title="عدّل بياناته">✏️ بياناته</button>`:""}${(own||AFL.lead)&&r.code&&!r.conf?`<button type="button" class="af-ok" title="الاسم والموبايل والميلاد والنوع صح">✓ بياناته صح</button>`:""}${r.sent?`<button type="button" class="af-un" title="${esc(r.sent)}">↩︎</button>`:""}${AFL.lead?sel(r):""}</div>
-      ${r.note?`<div class="in-nt">📝 ${esc(r.note)}</div>`:""}<div class="lg-box" hidden></div><div class="lg-hs" hidden></div><div class="af-df" hidden></div><div class="af-ne" hidden><input type="text" maxlength="300" class="af-ni" value="${esc(r.note||"")}" placeholder="مثلاً: رد، جه الاجتماع، الرقم غلط…"><button type="button" class="small primary af-ns">حفظ</button></div></div>`};
+      ${r.note?`<div class="in-nt">📝 ${esc(r.note)}</div>`:""}${AFL.ask===k?lgQuick():""}<div class="lg-box" hidden></div><div class="lg-hs" hidden></div><div class="af-df" hidden></div><div class="af-ne" hidden><input type="text" maxlength="300" class="af-ni" value="${esc(r.note||"")}" placeholder="مثلاً: رد، جه الاجتماع، الرقم غلط…"><button type="button" class="small primary af-ns">حفظ</button></div></div>`};
   const cnt=x=>R.filter(r=>(r.srv||"")===x),miss=(AFL.srvs||[]).filter(s=>!s.g);
-  const done=L.filter(sentWk).length;
+  const done=L.filter(sentWk).length,dueN=L.filter(lgDue).length;
   return `<section class="panel af" id="afl"><h3>👥 ${AFL.all?"الافتقاد":"افتقادي"} <span class="small muted">(${R.length})</span></h3>
     <p class="small muted" style="margin:0">${AFL.all?"كل مخدوم جديد بيتوزع لوحده على خادم من نوعه في اجتماعه. النقل من هنا (للأمين بس).":"دول اللي عليك. دوس «كلمه واتساب» والرسالة هتفتح جاهزة باسمه."}</p>
     ${aflDq()}${aflPend()}
@@ -2199,6 +2199,7 @@ function aflPanel(){if(!D||!D.afl||!D.level)return "";
     ${AFL.all?`<div class="chips in-ch af-who"><button type="button" class="chip${who==="*"?" on":""}" data-s="*">الكل ${R.filter(sentWk).length}/${R.length}</button>${srvs.map(x=>`<button type="button" class="chip${x===who?" on":""}" data-s="${esc(x)}">${x?esc(x.split(" ").slice(0,2).join(" ")):"⚠️ مش متوزع"} ${cnt(x).filter(sentWk).length}/${cnt(x).length}</button>`).join("")}</div>`:""}
     <div class="chips in-ch af-f">${Object.keys(F).map(k=>`<button type="button" class="chip${k===f?" on":""}" data-f="${k}">${F[k][0]}</button>`).join("")}</div>
     <input type="search" class="af-q" placeholder="دوّر بالاسم أو الموبايل" value="${esc(AFL.q||"")}">
+    ${dueN&&f!=="due"?`<button type="button" class="small lg-go" data-f="due">⏰ <b>${dueN}</b> محتاجين متابعة (عنده مشكلة أو ميعاد متابعة جه). دوس تشوفهم</button>`:""}
     <p class="small" style="margin:2px 0"><b>${done}</b> من <b>${L.length}</b> اتفتقدوا الأسبوع ده${AFL.all?` <span class="muted">(الرقم جنب كل خادم = اتفتقد / عليه)</span>`:""}</p>
     <div class="af-list">${L.slice(0,150).map(row).join("")||`<p class="empty">مفيش حد هنا.</p>`}${L.length>150?`<p class="small muted">وكمان ${L.length-150}… استخدم البحث.</p>`:""}</div></section>`}
 // «⚠️ اتأكد»: كل حاجة اتغيرت أو متلخبطة في بيانات حد عليك، والقرار بدوسة (MORCOS 28 نوفمبر: داتا واحدة فاينل)
@@ -2225,16 +2226,28 @@ const lgIc=(L,v)=>(L.find(x=>x[0]===v)||["","•"])[1];
 const lgDue=r=>{const l=(r.log||[])[0];return !!l&&((!!l.next&&l.next<=D.today)||l.how==="عنده مشكلة"||l.how==="محتاج متابعة")};
 function aflLogTag(r){const l=(r.log||[])[0];if(!l)return "";
   return `${l.how==="عنده مشكلة"||l.how==="محتاج متابعة"?`<span class="af-t mid">${lgIc(LHOW,l.how)} ${esc(l.how)}</span>`:""}${l.next?`<span class="af-t${l.next<=D.today?" lg-due":""}">⏰ نتابع ${dm(l.next)}</span>`:""}`}
+// آخر تواصل = آخر تسجيل أو آخر «اتفتقد» (أيهم أحدث)، وعدد الأيام من ساعتها (999 = محدش كلمه خالص)
+const lgLast=r=>{const a=((r.log||[])[0]||{}).d||"",m=/(\d{4}-\d{2}-\d{2})/.exec(r.sent||""),b=m?m[1]:"";return a>b?a:b};
+const lgSince=r=>{const l=lgLast(r);return l?Math.round((parse(D.today)-parse(l))/864e5):999};
+const lgSinceTag=r=>{const n=lgSince(r);return n>=21&&n<999?`<span class="af-t mid" title="آخر تواصل ${dm(lgLast(r))}">🕒 بقاله ${n} يوم من غير كلام</span>`:""};
+// بعد ما يدوس واتساب: سطر «رد؟» يسجّل بدوسة واحدة (MORCOS: الافتقاد يبقى سهل على الخدام)
+const lgQuick=()=>`<div class="lg-q small"><span>رد عليك؟</span>${LHOW.map(([v,i])=>`<button type="button" class="chip lg-qb" data-v="${v}">${i} ${v}</button>`).join("")}<button type="button" class="link lg-qx">✕</button></div>`;
 function aflLogHist(r){const L=r.log||[];if(!L.length)return `<p class="small muted" style="margin:4px 0">لسه مفيش حاجة متسجلة.</p>`;
   return `<ul class="lg-ul">${L.map(e=>`<li data-i="${e.i}"><b>${dm(e.d)}</b> ${lgIc(LWAYS,e.way)} ${esc(e.way)} · ${lgIc(LHOW,e.how)} ${esc(e.how)}${e.note?`<div class="small">${esc(e.note)}</div>`:""}<div class="small muted">${esc(String(e.srv||"").split(" ").slice(0,2).join(" "))}${e.next?" · نتابع "+dm(e.next):""} <button type="button" class="link lg-del">مسح</button></div></li>`).join("")}</ul>${r.logN>L.length?`<p class="small muted">وكمان ${r.logN-L.length} أقدم في الشيت.</p>`:""}`}
-function aflLogForm(){const t=D.today,nx=[["","مفيش"],[iso(addDays(parse(t),1)),"بكرة"],[iso(addDays(parse(t),3)),"بعد 3 أيام"],[iso(addDays(parse(t),7)),"بعد أسبوع"],[iso(addDays(parse(t),14)),"بعد أسبوعين"]];
-  return `<div class="lg-f"><span class="small">اتكلمت معاه إزاي؟</span><div class="chips lg-w">${LWAYS.map(([v,i])=>`<button type="button" class="chip" data-v="${v}">${i} ${v}</button>`).join("")}</div>
-    <span class="small">كان عامل إيه؟</span><div class="chips lg-h">${LHOW.map(([v,i])=>`<button type="button" class="chip" data-v="${v}">${i} ${v}</button>`).join("")}</div>
+function aflLogForm(pw,ph){pw=pw||"واتساب";const t=D.today,nx=[["","مفيش"],[iso(addDays(parse(t),1)),"بكرة"],[iso(addDays(parse(t),3)),"بعد 3 أيام"],[iso(addDays(parse(t),7)),"بعد أسبوع"],[iso(addDays(parse(t),14)),"بعد أسبوعين"]];
+  return `<div class="lg-f"><span class="small">اتكلمت معاه إزاي؟</span><div class="chips lg-w">${LWAYS.map(([v,i])=>`<button type="button" class="chip${v===pw?" on":""}" data-v="${v}">${i} ${v}</button>`).join("")}</div>
+    <span class="small">كان عامل إيه؟</span><div class="chips lg-h">${LHOW.map(([v,i])=>`<button type="button" class="chip${v===ph?" on":""}" data-v="${v}">${i} ${v}</button>`).join("")}</div>
     <input type="text" class="lg-n" maxlength="300" placeholder="ملاحظة (اختياري، ولازم لو عنده مشكلة)">
     <span class="small">نتابع امتى؟</span><div class="chips lg-x">${nx.map(([v,l],i)=>`<button type="button" class="chip${i?"":" on"}" data-v="${v}">${l}</button>`).join("")}</div>
     <label class="small">اليوم: <input type="date" class="lg-d" value="${t}" max="${t}"></label>
     <div class="af-btns"><button type="button" class="small primary lg-s">حفظ</button><button type="button" class="small lg-c">إلغاء</button></div></div>`}
 function aflLogBind(box){
+  box.querySelectorAll(".lg-go").forEach(b=>b.onclick=()=>{AFL.f=b.dataset.f;renderFollow()});
+  box.querySelectorAll(".lg-qx").forEach(b=>b.onclick=()=>{AFL.ask="";renderFollow()});
+  box.querySelectorAll(".lg-qb").forEach(b=>b.onclick=()=>{const c=b.closest(".af-r"),r=aflFind(b),how=b.dataset.v;
+    if(how==="محتاج متابعة"||how==="عنده مشكلة"){AFL.ask="";c.querySelector(".lg-q").remove();const f=c.querySelector(".lg-box");f.innerHTML=aflLogForm("واتساب",how);f.hidden=false;lgWire(c);f.querySelector(".lg-n").focus();return}
+    c.querySelectorAll(".lg-qb").forEach(x=>x.disabled=true);
+    callApi("aflLog",{src:r.src,row:r.row,way:"واتساب",how,note:"",next:"",date:D.today},x=>{AFL.ask="";r.log=x.log;r.logN=x.logN;if(x.sent)r.sent=x.sent;renderFollow()},m=>{c.querySelectorAll(".lg-qb").forEach(x=>x.disabled=false);alert(m)})});
   box.querySelectorAll(".af-lg").forEach(b=>b.onclick=()=>{const c=b.closest(".af-r"),f=c.querySelector(".lg-box");f.hidden=!f.hidden;if(!f.hidden&&!f.innerHTML)f.innerHTML=aflLogForm();lgWire(c)});
   box.querySelectorAll(".af-lh").forEach(b=>b.onclick=()=>{const c=b.closest(".af-r"),h=c.querySelector(".lg-hs");h.hidden=!h.hidden;if(!h.hidden){h.innerHTML=aflLogHist(aflFind(b));lgWire(c)}})}
 function lgWire(c){const f=c.querySelector(".lg-box");
@@ -2255,7 +2268,7 @@ function aflBind(F){const box=F.querySelector("#afl");if(!box)return;aflLogBind(
   const q=box.querySelector(".af-q");q.oninput=()=>{clearTimeout(AFL.t);AFL.t=setTimeout(()=>{AFL.q=q.value;renderFollow();const n=$("follow").querySelector(".af-q");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},350)};
   const who=()=>(D.me?D.me.name.split(" ").slice(0,2).join(" "):"أمين")+" · دلوقتي";
   const mark=(r,act,fld,undo)=>{const old=r[fld];r[fld]=undo?"":who();callApi(act,{src:r.src,row:r.row,undo:!!undo},()=>{},m=>{r[fld]=old;renderFollow();alert(m)})};
-  box.querySelectorAll(".af-wa").forEach(a=>a.addEventListener("click",()=>{const r=aflFind(a);if(r&&!sentWk(r))mark(r,"aflMark","sent");setTimeout(renderFollow,300)}));
+  box.querySelectorAll(".af-wa").forEach(a=>a.addEventListener("click",()=>{const r=aflFind(a);if(r)AFL.ask=r.src+":"+r.row;if(r&&!sentWk(r))mark(r,"aflMark","sent");setTimeout(renderFollow,300)}));
   // 🙈 إخفاء (بياناته غلط / مش تبعنا): «الناس» متتمسحش، والأمين بيشوفه في «مخفيين» ويرجّعه لو لزم
   box.querySelectorAll(".af-hd").forEach(b=>b.onclick=()=>{const r=aflFind(b),why=prompt(`ليه تخفي ${r.name.split(" ").slice(0,2).join(" ")}؟ (مثلاً: الرقم غلط، مش تبعنا، اسمه متكرر)`);if(!why||why.trim().length<3)return;
     b.disabled=true;callApi("aflHide",{src:r.src,row:r.row,why:why.trim()},x=>{r.hid=x&&x.hid||"دلوقتي · "+why.trim();renderFollow()},m=>{b.disabled=false;alert(m)})});
