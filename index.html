@@ -1284,7 +1284,7 @@ function inCardOld(){
   if(!code&&!I)return "";
   // الشاب بيدوس «أنا حاضر» بنفسه (MORCOS 26 نوفمبر)
   window._inGo=()=>{if(window._inB||!YT())return;window._inB=1;const b=$("inGo");if(b){b.disabled=true;b.textContent="…"}
-    callApi("attSelf",{code,tok:YT()},r=>{lsSet("gsyf_in","");window._in=r;window._inB=0;renderHome()},m=>{lsSet("gsyf_in","");window._in={err:m};window._inB=0;renderHome()})};
+    callApiT("attSelf",{code,tok:YT()},30000,r=>{lsSet("gsyf_in","");window._in=r;window._inB=0;renderHome()},m=>{lsSet("gsyf_in","");window._in={err:m};window._inB=0;renderHome()})};
   if(I&&I.err){window._in=null;return `<section class="y-news"><span class="y-tag">الحضور</span><div>${esc(I.err)}</div></section>`}
   if(I&&I.meet){const g=isGirl();return `<section class="y-kas y-alex" id="inCard"><div class="kh"><span class="tr">✅</span><div><b>${I.already?"إنت متسجل خلاص":"اتسجل حضورك"} يا ${esc(I.first)} 🙏</b><small>اجتماع ${esc(I.meet)} · ${g?"منورة":"منور"} النهارده</small></div></div></section>`}
   return `<section class="y-kas y-alex" id="inCard"><div class="kh"><span class="tr">📍</span><div><b>تسجيل الحضور</b><small>${YT()?"دوس الزرار وحضورك يتسجل":"ادخل بحسابك أو سجّل في دقيقة، وبعدها دوس «أنا حاضر»"}</small></div></div>
@@ -3996,8 +3996,11 @@ function chkShow(){
     o.innerHTML=`<div class="chk-c"><div class="chk-ok">✅</div><b>${r.already?"إنت متسجل خلاص":"اتسجل حضورك"} يا ${esc(r.first||nm()||"")} 🙏</b><span>اجتماع ${esc(r.meet||"")}${r.guest?"":" · "+(g()?"منورة":"منور")}</span><button type="button" class="chk-b chk-x">تمام</button></div>`;
     o.querySelector(".chk-x").onclick=()=>o.remove()};
   const err=(box,m)=>{box.textContent=m;box.className="chk-m err"};
-  const send=(p,btn,box)=>{btn.disabled=true;const t=btn.textContent;btn.textContent="…";box.textContent="";
-    callApi("attIn",Object.assign({code},p),done,m=>{btn.disabled=false;btn.textContent=t;
+  // الزرار عمره ما يفضل يلف (إصلاح 10 ديسمبر): لو الشبكة/السيرفر اتأخر بنعيد لوحدنا مرة، وبعدها رسالة واضحة والزرار يرجع
+  const send=(p,btn,box,again)=>{btn.disabled=true;const t=btn.dataset.t||(btn.dataset.t=btn.textContent);btn.textContent=again?"لحظة، بنحاول تاني…":"…";box.textContent="";
+    callApiT("attIn",Object.assign({code},p),again?30000:25000,done,m=>{
+      if(!again&&/مفيش اتصال|زحمة/.test(m)){send(p,btn,box,1);return}
+      btn.disabled=false;btn.textContent=t;if(/مفيش اتصال/.test(m))m="النت ضعيف أو الدنيا زحمة. دوس الزرار تاني";
       if(/ادخل تاني/.test(m)){try{localStorage.removeItem("gsyf_ytok")}catch(e){}view();return}err(box,m)})};
   const view=mode=>{
     if(YT()&&!mode){
