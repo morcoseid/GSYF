@@ -665,7 +665,10 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .tm-badge{font-size:.75rem;background:var(--accent);color:#fff;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .tm-hot{border-color:var(--busy)!important}.tm-sec h3{margin:0}
 .ap-acc:disabled{opacity:.55}
-.tm-more{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem}.tm-more a{color:var(--muted)}
+.tm-more{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem}
+.sv{border-top:1px solid var(--line);padding:8px 0}.sv>summary{cursor:pointer;list-style-position:inside}.sv-line{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);margin-top:2px}.sv-line b{color:var(--ink,inherit)}
+.sv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.sv-grid>div{border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;display:flex;flex-direction:column;gap:2px}.sv-grid b{font-size:1.15rem}.sv-grid small{color:var(--muted);font-size:.72rem;line-height:1.35}
+@media(max-width:420px){.sv-grid{grid-template-columns:repeat(2,1fr)}}.sv-ul{margin:2px 0 0;padding-inline-start:18px;font-size:.85rem}.tm-more a{color:var(--muted)}
 .ap-ok{background:#2E7D4F!important;border-color:#2E7D4F!important;color:#fff!important}
 .ap-no{background:transparent;color:#B23A2E!important;border-color:#B23A2E!important}
 
@@ -1932,7 +1935,7 @@ function monthPanel(ev){
   </section>`;
 }
 function renderFollow(){
-  aflLoad();revLoad();
+  aflLoad();revLoad();if(D&&D.me&&!AB()&&document.querySelector('#follow details[data-fold="sv"][open]'))srvLoad();
   const openEv=[...document.querySelectorAll("#follow details[data-ev][open]")].map(d=>d.dataset.ev);
   const t=D.today,in30=iso(addDays(parse(t),30));
   const open=D.events.filter(e=>e.status!=="تم"&&e.status!=="اتلغى").sort((a,b)=>a.date.localeCompare(b.date));
@@ -1965,6 +1968,7 @@ function renderFollow(){
     ${monthNow?fold("mo1","📝 قيّم الخدمة الشهر ده",monthPanel(ev)):""}
     ${sm?fold("sm","👥 اجتماع الخدام: "+dm(sm.date)+(sm.topic?" · "+esc(sm.topic):""),srvMeetPanel(),-daysAgo(sm.date)<=2):""}
     ${fold("say","💬 قول للأمناء (مشكلة، قرار، حاجة عملتها)",sayPanel(),!!SAY.k)}
+    ${D.me&&!AB()?fold("sv","📊 ملفي (حضوري وافتقادي ومسؤولياتي)",srvMyPanel()):""}
     ${D.brand?fold("brand","🎨 رأيك في الهوية الجديدة"+(D.brand.me?` <span class="ok small">✓ بعت رأيك</span>`:` <span class="late small">مستنيين رأيك</span>`),brandPanel(),!D.brand.me&&BR.open):""}
     ${(D.news||[]).filter(n=>n.show==="الخدام").map(n=>`<div class="news">${esc(n.text)}</div>`).join("")}`;
   const T2=`${linkPanel(fold)}${revPanel()}
@@ -2696,6 +2700,7 @@ const grpHint=`<p class="small muted tm-hint">"خدمة تانية" للي بي�
 const grpChips=(cur,cls)=>GRP.map(([v,l])=>`<button type="button" class="pt ${cls}" data-g="${v}" aria-pressed="${cur===v}">${esc(l)}</button>`).join("");
 // صفحة الأمناء: الموافقة على الخدام (بالمجموعة والدور في خطوة واحدة) وفتح/قفل الصلاحيات
 function renderTeam(){
+  srvLoad();
   const U=D.users||[],P=D.permNames||[],wait=U.filter(u=>u.status==="مستني"),on=U.filter(u=>u.status==="مقبول"),off=U.filter(u=>u.status!=="مستني"&&u.status!=="مقبول");
   const wa=u=>`<a href="https://wa.me/2${esc(u.phone)}" target="_blank" rel="noopener" dir="ltr">📱 ${esc(u.phone)}</a>`;
   const pend=u=>`<article class="ap-card" data-row="${u.row}"><div class="ap-top"><b>${esc(dn(u))}</b><span class="muted small">${esc(u.at)}</span></div><div class="ap-meta">${wa(u)}${(r=>r&&r.birth?`<span>🎂 ${esc(r.birth)}${age(r.birth)!==""?` · ${age(r.birth)} سنة`:""}</span>`:"")((D.regs||[]).find(r=>normPhone(r.phone)===u.phone))}</div><p class="small muted" style="margin:0">${u.ask&&myRank()>=3?"🙏 <b>طلب من لينك أبونا</b>: لو هو أبونا فعلًا، دوس قبول وهيتفتحله كل حاجة، وبيبدأ بصفحة «الخدمة بالأرقام».":"طلب يبقى خادم. اتأكد إنه خادم فعلًا قبل ما توافق."}</p>
@@ -2714,6 +2719,7 @@ function renderTeam(){
   $("team").innerHTML=`<div class="ap-head"><span><b class="num">${wait.length}</b> خادم مستني موافقة</span><button type="button" id="tmRef">↻ تحديث</button></div>
     ${welcPanel(["srv","spin"])}
     ${wait.map(pend).join("")}
+    ${srvTeamPanel()}
     <section class="panel"><h3>الخدام (${on.length})</h3><p class="small muted" style="margin:0">${GRP.map(([g,l])=>`${esc(l)}: <b>${on.filter(u=>u.group===g).length}</b>`).join(" · ")}${nog.length?` · من غير مجموعة: <b>${nog.length}</b>`:""}<br>${rk>=3?"الأمين العام بيشوف الكل. الأمين بيقبل ويوقف خدام اجتماعه بس، والمساعد بيشوف بس. الخادم بيشوف شغله هو بس، وأي صلاحية تفتحها له.":"إنت شايف خدام اجتماعك بس. الأدوار والصلاحيات للأمين العام."}</p></section>
     ${sec("⚠️ لسه من غير مجموعة",nog,1)}
     ${GRP.map(([g,l])=>sec(g==="الاتنين"?"خدام الاجتماعين":g===OTHER?"خدام خدمات تانية (من غير اجتماع)":"خدام "+l,on.filter(u=>u.group===g))).join("")}
@@ -2722,7 +2728,7 @@ function renderTeam(){
       <input type="search" class="tm-q" placeholder="اكتب الاسم أو الموبايل" style="margin-top:6px"><div class="tm-res"></div></section>
     ${off.length?`<details class="panel"><summary class="small muted" style="cursor:pointer">مرفوض أو موقوف (${off.length})</summary>${off.map(u=>`<div class="row" data-row="${u.row}"><div class="d"><small>${esc(u.status)}</small></div><div class="t"><b>${esc(dn(u))}</b> <button type="button" class="small us" data-f="status" data-v="مقبول">رجّعه</button></div></div>`).join("")}</details>`:""}`;
   const T=$("team");
-  $("tmRef").onclick=()=>{$("tmRef").textContent="…";load()};
+  $("tmRef").onclick=()=>{$("tmRef").textContent="…";srvLoad(true);load()};
   const done=()=>{renderTeam();renderNav("team")};
   const srvP=(u,g)=>Object.assign({},u,{gender:u.gender||(regOf(u.phone)||{}).gender||"",group:g||u.group||""});
   welcBind(T,done);
@@ -2755,6 +2761,54 @@ function renderTeam(){
     callApi("userSet",{row:u.row,phone:u.phone,field:f,value:v},()=>{if(isPerm)u.perms[f]=v;else if(f==="status")u.status=v;else if(f==="role")u.role=v;else if(f==="resetPin"){u.noPin=true;welcAdd(srvP(u),"spin")}done()},
       m=>{b.disabled=false;alert(m)})});
 }
+/* ===== ملف الخادم (MORCOS 10 ديسمبر 2026) =====
+   لكل خادم: حضوره في اجتماعه آخر 8 أسابيع، الافتقاد بتاعه (اتكلم مع كام، آخر شهر، كام منهم حضر)، ومسؤولياته (إيفنتات واجتماعات).
+   الخادم بيشوف ملفه بس في «شغلي». الأمين بيشوف خدام اجتماعه في «الخدام»، والأمين العام وأبونا الكل. قراية بس. */
+const SRVS={rows:null,busy:false,at:0,err:""};
+document.addEventListener("toggle",e=>{const t=e.target;if(t&&t.matches&&t.matches('details[data-fold="sv"]')&&t.open)srvLoad()},true);
+function srvLoad(force){if(!D||!D.level||SRVS.busy)return;if(!force&&SRVS.rows&&Date.now()-SRVS.at<180000)return;
+  SRVS.busy=true;callApi("srvStats",{},r=>{SRVS.busy=false;Object.assign(SRVS,{rows:r.list||[],noAcc:r.noAcc||[],weeks:r.weeks||8,err:"",at:Date.now()});srvRe()},
+    m=>{SRVS.busy=false;SRVS.err=/غير معروف/.test(m)?"بيتجهز… جرّب كمان شوية":m;SRVS.at=Date.now();srvRe()})}
+function srvRe(){if(location.hash==="#team")renderTeam();else if(location.hash==="#follow"||(!location.hash&&D&&D.level))renderFollow()}
+function srvDuty(x){const t=D.today,nm=x.name,mine=s=>!!s&&isMine(s,nm);
+  const ev=(D.events||[]).filter(e=>e.status!=="اتلغى"&&(mine(e.owner)||mine(e.backup))),
+    up=ev.filter(e=>e.status!=="تم"&&(e.end||e.date)>=t).sort((a,b)=>a.date.localeCompare(b.date)),
+    late=ev.filter(e=>e.status!=="تم"&&(e.end||e.date)<t),
+    done=ev.filter(e=>e.status==="تم"&&daysAgo(e.end||e.date)<=60);
+  const mt=[];(D.weekly||[]).forEach(w=>{const P=(D.programs||{})[w.title]||{};Object.keys(P).filter(d=>d>=t&&daysAgo(d)>=-30).sort().forEach(d=>{const p=P[d];if(mine(p.owner)||mine(p.backup))mt.push({d,w:w.title,topic:p.topic,bk:!mine(p.owner)})})});
+  const says=(D.says||[]).filter(s=>s.by&&isMine(s.by,nm)&&daysAgo(String(s.at).slice(0,10))<=30);
+  return {up,late,done,mt,did:says.filter(s=>s.kind==="عملت").length,open:says.filter(s=>s.kind!=="عملت"&&s.status!=="اتقفلت").length}}
+function srvFlags(x){const f=[],a=x.att,l=x.afl;
+  if(a.of>=2&&a.n/a.of<.5)f.push("حضوره قليل");
+  if(l.n>=3&&l.d30/l.n<.3)f.push("الافتقاد واقف");
+  const d=srvDuty(x);if(d.late.length)f.push(d.late.length+" متأخر");
+  return f}
+const srvPct=(a,b)=>b?Math.round(100*a/b)+"%":"–";
+function srvLine(x){const a=x.att,l=x.afl,d=srvDuty(x);
+  return `<span>📋 حضر <b class="num">${a.of?a.n+" من "+a.of:a.n}</b></span><span>📞 افتقاد <b class="num">${l.n?l.d30+" من "+l.n:"–"}</b><small class="muted"> آخر شهر</small></span><span>📌 مسؤول عن <b class="num">${d.up.length+d.mt.length}</b></span>`}
+function srvDetail(x){const a=x.att,l=x.afl,d=srvDuty(x),u=(D.users||[]).find(v=>v.row===x.row),W=SRVS.weeks||8;
+  const li=(L,f)=>L.length?`<ul class="sv-ul">${L.slice(0,6).map(f).join("")}</ul>`:"";
+  return `<div class="sv-grid">
+    <div><b class="num">${a.of?a.n+"/"+a.of:a.n}</b><small>حضر من اجتماعاته<br>آخر ${W} أسابيع${a.last?" · آخر مرة "+dm(a.last):""}</small></div>
+    <div><b class="num">${l.done}/${l.n}</b><small>اتكلم معاهم من لستته${l.last?"<br>آخر مكالمة "+dm(l.last):""}</small></div>
+    <div><b class="num">${l.d30}</b><small>اتكلم معاهم آخر شهر</small></div>
+    <div><b class="num">${l.came}</b><small>من لستته حضروا<br>آخر 4 أسابيع</small></div></div>
+    ${d.late.length?`<p class="small" style="margin:6px 0 0"><span class="late">⚠️ متأخر:</span> ${d.late.map(e=>esc(e.title)).join("، ")}</p>`:""}
+    ${d.up.length||d.mt.length?`<p class="small" style="margin:6px 0 0"><b>مسؤول عن:</b></p>${li(d.mt.map(m=>({t:dm(m.d)+" · "+m.w.replace("اجتماع ","")+(m.topic?" · "+m.topic:"")+(m.bk?" (احتياطي)":"")})).concat(d.up.map(e=>({t:dm(e.date)+" · "+e.title+(isMine(e.owner,x.name)?"":" (احتياطي)")}))),o=>`<li>${esc(o.t)}</li>`)}`:`<p class="small muted" style="margin:6px 0 0">مش مسؤول عن حاجة جاية.</p>`}
+    <p class="small muted" style="margin:6px 0 0">${[d.done.length?"خلّص "+d.done.length+" إيفنت آخر شهرين":"",d.did?"سجّل "+d.did+" حاجة عملها آخر شهر":"",d.open?d.open+" مشكلة/قرار مفتوح":"",u?(u.last?"آخر دخول "+u.last:"لسه مدخلش الموقع"):""].filter(Boolean).map(esc).join(" · ")}</p>`}
+function srvTeamPanel(){if(!D||D.level!==2)return "";
+  if(!SRVS.rows)return `<section class="panel"><h3>📊 ملف الخدام</h3><p class="small muted" style="margin:0">${SRVS.err?esc(SRVS.err):"بيحمّل…"}</p></section>`;
+  const L=SRVS.rows.filter(x=>!x.me||myRank()<3).map(x=>({x,f:srvFlags(x)})).sort((a,b)=>(b.f.length-a.f.length)||a.x.name.localeCompare(b.x.name,"ar")),hot=L.filter(o=>o.f.length);
+  const row=o=>`<details class="sv"><summary><b>${esc(dn(o.x))}</b>${o.f.length?` <span class="late small">${esc(o.f.join(" · "))}</span>`:` <span class="ok small">✓</span>`}<div class="sv-line small">${srvLine(o.x)}</div></summary>${srvDetail(o.x)}</details>`;
+  const na=(SRVS.noAcc||[]).filter(o=>o.n);
+  return `<section class="panel"><h3>📊 ملف الخدام <span class="muted">(${L.length}${hot.length?` · <span class="late">${hot.length} محتاجين متابعة</span>`:""})</span></h3>
+    <p class="small muted" style="margin:0">آخر ${SRVS.weeks||8} أسابيع. دوس على الاسم يفتح ملفه. اللي محتاج متابعة فوق.</p>
+    ${L.map(row).join("")||`<p class="empty">مفيش خدام في اجتماعك.</p>`}
+    ${na.length?`<p class="small" style="margin:8px 0 0"><span class="late">⚠️ خدام معاهم افتقاد ومعندهمش حساب</span> (لستتهم مش ظاهرة لحد): ${na.map(o=>esc(o.name)+" ("+o.n+")").join("، ")}. افتح لهم صلاحية خادم من تحت.</p>`:""}</section>`}
+function srvMyPanel(){if(!D||!D.me)return "";
+  if(!SRVS.rows)return `<section class="panel"><p class="small muted" style="margin:0">${SRVS.err?esc(SRVS.err):"بيحمّل…"}</p></section>`;
+  const x=SRVS.rows.find(r=>r.me);if(!x)return "";
+  return `<section class="panel">${srvDetail(x)}<p class="small muted" style="margin:6px 0 0">ده بيتحسب لوحده من الغياب والافتقاد اللي بتعلّمه على الموقع.</p></section>`}
 /* ================= متابعة الخدمة وتقرير أبونا (نوفمبر 2026) =================
    كل إيفنت عام ليه مسؤول + احتياطي، وخطوات تجهيز بمواعيد: الإعلان قبلها بـ 10 أيام، البانر بـ 7، والترويج كل يومين.
    الخادم بيعلّم من «شغلي» وقت ما يعمل الحاجة. «قول للأمناء» للحاجات اللي برا الموقع والمشاكل والقرارات.
