@@ -1203,7 +1203,7 @@ function pollBind(root,locked,pend){const sec=root.querySelector(".y-poll");if(!
 // لينك الربط (MORCOS 15 نوفمبر): اللي اتحجزلهم بالاسم بس (شيت كيرلس) بياخدوا لينك خاص ?c=كود. بيفتحه، يسجل أو يدخل، والحجز بيتربط بحسابه في نفس مكانه
 (()=>{try{const u=new URL(location.href),c=(u.searchParams.get("c")||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase();if(c){lsSet("gsyf_claim",c);u.searchParams.delete("c");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}})();
 // الحضور بالـ QR: الشاب بيمسح الكود من الشاشة ← ?in=كود. لو داخل بحسابه بيتسجل على طول، غير كده يدخل أو يسجل الأول
-(()=>{try{const u=new URL(location.href),c=(u.searchParams.get("in")||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,12);if(c){lsSet("gsyf_in",c);u.searchParams.delete("in");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}})();
+(()=>{try{const u=new URL(location.href),c=(u.searchParams.get("in")||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,12);if(c){lsSet("gsyf_in",c);lsSet("gsyf_in_at",String(Date.now()));u.searchParams.delete("in");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}})();
 // QR الحضور الشخصي (MORCOS 27 نوفمبر): كل واحد ليه كود، يوريه للخادم على الباب والخادم يسكانه. اللينك ?mq= بيتبعت على الواتساب
 (()=>{try{const u=new URL(location.href),t=u.searchParams.get("mq");if(t&&/^[^.\s]{1,80}\.[0-9a-f]{10}$/.test(t)){lsSet("gsyf_mq",t);const n=(u.searchParams.get("n")||"").slice(0,30);if(n)lsSet("gsyf_mqn",n);window._mqShow=1;u.searchParams.delete("mq");u.searchParams.delete("n");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}})();
 const mqUrl=t=>"https://morcoseid.github.io/GSYF/?mq="+encodeURIComponent(t);
@@ -2220,12 +2220,12 @@ const attTag=r=>r.code===undefined||r.att===undefined?"":r.att?`<span class="af-
 const aflUrl=(r,kind)=>{const w=waNum(r.wa||r.phone);return w?`https://api.whatsapp.com/send?phone=${w}&text=${encodeURIComponent(aflMsg(r,kind))}`:""};
 const AFL={rows:null,at:0,busy:false,who:"*",f:"",link:"",q:""};
 function aflLoad(force){if(!D||!D.level||!D.afl||AFL.busy)return;if(!force&&AFL.rows&&Date.now()-AFL.at<120000)return;
-  AFL.busy=true;callApi("aflList",{},r=>{AFL.busy=false;Object.assign(AFL,{rows:r.rows||[],pend:r.pend||[],dq:r.dq||null,all:r.all,lead:r.lead,p25:r.p25,me:r.me,srvs:r.srvs||[],link:r.link||"",lastMeet:r.lastMeet||{},at:Date.now()});if(location.hash==="#follow")renderFollow()},
+  AFL.busy=true;callApiT("aflList",{},45000,r=>{AFL.busy=false;Object.assign(AFL,{rows:r.rows||[],pend:r.pend||[],dq:r.dq||null,all:r.all,lead:r.lead,p25:r.p25,me:r.me,srvs:r.srvs||[],link:r.link||"",lastMeet:r.lastMeet||{},at:Date.now()});if(location.hash==="#follow")renderFollow()},
     m=>{AFL.busy=false;AFL.err=m;AFL.at=Date.now();if(location.hash==="#follow")renderFollow()})}
 const accTag=r=>r.acc==="مقبول"?`<span class="af-t ok">✅ حساب مقبول</span>`:r.acc==="مستني"?`<span class="af-t mid">⏳ مستني موافقة</span>`:`<span class="af-t">معندوش حساب</span>`;
 const p25Ok=r=>r.meet==="الربع قرن"&&r.acc==="مقبول";
 function aflPanel(){if(!D||!D.afl||!D.level)return "";
-  if(!AFL.rows)return `<section class="panel"><h3>👥 ${AFL.all?"الافتقاد":"افتقادي"}</h3><p class="small muted" style="margin:0">${AFL.err?esc(AFL.err):"بيحمّل…"}</p></section>`;
+  if(!AFL.rows)return `<section class="panel"><h3>👥 ${AFL.all?"الافتقاد":"افتقادي"}</h3><p class="small muted" style="margin:0">${AFL.err?esc(AFL.err)+` <button type="button" class="btn small" onclick="AFL.err='';aflLoad(true);renderFollow()">جرّب تاني</button>`:"بيحمّل…"}</p></section>`;
   const RA=AFL.rows,R=RA.filter(r=>!r.hid),srvs=[...new Set(R.map(r=>r.srv||""))].sort((a,b)=>!a?-1:!b?1:a.localeCompare(b,"ar"));
   // الأمين بيشوف الكل (ولاد وبنات) من الأول، ويقدر يختار خادم (أبانوب 9 ديسمبر)
   let who=AFL.all?(srvs.includes(AFL.who)?AFL.who:"*"):"";
@@ -3989,10 +3989,11 @@ function logout(){try{localStorage.removeItem("gsyf_key")}catch(e){}yOut();KEY="
    نسي الرقم السري أو معندوش حساب = موبايل + اسمه، ويتسجل حاضر "من غير حساب". */
 function chkShow(){
   const code=lsGet("gsyf_in")||"";if(!code||$("chk"))return;
+  if(Date.now()-(+lsGet("gsyf_in_at")||0)>4*36e5){lsSet("gsyf_in","");return}   // كود قديم (من يوم فات): منقفلش بيه الأبلكيشن
   const o=document.createElement("div");o.id="chk";o.setAttribute("role","dialog");document.body.appendChild(o);
   const g=()=>isGirl(),nm=()=>lsGet("gsyf_ynick")||String(lsGet("gsyf_yname")||"").split(" ")[0];
   const close=()=>{o.remove();lsSet("gsyf_in","")};
-  const done=r=>{lsSet("gsyf_in","");if(r.tok)ySave(r);
+  const done=r=>{lsSet("gsyf_in","");if(r.tok)ySave(r);if(r.key){try{localStorage.setItem("gsyf_key",r.key)}catch(e){}KEY=r.key;setTimeout(()=>load(r.key,true),0)}
     o.innerHTML=`<div class="chk-c"><div class="chk-ok">✅</div><b>${r.already?"إنت متسجل خلاص":"اتسجل حضورك"} يا ${esc(r.first||nm()||"")} 🙏</b><span>اجتماع ${esc(r.meet||"")}${r.guest?"":" · "+(g()?"منورة":"منور")}</span><button type="button" class="chk-b chk-x">تمام</button></div>`;
     o.querySelector(".chk-x").onclick=()=>o.remove()};
   const err=(box,m)=>{box.textContent=m;box.className="chk-m err"};
@@ -4003,19 +4004,21 @@ function chkShow(){
       btn.disabled=false;btn.textContent=t;if(/مفيش اتصال/.test(m))m="النت ضعيف أو الدنيا زحمة. دوس الزرار تاني";
       if(/ادخل تاني/.test(m)){try{localStorage.removeItem("gsyf_ytok")}catch(e){}view();return}err(box,m)})};
   const view=mode=>{
-    if(YT()&&!mode){
-      o.innerHTML=`<div class="chk-c"><div class="chk-ok">📍</div><b>أهلاً ${esc(nm())} 👋</b><span>دوس الزرار وحضورك يتسجل</span><button type="button" class="chk-b chk-go">✋ ${g()?"أنا حاضرة":"أنا حاضر"}</button><p class="chk-m"></p><a href="#" class="chk-l chk-other">مش أنا؟</a></div>`;
-      const b=o.querySelector(".chk-go");b.onclick=()=>send({tok:YT()},b,o.querySelector(".chk-m"));
+    if((YT()||KEY)&&!mode){
+      o.innerHTML=`<div class="chk-c"><div class="chk-ok">📍</div><b>أهلاً ${esc(nm())} 👋</b><span>دوس الزرار وحضورك يتسجل</span><button type="button" class="chk-b chk-go">✋ ${g()?"أنا حاضرة":"أنا حاضر"}</button><p class="chk-m"></p><a href="#" class="chk-l chk-other">مش أنا؟</a><a href="#" class="chk-l chk-cl">مش دلوقتي</a></div>`;
+      o.querySelector(".chk-cl").onclick=e=>{e.preventDefault();close()};
+      const b=o.querySelector(".chk-go");b.onclick=()=>send(YT()?{tok:YT()}:{},b,o.querySelector(".chk-m"));
       o.querySelector(".chk-other").onclick=e=>{e.preventDefault();view("in")};return}
     if(mode!=="guest"&&mode!=="new"){
       o.innerHTML=`<form class="chk-c" novalidate autocomplete="on"><div class="chk-ok">📍</div><b>تسجيل الحضور</b><span>ادخل برقمك والرقم السري مرة واحدة، وبعد كده هتدوس زرار بس</span>
-        <input name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="رقم الموبايل">
+        <input name="phone" type="text" dir="ltr" autocomplete="username" placeholder="رقم الموبايل أو الإيميل">
         <input name="pin" type="password" inputmode="numeric" maxlength="4" dir="ltr" autocomplete="current-password" placeholder="الرقم السري (4 أرقام)">
         <button type="submit" class="chk-b">✋ دخول وأنا حاضر</button><p class="chk-m"></p>
-        <a href="#" class="chk-l chk-new">معنديش حساب؟ سجّل في دقيقة</a><a href="#" class="chk-l chk-g">نسيت الرقم السري</a></form>`;
+        <a href="#" class="chk-l chk-new">معنديش حساب؟ سجّل في دقيقة</a><a href="#" class="chk-l chk-g">نسيت الرقم السري</a><a href="#" class="chk-l chk-cl">مش دلوقتي</a></form>`;
+      o.querySelector(".chk-cl").onclick=e=>{e.preventDefault();close()};
       const f=o.querySelector("form"),m=f.querySelector(".chk-m");
-      f.onsubmit=e=>{e.preventDefault();const phone=normPhone(f.elements.phone.value),pin=toEn(f.elements.pin.value).trim();
-        if(!/^01[0125]\d{8}$/.test(phone)){err(m,"اكتب رقم موبايلك صح (11 رقم يبدأ بـ 01)");return}
+      f.onsubmit=e=>{e.preventDefault();const raw=f.elements.phone.value.trim(),isEm=/@/.test(raw),phone=isEm?raw.toLowerCase():normPhone(raw),pin=toEn(f.elements.pin.value).trim();
+        if(isEm?!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(raw):!/^01[0125]\d{8}$/.test(phone)){err(m,isEm?"الإيميل مش مظبوط":"اكتب رقم موبايلك أو إيميلك صح");return}
         if(!/^\d{4}$/.test(pin)){err(m,"اكتب الرقم السري (4 أرقام)");return}
         send({phone,pin},f.querySelector("button"),m)};
       o.querySelector(".chk-g").onclick=e=>{e.preventDefault();view("guest")};
