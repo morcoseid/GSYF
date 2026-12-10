@@ -1,8 +1,9 @@
 // G.S.Y. Family: بيخلي الصفحة تفتح كأبلكيشن، وتفتح حتى لو النت ضعيف.
 // الصفحة نفسها: من النت الأول (عشان التعديلات توصل فورًا)، ولو النت بطيء (أكتر من 3 ثواني) أو مفيش نت من النسخة المحفوظة.
+// qr.js و jsqr.js بيتحفظوا من أول مرة، عشان كود الحضور والسكانر يشتغلوا من غير نت (MORCOS 10 ديسمبر).
 // الصور والملفات الثابتة: من المحفوظ على طول وبتتحدث في الخلفية (MORCOS 10 ديسمبر: الموقع يفتح أسرع).
-const C = 'gsyf-v3';
-self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'icon-192.png', 'manifest.json']))); self.skipWaiting(); });
+const C = 'gsyf-v4';
+self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'icon-192.png', 'manifest.json', 'qr.js', 'jsqr.js']))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
 const save = (req, r) => { if (r && r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(req, cp)); } return r; };
 self.addEventListener('fetch', e => {
