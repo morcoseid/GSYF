@@ -2166,7 +2166,8 @@ let INV_WHO="";
 function invMsg(name,g){const b=g==="بنت",f=String(name||"").trim().split(/\s+/)[0];
   return `يا ${f} 🔥\n\n${b?"استعدي يا بطلة":"استعد يا بطل"}، فيه حاجة كبيرة جاية! 🎉\n\nبدأنا *اجتماع جديد* خالص اسمه *اجتماع شباب الربع قرن +25*\n\n📅 أول لقاء: الجمعة ٢٧ نوفمبر\n⏰ الساعة ٦ المغرب\n📍 في الكنيسة\n\n🙏 صلاة من القلب\n💬 كلمة من أبونا\n☕ وسهرة حلوة مع بعض\n\nالاجتماع ده معمول عشانكم، ومن غيرك الليلة مش هتكمل! ${b?"💖":"💪"}\n\n👇 ${b?"ادخلي ودوسي":"ادخل ودوس"} «${b?"أنا جاية":"أنا جاي"}» وشوف مين من صحابك جاي:\nhttps://morcoseid.github.io/GSYF/#plus25\n\nأحب أسمع منك 😊 ولو عندك مشكلة في الميعاد ${b?"قوليلي":"قولّي"}.\n\n${b?"هستناكي":"هستناك"}! 🔥`}
 const invWa=(r,w)=>`https://api.whatsapp.com/send?phone=${w}&text=${encodeURIComponent(invMsg(r.name,r.g))}`;
-const n2=s=>String(s||"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim().split(" ").slice(0,2).join(" ");
+const SRV_ALIAS={"فيروز عادل":"فايزه عادل"};   // نفس الخادم باسمين (MORCOS 10 ديسمبر)
+const n2=s=>{const n=String(s||"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim().split(" ").slice(0,2).join(" ");return SRV_ALIAS[n]||n};
 function invPanel(){const I=D.inv;if(!I||!I.rows||!I.rows.length)return "";
   const srvs=[...new Set(I.rows.map(r=>r.srv))],who=I.all?(INV_WHO&&srvs.includes(INV_WHO)?INV_WHO:(srvs.find(x=>n2(x)===I.me)||srvs[0])):"";
   const L=I.all?I.rows.filter(r=>r.srv===who):I.rows,sent=L.filter(r=>r.sent).length,pc=L.length?Math.round(sent*100/L.length):0;
@@ -2226,11 +2227,15 @@ const accTag=r=>r.acc==="مقبول"?`<span class="af-t ok">✅ حساب مقب�
 const p25Ok=r=>r.meet==="الربع قرن"&&r.acc==="مقبول";
 function aflPanel(){if(!D||!D.afl||!D.level)return "";
   if(!AFL.rows)return `<section class="panel"><h3>👥 ${AFL.all?"الافتقاد":"افتقادي"}</h3><p class="small muted" style="margin:0">${AFL.err?esc(AFL.err)+` <button type="button" class="btn small" onclick="AFL.err='';aflLoad(true);renderFollow()">جرّب تاني</button>`:"بيحمّل…"}</p></section>`;
-  const RA=AFL.rows,R=RA.filter(r=>!r.hid),srvs=[...new Set(R.map(r=>r.srv||""))].sort((a,b)=>!a?-1:!b?1:a.localeCompare(b,"ar"));
+  const RA=AFL.rows,R=RA.filter(r=>!r.hid);
+  // الخادم الواحد بيتكتب بأكتر من شكل (أندرو/اندرو، شنودة/شنوده، فيروز/فايزة): بنجمّعه في زرار واحد. واللي على خادم من اجتماع تاني في زرار تحذير
+  const sk=r=>r.srvX?"~x":r.srv?n2(r.srv):"",snm={};
+  (AFL.srvs||[]).forEach(s=>{snm[n2(s.name)]=s.name.split(" ").slice(0,2).join(" ")});R.forEach(r=>{const k=sk(r);if(k&&k!=="~x"&&!snm[k])snm[k]=String(r.srv).split(" ").slice(0,2).join(" ")});
+  const srvs=[...new Set(R.map(sk))].sort((a,b)=>!a?-1:!b?1:a==="~x"?1:b==="~x"?-1:(snm[a]||a).localeCompare(snm[b]||b,"ar"));
   // الأمين بيشوف الكل (ولاد وبنات) من الأول، ويقدر يختار خادم (أبانوب 9 ديسمبر)
   let who=AFL.all?(srvs.includes(AFL.who)?AFL.who:"*"):"";
   const LM=AFL.lastMeet||{},hidN=RA.length-R.length;
-  let L=AFL.all&&who!=="*"?RA.filter(r=>(r.srv||"")===who):RA;
+  let L=AFL.all&&who!=="*"?RA.filter(r=>sk(r)===who):RA;
   const F={"":["كل الحالات",()=>true],wk:["لسه متفتقدش الأسبوع ده",r=>!sentWk(r)],abs:["🚫 مجاش آخر اجتماع",r=>!!LM[r.meet]&&r.code&&r.attL!==LM[r.meet]],nw:["🆕 جداد",r=>r.src==="a"],qr:["🎟️ لسه ما اتبعتلوش الكود",r=>!!r.t&&!r.qr&&!!waNum(r.wa||r.phone)],grp:["🔐 مستوفي الجروب",r=>p25Ok(r)&&!r.grp],noacc:["📝 معندوش حساب",r=>r.meet==="الربع قرن"&&!r.acc],due:["👀 محتاج متابعة",r=>lgDue(r)],old:["🕒 بقاله 3 أسابيع من غير كلام",r=>lgSince(r)>=21],fix:["⚠️ بياناته محتاجة تتأكد",r=>r.code&&(!r.conf||r.inc)],nosrv:["👤 من غير خادم",r=>!r.srv]};
   if(hidN)F.hid=["🙈 مخفيين ("+hidN+")",r=>!!r.hid];
   const f=F[AFL.f]?AFL.f:"";L=L.filter(r=>f==="hid"?!!r.hid:!r.hid).filter(F[f][1]);
@@ -2245,13 +2250,13 @@ function aflPanel(){if(!D||!D.afl||!D.level)return "";
       <div class="af-tags">${aflLogTag(r)}${lgSinceTag(r)}${attTag(r)}${r.src==="a"&&DBS[r.db]?`<span class="af-t db-${DBS[r.db][0]}" title="${esc(r.dbh)}">${({ok:"✅ في الداتا",name:"⚠️ الاسم بس",phone:"⛔ الرقم باسم حد تاني","new":"🆕 جديد"})[r.db]}</span>`:""}${r.conf?`<span class="af-t ok" title="الاسم والموبايل والميلاد والنوع اتأكدوا">✔ بياناته مؤكدة</span>`:""}${r.inc?`<span class="af-t mid">📋 بياناته ناقصة</span>`:""}${accTag(r)}${r.moved?`<span class="af-t" title="${esc(r.moved)}">↔ اتنقل</span>`:""}${r.wa?`<span class="af-t" dir="ltr">💬 ${esc(r.wa)}</span>`:""}</div>
       <div class="af-btns">${w?`<a class="af-b af-wa${wk?" sent":""}" href="${aflUrl(r,aflKind(r))}" target="_blank" rel="noopener" title="${esc(r.sent||"")}">${wk?"✓ اتفتقد الأسبوع ده · 💬 تاني":aflKind(r)==="w2"?"💬 رسالة الأسبوع":"💬 كلمه واتساب"}</a>`:`<span class="err small">⚠️ مفيش رقم</span>`}${w&&r.t?`<a class="af-b af-qr${r.qr?" sent":""}" href="${aflUrl(r,"qr")}" target="_blank" rel="noopener" title="${esc(r.qr||"")}">${r.qr?"✓ الكود اتبعت":"🎟️ ابعتله كود الحضور"}</a>`:""}${grpB}<button type="button" class="af-lg">➕ سجّل</button>${r.logN?`<button type="button" class="af-lh">📖 ${r.logN}</button>`:""}<button type="button" class="af-nb${r.note?" has":""}" aria-label="ملاحظة">📝</button>${r.code?`<button type="button" class="af-hd" title="بياناته غلط أو مش تبعنا: يختفي من اللستة والأمين يشوفه" aria-label="إخفاء">🙈</button>`:""}${own||AFL.lead?`<button type="button" class="af-de" title="عدّل بياناته">✏️ بياناته</button>`:""}${(own||AFL.lead)&&r.code&&!r.conf?`<button type="button" class="af-ok" title="الاسم والموبايل والميلاد والنوع صح">✓ بياناته صح</button>`:""}${r.sent?`<button type="button" class="af-un" title="${esc(r.sent)}">↩︎</button>`:""}${AFL.lead?sel(r):""}</div>
       ${r.note?`<div class="in-nt">📝 ${esc(r.note)}</div>`:""}${AFL.ask===k?lgQuick():""}<div class="lg-box" hidden></div><div class="lg-hs" hidden></div><div class="af-df" hidden></div><div class="af-ne" hidden><input type="text" maxlength="300" class="af-ni" value="${esc(r.note||"")}" placeholder="مثلاً: رد، جه الاجتماع، الرقم غلط…"><button type="button" class="small primary af-ns">حفظ</button></div></div>`};
-  const cnt=x=>R.filter(r=>(r.srv||"")===x),miss=(AFL.srvs||[]).filter(s=>!s.g);
+  const cnt=x=>R.filter(r=>sk(r)===x),miss=(AFL.srvs||[]).filter(s=>!s.g);
   const done=L.filter(sentWk).length,dueN=L.filter(lgDue).length;
   return `<section class="panel af" id="afl"><h3>👥 ${AFL.all?"الافتقاد":"افتقادي"} <span class="small muted">(${R.length})</span></h3>
     <p class="small muted" style="margin:0">${AFL.all?"كل مخدوم جديد بيتوزع لوحده على خادم من نوعه في اجتماعه. النقل من هنا (للأمين بس).":"دول اللي عليك. دوس «كلمه واتساب» والرسالة هتفتح جاهزة باسمه."}</p>
     ${aflDq()}${aflPend()}
     ${AFL.lead&&miss.length?`<div class="db-st db-warn"><b>⚠️ خدام نوعهم مش متحدد (مش بيتوزع عليهم):</b>${miss.map(s=>`<span class="af-sg" data-row="${s.row}">${esc(s.name.split(" ").slice(0,2).join(" "))} <button type="button" data-g="شاب">👦</button><button type="button" data-g="بنت">👧</button></span>`).join(" ")}</div>`:""}
-    ${AFL.all?`<div class="chips in-ch af-who"><button type="button" class="chip${who==="*"?" on":""}" data-s="*">الكل ${R.filter(sentWk).length}/${R.length}</button>${srvs.map(x=>`<button type="button" class="chip${x===who?" on":""}" data-s="${esc(x)}">${x?esc(x.split(" ").slice(0,2).join(" ")):"⚠️ مش متوزع"} ${cnt(x).filter(sentWk).length}/${cnt(x).length}</button>`).join("")}</div>`:""}
+    ${AFL.all?`<div class="chips in-ch af-who"><button type="button" class="chip${who==="*"?" on":""}" data-s="*">الكل ${R.filter(sentWk).length}/${R.length}</button>${srvs.map(x=>`<button type="button" class="chip${x===who?" on":""}" data-s="${esc(x)}">${x==="~x"?"⚠️ مع خادم من اجتماع تاني (انقلهم)":x?esc(snm[x]||x):"⚠️ مش متوزع"} ${cnt(x).filter(sentWk).length}/${cnt(x).length}</button>`).join("")}</div>`:""}
     <div class="chips in-ch af-f">${Object.keys(F).map(k=>`<button type="button" class="chip${k===f?" on":""}" data-f="${k}">${F[k][0]}</button>`).join("")}</div>
     <input type="search" class="af-q" placeholder="دوّر بالاسم أو الموبايل" value="${esc(AFL.q||"")}">
     ${(()=>{const qn=L.filter(r=>r.t&&!r.qr&&waNum(r.wa||r.phone)).length;return qn&&f!=="qr"?`<button type="button" class="small lg-go" data-f="qr">🎟️ <b>${qn}</b> لسه ما اتبعتلهمش كود الحضور. دوس تشوفهم وابعت لكل واحد بدوسة</button>`:""})()}
