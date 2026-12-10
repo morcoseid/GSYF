@@ -674,6 +674,7 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .tm-hot{border-color:var(--busy)!important}.tm-sec h3{margin:0}
 .ap-acc:disabled{opacity:.55}
 .tm-more{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem}
+.lg-f{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:10px}.lg-f .chips{display:flex;flex-wrap:wrap;gap:6px}.lg-f .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}.lg-ul{margin:6px 0 0;padding-inline-start:16px;font-size:.88rem;display:flex;flex-direction:column;gap:6px}.lg-due{color:var(--busy)!important;border-color:var(--busy)!important;font-weight:700}.lg-q{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;padding:6px 8px;border-radius:10px;background:var(--bg2,#f6f1ea)}.lg-go{display:block;width:100%;text-align:start;margin:4px 0;border:1px solid var(--busy);color:var(--busy);background:none;border-radius:10px;padding:6px 10px;cursor:pointer}
 .sv{border-top:1px solid var(--line);padding:8px 0}.sv>summary{cursor:pointer;list-style-position:inside}.sv-line{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);margin-top:2px}.sv-line b{color:var(--ink,inherit)}
 .sv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.sv-grid>div{border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;display:flex;flex-direction:column;gap:2px}.sv-grid b{font-size:1.15rem}.sv-grid small{color:var(--muted);font-size:.72rem;line-height:1.35}
 @media(max-width:420px){.sv-grid{grid-template-columns:repeat(2,1fr)}}.sv-ul{margin:2px 0 0;padding-inline-start:18px;font-size:.85rem}.tm-more a{color:var(--muted)}
@@ -1202,13 +1203,53 @@ function pollBind(root,locked,pend){const sec=root.querySelector(".y-poll");if(!
 // QR الحضور الشخصي (MORCOS 27 نوفمبر): كل واحد ليه كود، يوريه للخادم على الباب والخادم يسكانه. اللينك ?mq= بيتبعت على الواتساب
 (()=>{try{const u=new URL(location.href),t=u.searchParams.get("mq");if(t&&/^[^.\s]{1,80}\.[0-9a-f]{10}$/.test(t)){lsSet("gsyf_mq",t);const n=(u.searchParams.get("n")||"").slice(0,30);if(n)lsSet("gsyf_mqn",n);window._mqShow=1;u.searchParams.delete("mq");u.searchParams.delete("n");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}})();
 const mqUrl=t=>"https://morcoseid.github.io/GSYF/?mq="+encodeURIComponent(t);
+// صورة الكود (MORCOS 10 ديسمبر): الشاب بيحفظها على موبايله مرة واحدة ويوريها من الصور على الباب، من غير نت ومن غير ما يفتح الموقع.
+// الكود ثابت (كود الشخص + توقيع)، مفيهوش اسم ولا رقم، ومبيتغيرش.
+function mqCard(t,name){
+  return Promise.all([qrLib(),document.fonts&&document.fonts.ready?document.fonts.ready.catch(()=>{}):0]).then(([Q])=>{
+    const q=Q(0,"M");q.addData(mqUrl(t));q.make();
+    const W=1080,H=1440,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),F='"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif';
+    x.fillStyle="#5E1A2A";x.fillRect(0,0,W,H);x.strokeStyle="#C9A24B";x.lineWidth=6;x.strokeRect(36,36,W-72,H-72);
+    x.textAlign="center";try{x.direction="rtl"}catch(e){}
+    x.fillStyle="#C9A24B";x.font="600 40px "+F;x.fillText("G.S.Y. Family · خدمة الشباب",W/2,128);
+    x.fillStyle="#fff";x.font="800 80px "+F;x.fillText("كود الحضور",W/2,232);
+    if(name){x.font="700 60px "+F;x.fillText(name,W/2,318,W-160)}
+    const S=820,bx=(W-S)/2,by=372;x.fillStyle="#fff";if(x.roundRect){x.beginPath();x.roundRect(bx,by,S,S,36);x.fill()}else x.fillRect(bx,by,S,S);
+    const n=q.getModuleCount(),cl=Math.floor((S-80)/n),o=bx+(S-cl*n)/2,oy=by+(S-cl*n)/2;x.fillStyle="#000";
+    for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(o+k*cl,oy+r*cl,cl,cl);
+    x.fillStyle="#fff";x.font="600 46px "+F;x.fillText("وريه للخادم على الباب وهو يسكانه",W/2,1290);
+    x.fillStyle="#C9A24B";x.font="500 34px "+F;x.fillText("الكود ثابت ومش هيتغير · مش محتاج نت",W/2,1352);
+    return new Promise((ok,no)=>c.toBlob(b=>b?ok({blob:b,url:URL.createObjectURL(b)}):no(),"image/png"))})}
+const mqFile=(cd,name)=>new File([cd.blob],"كود-الحضور"+(name?"-"+String(name).replace(/[\\/:*?"<>|]/g,""):"")+".png",{type:"image/png"});
+function mqDl(cd,name){const a=document.createElement("a");a.href=cd.url;a.download=mqFile(cd,name).name;document.body.appendChild(a);a.click();a.remove()}
 function mqShow(t,name){
   t=t||lsGet("gsyf_mq");if(!t)return;name=name||lsGet("gsyf_mqn")||"";
   const old=$("mqo");if(old)old.remove();
   const o=document.createElement("div");o.id="mqo";o.setAttribute("role","dialog");
-  o.innerHTML=`<div class="chk-c"><b>🎟️ كود حضورك${name?" يا "+esc(name):""}</b><div class="mq-box"><p class="muted">…</p></div><span>وري الكود ده للخادم على الباب، وهو يسكانه ✓<br>علّي نور الموبايل لو الكود مش باين.</span><button type="button" class="chk-b mq-x">تمام</button></div>`;
+  o.innerHTML=`<div class="chk-c"><b>🎟️ كود حضورك${name?" يا "+esc(name):""}</b><div class="mq-img"><p class="muted">…</p></div><span>احفظ الصورة دي على موبايلك مرة واحدة. في أي اجتماع أو رحلة افتحها من الصور ووريها للخادم على الباب.<br><strong>مش محتاج نت، والكود ثابت ومش هيتغير.</strong></span><button type="button" class="chk-b mq-sv" disabled>💾 احفظ الصورة على موبايلك</button><span class="small muted mq-h">أو دوس على الصورة مطوّلًا واختار «حفظ الصورة»</span><button type="button" class="mq-x" style="background:none;border:0;color:#666;font:inherit;cursor:pointer">تمام</button></div>`;
   document.body.appendChild(o);o.querySelector(".mq-x").onclick=()=>o.remove();
-  qrLib().then(Q=>{const q=Q(0,"M");q.addData(mqUrl(t));q.make();o.querySelector(".mq-box").innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}).catch(()=>{o.querySelector(".mq-box").innerHTML=`<p class="err small">مفيش نت يحمّل الكود. جرّب تاني</p>`});
+  const sv=o.querySelector(".mq-sv");
+  mqCard(t,name).then(cd=>{o.querySelector(".mq-img").innerHTML=`<img src="${cd.url}" alt="كود الحضور" style="width:100%;max-width:280px;border-radius:14px;display:block;margin:0 auto">`;
+    sv.disabled=false;sv.onclick=()=>{mqDl(cd,name);sv.textContent="✓ اتحفظت في الصور / التنزيلات"}})
+    .catch(()=>{o.querySelector(".mq-img").innerHTML=`<p class="err small">مفيش نت يحمّل الكود. جرّب تاني</p>`});
+}
+// الخادم بيبعت لكل واحد صورة الكود بتاعه (MORCOS 10 ديسمبر): الصورة + الرسالة جاهزين، والخادم هو اللي بيدوس ابعت ويختار الشات
+function mqSend(name,t,phone){
+  const first=String(name||"").split(" ")[0];
+  const msg=`أهلاً يا ${first} 🤍\nده كود الحضور بتاعك في خدمة الشباب 🎟️\nاحفظ الصورة دي على موبايلك، وفي أي اجتماع أو رحلة وريها للخادم على الباب وهو يسكانها.\nمش محتاج نت ولا تفتح الموقع، والكود ثابت ومش هيتغير 🙏`;
+  const old=$("mqo");if(old)old.remove();
+  const o=document.createElement("div");o.id="mqo";o.setAttribute("role","dialog");
+  o.innerHTML=`<div class="chk-c"><b>📲 كود ${esc(name||"")}</b><div class="mq-img"><p class="muted">…</p></div><p class="small" style="white-space:pre-line;text-align:right;margin:0;background:#f4f1ea;border-radius:12px;padding:10px">${esc(msg)}</p><button type="button" class="chk-b mq-sh" disabled>📤 ابعت الصورة والرسالة واتساب</button><span class="small muted mq-m"></span><button type="button" class="mq-x" style="background:none;border:0;color:#666;font:inherit;cursor:pointer">اقفل</button></div>`;
+  document.body.appendChild(o);o.querySelector(".mq-x").onclick=()=>o.remove();
+  const sh=o.querySelector(".mq-sh"),mm=o.querySelector(".mq-m");
+  mqCard(t,first).then(cd=>{o.querySelector(".mq-img").innerHTML=`<img src="${cd.url}" alt="" style="width:100%;max-width:220px;border-radius:12px;display:block;margin:0 auto">`;sh.disabled=false;
+    sh.onclick=()=>{const fl=mqFile(cd,first);
+      if(navigator.canShare&&navigator.canShare({files:[fl]})){navigator.share({files:[fl],text:msg}).catch(()=>{});mm.textContent="اختار واتساب وبعدين الشات بتاعه";return}
+      // موبايل مش بيبعت صور من المتصفح: الصورة بتنزل، والشات بيفتح بالرسالة، وإنت تحط الصورة
+      mqDl(cd,first);try{navigator.clipboard&&navigator.clipboard.writeText(msg)}catch(e){}
+      mm.textContent="الصورة نزلت على موبايلك. الشات هيفتح بالرسالة، حط فيه الصورة من الصور.";
+      const ph=String(phone||"").replace(/^0/,"20");setTimeout(()=>{location.href=(ph?"https://wa.me/"+ph:"https://wa.me/")+"?text="+encodeURIComponent(msg)},900)}})
+    .catch(()=>{o.querySelector(".mq-img").innerHTML=`<p class="err small">مفيش نت يحمّل الكود. جرّب تاني</p>`});
 }
 window.addEventListener("load",()=>{if(window._mqShow)setTimeout(()=>mqShow(),300)});
 // بعد اجتماع +25: لينك واحد (#n25) بيفتح زرارين، قيّم الاجتماع وادخل الجروب (MORCOS 27 نوفمبر)
@@ -2184,7 +2225,7 @@ function aflPanel(){if(!D||!D.afl||!D.level)return "";
   let who=AFL.all?(srvs.includes(AFL.who)?AFL.who:"*"):"";
   const LM=AFL.lastMeet||{},hidN=RA.length-R.length;
   let L=AFL.all&&who!=="*"?RA.filter(r=>(r.srv||"")===who):RA;
-  const F={"":["كل الحالات",()=>true],wk:["لسه متفتقدش الأسبوع ده",r=>!sentWk(r)],abs:["🚫 مجاش آخر اجتماع",r=>!!LM[r.meet]&&r.code&&r.attL!==LM[r.meet]],nw:["🆕 جداد",r=>r.src==="a"],grp:["🔐 مستوفي الجروب",r=>p25Ok(r)&&!r.grp],noacc:["📝 معندوش حساب",r=>r.meet==="الربع قرن"&&!r.acc],fix:["⚠️ بياناته محتاجة تتأكد",r=>r.code&&(!r.conf||r.inc)],nosrv:["👤 من غير خادم",r=>!r.srv]};
+  const F={"":["كل الحالات",()=>true],wk:["لسه متفتقدش الأسبوع ده",r=>!sentWk(r)],abs:["🚫 مجاش آخر اجتماع",r=>!!LM[r.meet]&&r.code&&r.attL!==LM[r.meet]],nw:["🆕 جداد",r=>r.src==="a"],grp:["🔐 مستوفي الجروب",r=>p25Ok(r)&&!r.grp],noacc:["📝 معندوش حساب",r=>r.meet==="الربع قرن"&&!r.acc],due:["👀 محتاج متابعة",r=>lgDue(r)],old:["🕒 بقاله 3 أسابيع من غير كلام",r=>lgSince(r)>=21],fix:["⚠️ بياناته محتاجة تتأكد",r=>r.code&&(!r.conf||r.inc)],nosrv:["👤 من غير خادم",r=>!r.srv]};
   if(hidN)F.hid=["🙈 مخفيين ("+hidN+")",r=>!!r.hid];
   const f=F[AFL.f]?AFL.f:"";L=L.filter(r=>f==="hid"?!!r.hid:!r.hid).filter(F[f][1]);
   const q=normAr(toEn(AFL.q||"")).trim();if(q)L=L.filter(r=>normAr(r.name+" "+(r.nick||"")).includes(q)||String(r.phone).includes(q));
@@ -2195,11 +2236,11 @@ function aflPanel(){if(!D||!D.afl||!D.level)return "";
     if(r.hid)return `<div class="af-r" data-k="${k}"><div class="af-h"><b>${esc(r.nick?r.nick+" ("+r.name+")":r.name)}</b><span class="small muted">${r.srv?esc(r.srv.split(" ").slice(0,2).join(" ")):""}</span></div><div class="small">🙈 مخفي: ${esc(r.hid)}</div><div class="af-btns"><button type="button" class="small af-uh">↩︎ رجّعه</button></div></div>`;
     const wk=sentWk(r);
     return `<div class="af-r${wk?" done":""}" data-k="${k}"><div class="af-h"><b>${esc(r.nick?r.nick+" ("+r.name+")":r.name)}</b><span class="small muted">${ag!==""?ag+" سنة · ":""}${r.meet==="الربع قرن"?"+25":"جامعيين"}${AFL.all?" · "+(r.srv?esc(r.srv.split(" ").slice(0,2).join(" ")):`<span class="err">مش متوزع</span>`):""}</span></div>
-      <div class="af-tags">${attTag(r)}${r.src==="a"&&DBS[r.db]?`<span class="af-t db-${DBS[r.db][0]}" title="${esc(r.dbh)}">${({ok:"✅ في الداتا",name:"⚠️ الاسم بس",phone:"⛔ الرقم باسم حد تاني","new":"🆕 جديد"})[r.db]}</span>`:""}${r.conf?`<span class="af-t ok" title="الاسم والموبايل والميلاد والنوع اتأكدوا">✔ بياناته مؤكدة</span>`:""}${r.inc?`<span class="af-t mid">📋 بياناته ناقصة</span>`:""}${accTag(r)}${r.moved?`<span class="af-t" title="${esc(r.moved)}">↔ اتنقل</span>`:""}${r.wa?`<span class="af-t" dir="ltr">💬 ${esc(r.wa)}</span>`:""}</div>
-      <div class="af-btns">${w?`<a class="af-b af-wa${wk?" sent":""}" href="${aflUrl(r,aflKind(r))}" target="_blank" rel="noopener" title="${esc(r.sent||"")}">${wk?"✓ اتفتقد الأسبوع ده · 💬 تاني":aflKind(r)==="w2"?"💬 رسالة الأسبوع":"💬 كلمه واتساب"}</a>`:`<span class="err small">⚠️ مفيش رقم</span>`}${grpB}<button type="button" class="af-nb${r.note?" has":""}" aria-label="ملاحظة">📝</button>${r.code?`<button type="button" class="af-hd" title="بياناته غلط أو مش تبعنا: يختفي من اللستة والأمين يشوفه" aria-label="إخفاء">🙈</button>`:""}${own||AFL.lead?`<button type="button" class="af-de" title="عدّل بياناته">✏️ بياناته</button>`:""}${(own||AFL.lead)&&r.code&&!r.conf?`<button type="button" class="af-ok" title="الاسم والموبايل والميلاد والنوع صح">✓ بياناته صح</button>`:""}${r.sent?`<button type="button" class="af-un" title="${esc(r.sent)}">↩︎</button>`:""}${AFL.lead?sel(r):""}</div>
-      ${r.note?`<div class="in-nt">📝 ${esc(r.note)}</div>`:""}<div class="af-df" hidden></div><div class="af-ne" hidden><input type="text" maxlength="300" class="af-ni" value="${esc(r.note||"")}" placeholder="مثلاً: رد، جه الاجتماع، الرقم غلط…"><button type="button" class="small primary af-ns">حفظ</button></div></div>`};
+      <div class="af-tags">${aflLogTag(r)}${lgSinceTag(r)}${attTag(r)}${r.src==="a"&&DBS[r.db]?`<span class="af-t db-${DBS[r.db][0]}" title="${esc(r.dbh)}">${({ok:"✅ في الداتا",name:"⚠️ الاسم بس",phone:"⛔ الرقم باسم حد تاني","new":"🆕 جديد"})[r.db]}</span>`:""}${r.conf?`<span class="af-t ok" title="الاسم والموبايل والميلاد والنوع اتأكدوا">✔ بياناته مؤكدة</span>`:""}${r.inc?`<span class="af-t mid">📋 بياناته ناقصة</span>`:""}${accTag(r)}${r.moved?`<span class="af-t" title="${esc(r.moved)}">↔ اتنقل</span>`:""}${r.wa?`<span class="af-t" dir="ltr">💬 ${esc(r.wa)}</span>`:""}</div>
+      <div class="af-btns">${w?`<a class="af-b af-wa${wk?" sent":""}" href="${aflUrl(r,aflKind(r))}" target="_blank" rel="noopener" title="${esc(r.sent||"")}">${wk?"✓ اتفتقد الأسبوع ده · 💬 تاني":aflKind(r)==="w2"?"💬 رسالة الأسبوع":"💬 كلمه واتساب"}</a>`:`<span class="err small">⚠️ مفيش رقم</span>`}${grpB}<button type="button" class="af-lg">➕ سجّل</button>${r.logN?`<button type="button" class="af-lh">📖 ${r.logN}</button>`:""}<button type="button" class="af-nb${r.note?" has":""}" aria-label="ملاحظة">📝</button>${r.code?`<button type="button" class="af-hd" title="بياناته غلط أو مش تبعنا: يختفي من اللستة والأمين يشوفه" aria-label="إخفاء">🙈</button>`:""}${own||AFL.lead?`<button type="button" class="af-de" title="عدّل بياناته">✏️ بياناته</button>`:""}${(own||AFL.lead)&&r.code&&!r.conf?`<button type="button" class="af-ok" title="الاسم والموبايل والميلاد والنوع صح">✓ بياناته صح</button>`:""}${r.sent?`<button type="button" class="af-un" title="${esc(r.sent)}">↩︎</button>`:""}${AFL.lead?sel(r):""}</div>
+      ${r.note?`<div class="in-nt">📝 ${esc(r.note)}</div>`:""}${AFL.ask===k?lgQuick():""}<div class="lg-box" hidden></div><div class="lg-hs" hidden></div><div class="af-df" hidden></div><div class="af-ne" hidden><input type="text" maxlength="300" class="af-ni" value="${esc(r.note||"")}" placeholder="مثلاً: رد، جه الاجتماع، الرقم غلط…"><button type="button" class="small primary af-ns">حفظ</button></div></div>`};
   const cnt=x=>R.filter(r=>(r.srv||"")===x),miss=(AFL.srvs||[]).filter(s=>!s.g);
-  const done=L.filter(sentWk).length;
+  const done=L.filter(sentWk).length,dueN=L.filter(lgDue).length;
   return `<section class="panel af" id="afl"><h3>👥 ${AFL.all?"الافتقاد":"افتقادي"} <span class="small muted">(${R.length})</span></h3>
     <p class="small muted" style="margin:0">${AFL.all?"كل مخدوم جديد بيتوزع لوحده على خادم من نوعه في اجتماعه. النقل من هنا (للأمين بس).":"دول اللي عليك. دوس «كلمه واتساب» والرسالة هتفتح جاهزة باسمه."}</p>
     ${aflDq()}${aflPend()}
@@ -2207,6 +2248,7 @@ function aflPanel(){if(!D||!D.afl||!D.level)return "";
     ${AFL.all?`<div class="chips in-ch af-who"><button type="button" class="chip${who==="*"?" on":""}" data-s="*">الكل ${R.filter(sentWk).length}/${R.length}</button>${srvs.map(x=>`<button type="button" class="chip${x===who?" on":""}" data-s="${esc(x)}">${x?esc(x.split(" ").slice(0,2).join(" ")):"⚠️ مش متوزع"} ${cnt(x).filter(sentWk).length}/${cnt(x).length}</button>`).join("")}</div>`:""}
     <div class="chips in-ch af-f">${Object.keys(F).map(k=>`<button type="button" class="chip${k===f?" on":""}" data-f="${k}">${F[k][0]}</button>`).join("")}</div>
     <input type="search" class="af-q" placeholder="دوّر بالاسم أو الموبايل" value="${esc(AFL.q||"")}">
+    ${dueN&&f!=="due"?`<button type="button" class="small lg-go" data-f="due">⏰ <b>${dueN}</b> محتاجين متابعة (عنده مشكلة أو ميعاد متابعة جه). دوس تشوفهم</button>`:""}
     <p class="small" style="margin:2px 0"><b>${done}</b> من <b>${L.length}</b> اتفتقدوا الأسبوع ده${AFL.all?` <span class="muted">(الرقم جنب كل خادم = اتفتقد / عليه)</span>`:""}</p>
     <div class="af-list">${L.slice(0,150).map(row).join("")||`<p class="empty">مفيش حد هنا.</p>`}${L.length>150?`<p class="small muted">وكمان ${L.length-150}… استخدم البحث.</p>`:""}</div></section>`}
 // «⚠️ اتأكد»: كل حاجة اتغيرت أو متلخبطة في بيانات حد عليك، والقرار بدوسة (MORCOS 28 نوفمبر: داتا واحدة فاينل)
@@ -2227,14 +2269,55 @@ function aflDq(){const q=AFL.dq;if(!q||!q.total)return "";const pc=x=>Math.round
   return `<details class="pd-dq"><summary><b>🧭 صحة البيانات</b> · ${pc(q.conf)}% مؤكدة · ${pc(q.full)}% كاملة</summary>
     <div class="p25-n"><div><b>${q.total}</b>شخص</div><div><b>${q.conf}</b>مؤكد</div><div><b>${q.full}</b>بياناته كاملة</div><div><b>${q.acct}</b>عنده حساب</div></div>
     <table class="pd-t"><tr><th>الخادم</th><th>عليه</th><th>مؤكد</th><th>مستني قرار</th></tr>${S.map(([k,b])=>`<tr><td>${k?esc(q.names[k]||k):`<span class="err">مش متوزع</span>`}</td><td>${b.n}</td><td>${b.n?Math.round(100*b.conf/b.n):0}%</td><td>${b.open}${b.late?` <span class="err">(${b.late} متأخر)</span>`:""}</td></tr>`).join("")}</table></details>`}
+// ===== سجل الافتقاد (MORCOS 10 ديسمبر): العلاقة مع كل شخص. كل مرة: إزاي، كان عامل إيه، ملاحظة، ونتابع امتى =====
+const LWAYS=[["واتساب","💬"],["مكالمة","📞"],["زيارة بيت","🏠"],["في الكنيسة","⛪"],["تاني","•"]],LHOW=[["كويس","🙂"],["محتاج متابعة","👀"],["عنده مشكلة","⚠️"],["مردش","📵"]];
+const lgIc=(L,v)=>(L.find(x=>x[0]===v)||["","•"])[1];
+const lgDue=r=>{const l=(r.log||[])[0];return !!l&&((!!l.next&&l.next<=D.today)||l.how==="عنده مشكلة"||l.how==="محتاج متابعة")};
+function aflLogTag(r){const l=(r.log||[])[0];if(!l)return "";
+  return `${l.how==="عنده مشكلة"||l.how==="محتاج متابعة"?`<span class="af-t mid">${lgIc(LHOW,l.how)} ${esc(l.how)}</span>`:""}${l.next?`<span class="af-t${l.next<=D.today?" lg-due":""}">⏰ نتابع ${dm(l.next)}</span>`:""}`}
+// آخر تواصل = آخر تسجيل أو آخر «اتفتقد» (أيهم أحدث)، وعدد الأيام من ساعتها (999 = محدش كلمه خالص)
+const lgLast=r=>{const a=((r.log||[])[0]||{}).d||"",m=/(\d{4}-\d{2}-\d{2})/.exec(r.sent||""),b=m?m[1]:"";return a>b?a:b};
+const lgSince=r=>{const l=lgLast(r);return l?Math.round((parse(D.today)-parse(l))/864e5):999};
+const lgSinceTag=r=>{const n=lgSince(r);return n>=21&&n<999?`<span class="af-t mid" title="آخر تواصل ${dm(lgLast(r))}">🕒 بقاله ${n} يوم من غير كلام</span>`:""};
+// بعد ما يدوس واتساب: سطر «رد؟» يسجّل بدوسة واحدة (MORCOS: الافتقاد يبقى سهل على الخدام)
+const lgQuick=()=>`<div class="lg-q small"><span>رد عليك؟</span>${LHOW.map(([v,i])=>`<button type="button" class="chip lg-qb" data-v="${v}">${i} ${v}</button>`).join("")}<button type="button" class="link lg-qx">✕</button></div>`;
+function aflLogHist(r){const L=r.log||[];if(!L.length)return `<p class="small muted" style="margin:4px 0">لسه مفيش حاجة متسجلة.</p>`;
+  return `<ul class="lg-ul">${L.map(e=>`<li data-i="${e.i}"><b>${dm(e.d)}</b> ${lgIc(LWAYS,e.way)} ${esc(e.way)} · ${lgIc(LHOW,e.how)} ${esc(e.how)}${e.note?`<div class="small">${esc(e.note)}</div>`:""}<div class="small muted">${esc(String(e.srv||"").split(" ").slice(0,2).join(" "))}${e.next?" · نتابع "+dm(e.next):""} <button type="button" class="link lg-del">مسح</button></div></li>`).join("")}</ul>${r.logN>L.length?`<p class="small muted">وكمان ${r.logN-L.length} أقدم في الشيت.</p>`:""}`}
+function aflLogForm(pw,ph){pw=pw||"واتساب";const t=D.today,nx=[["","مفيش"],[iso(addDays(parse(t),1)),"بكرة"],[iso(addDays(parse(t),3)),"بعد 3 أيام"],[iso(addDays(parse(t),7)),"بعد أسبوع"],[iso(addDays(parse(t),14)),"بعد أسبوعين"]];
+  return `<div class="lg-f"><span class="small">اتكلمت معاه إزاي؟</span><div class="chips lg-w">${LWAYS.map(([v,i])=>`<button type="button" class="chip${v===pw?" on":""}" data-v="${v}">${i} ${v}</button>`).join("")}</div>
+    <span class="small">كان عامل إيه؟</span><div class="chips lg-h">${LHOW.map(([v,i])=>`<button type="button" class="chip${v===ph?" on":""}" data-v="${v}">${i} ${v}</button>`).join("")}</div>
+    <input type="text" class="lg-n" maxlength="300" placeholder="ملاحظة (اختياري، ولازم لو عنده مشكلة)">
+    <span class="small">نتابع امتى؟</span><div class="chips lg-x">${nx.map(([v,l],i)=>`<button type="button" class="chip${i?"":" on"}" data-v="${v}">${l}</button>`).join("")}</div>
+    <label class="small">اليوم: <input type="date" class="lg-d" value="${t}" max="${t}"></label>
+    <div class="af-btns"><button type="button" class="small primary lg-s">حفظ</button><button type="button" class="small lg-c">إلغاء</button></div></div>`}
+function aflLogBind(box){
+  box.querySelectorAll(".lg-go").forEach(b=>b.onclick=()=>{AFL.f=b.dataset.f;renderFollow()});
+  box.querySelectorAll(".lg-qx").forEach(b=>b.onclick=()=>{AFL.ask="";renderFollow()});
+  box.querySelectorAll(".lg-qb").forEach(b=>b.onclick=()=>{const c=b.closest(".af-r"),r=aflFind(b),how=b.dataset.v;
+    if(how==="محتاج متابعة"||how==="عنده مشكلة"){AFL.ask="";c.querySelector(".lg-q").remove();const f=c.querySelector(".lg-box");f.innerHTML=aflLogForm("واتساب",how);f.hidden=false;lgWire(c);f.querySelector(".lg-n").focus();return}
+    c.querySelectorAll(".lg-qb").forEach(x=>x.disabled=true);
+    callApi("aflLog",{src:r.src,row:r.row,way:"واتساب",how,note:"",next:"",date:D.today},x=>{AFL.ask="";r.log=x.log;r.logN=x.logN;if(x.sent)r.sent=x.sent;renderFollow()},m=>{c.querySelectorAll(".lg-qb").forEach(x=>x.disabled=false);alert(m)})});
+  box.querySelectorAll(".af-lg").forEach(b=>b.onclick=()=>{const c=b.closest(".af-r"),f=c.querySelector(".lg-box");f.hidden=!f.hidden;if(!f.hidden&&!f.innerHTML)f.innerHTML=aflLogForm();lgWire(c)});
+  box.querySelectorAll(".af-lh").forEach(b=>b.onclick=()=>{const c=b.closest(".af-r"),h=c.querySelector(".lg-hs");h.hidden=!h.hidden;if(!h.hidden){h.innerHTML=aflLogHist(aflFind(b));lgWire(c)}})}
+function lgWire(c){const f=c.querySelector(".lg-box");
+  f.querySelectorAll(".chips .chip").forEach(x=>x.onclick=()=>{x.parentNode.querySelectorAll(".chip").forEach(y=>y.classList.toggle("on",y===x))});
+  const cc=f.querySelector(".lg-c");if(cc)cc.onclick=()=>{f.hidden=true;f.innerHTML=""};
+  const sv=f.querySelector(".lg-s");if(sv)sv.onclick=()=>{const r=aflFind(sv),g=k=>{const o=f.querySelector(k+" .chip.on");return o?o.dataset.v:null};
+    const way=g(".lg-w"),how=g(".lg-h"),note=f.querySelector(".lg-n").value.trim(),next=g(".lg-x")||"",date=f.querySelector(".lg-d").value||D.today;
+    if(!way){alert("اختار اتكلمت معاه إزاي");return}if(!how){alert("اختار كان عامل إيه");return}
+    if((how==="عنده مشكلة"||how==="محتاج متابعة")&&note.length<2){alert("اكتب كلمتين عن الموضوع علشان اللي يتابع يفهم");return}
+    sv.disabled=true;sv.textContent="…";
+    callApi("aflLog",{src:r.src,row:r.row,way,how,note,next,date},x=>{r.log=x.log;r.logN=x.logN;if(x.sent)r.sent=x.sent;renderFollow()},m=>{sv.disabled=false;sv.textContent="حفظ";alert(m)})};
+  c.querySelectorAll(".lg-del").forEach(b=>b.onclick=()=>{if(!confirm("تمسح التسجيل ده؟"))return;const r=aflFind(b);b.disabled=true;
+    callApi("aflLogDel",{src:r.src,row:r.row,i:+b.closest("li").dataset.i},x=>{r.log=x.log;r.logN=x.logN;const h=c.querySelector(".lg-hs");h.innerHTML=aflLogHist(r);lgWire(c)},m=>{b.disabled=false;alert(m)})})}
 function aflFind(el){const k=el.closest("[data-k]").dataset.k.split(":");return AFL.rows.find(r=>r.src===k[0]&&r.row===+k[1])}
-function aflBind(F){const box=F.querySelector("#afl");if(!box)return;
+function aflBind(F){const box=F.querySelector("#afl");if(!box)return;aflLogBind(box);
   box.querySelectorAll(".af-who .chip").forEach(b=>b.onclick=()=>{AFL.who=b.dataset.s;renderFollow()});
   box.querySelectorAll(".af-f .chip").forEach(b=>b.onclick=()=>{AFL.f=b.dataset.f;renderFollow()});
   const q=box.querySelector(".af-q");q.oninput=()=>{clearTimeout(AFL.t);AFL.t=setTimeout(()=>{AFL.q=q.value;renderFollow();const n=$("follow").querySelector(".af-q");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},350)};
   const who=()=>(D.me?D.me.name.split(" ").slice(0,2).join(" "):"أمين")+" · دلوقتي";
   const mark=(r,act,fld,undo)=>{const old=r[fld];r[fld]=undo?"":who();callApi(act,{src:r.src,row:r.row,undo:!!undo},()=>{},m=>{r[fld]=old;renderFollow();alert(m)})};
-  box.querySelectorAll(".af-wa").forEach(a=>a.addEventListener("click",()=>{const r=aflFind(a);if(r&&!sentWk(r))mark(r,"aflMark","sent");setTimeout(renderFollow,300)}));
+  box.querySelectorAll(".af-wa").forEach(a=>a.addEventListener("click",()=>{const r=aflFind(a);if(r)AFL.ask=r.src+":"+r.row;if(r&&!sentWk(r))mark(r,"aflMark","sent");setTimeout(renderFollow,300)}));
   // 🙈 إخفاء (بياناته غلط / مش تبعنا): «الناس» متتمسحش، والأمين بيشوفه في «مخفيين» ويرجّعه لو لزم
   box.querySelectorAll(".af-hd").forEach(b=>b.onclick=()=>{const r=aflFind(b),why=prompt(`ليه تخفي ${r.name.split(" ").slice(0,2).join(" ")}؟ (مثلاً: الرقم غلط، مش تبعنا، اسمه متكرر)`);if(!why||why.trim().length<3)return;
     b.disabled=true;callApi("aflHide",{src:r.src,row:r.row,why:why.trim()},x=>{r.hid=x&&x.hid||"دلوقتي · "+why.trim();renderFollow()},m=>{b.disabled=false;alert(m)})});
@@ -3257,13 +3340,16 @@ function renderAtt(force){
   if(!ATT.mode)ATT.mode=lsGet("gsyf_att_mode")||"names";
   // التحديث في الخلفية مبيعيدش رسم الصفحة وإنت بتدوّر (كان بيمسح البحث ويهنّج) (MORCOS 27 نوفمبر)
   if(ATT.mode!=="names")ATT.day="";
-  const key=ATT.meet+"|"+ATT.mode+"|"+ATT.day;if(!force&&ATT.drawn===key&&$("att").firstChild)return;ATT.drawn=key;
+  if(ATT.mode!=="scan"||!attEvs().some(e=>e.row===ATT.ev))ATT.ev=0;
+  const key=ATT.meet+"|"+ATT.mode+"|"+ATT.day+"|"+ATT.ev;if(!force&&ATT.drawn===key&&$("att").firstChild)return;ATT.drawn=key;
   clearTimeout(ATT.qt);scStop();
   setTimeout(()=>{attQBar();attQFlush()},0);
-  const seg=`<div class="att-seg">${["جامعيين","+25"].map(m=>`<button type="button" data-m="${m}" aria-pressed="${ATT.meet===m}">اجتماع ${m}</button>`).join("")}</div>
+  const EV=ATT.mode==="scan"?attEvs():[];
+  const seg=`<div class="att-seg">${["جامعيين","+25"].map(m=>`<button type="button" data-m="${m}" aria-pressed="${!ATT.ev&&ATT.meet===m}">اجتماع ${m}</button>`).join("")}${EV.map(e=>`<button type="button" data-ev="${e.row}" aria-pressed="${ATT.ev===e.row}">🎟️ ${esc(e.title)}</button>`).join("")}</div>
     <div class="att-seg att-md">${[["scan","📷 سكان"],["names","📋 الأسامي"],["qr","📱 QR"],["phone","☎️ رقم"]].map(([k,l])=>`<button type="button" data-md="${k}" aria-pressed="${ATT.mode===k}">${l}</button>`).join("")}</div>`;
   const tail=`<div id="attQb"></div><section class="panel"><div class="att-cnt" id="attCnt">…</div><div id="attList"></div></section>`;
-  const bind=()=>{$("att").querySelectorAll(".att-seg button[data-m]").forEach(b=>b.onclick=()=>{ATT.meet=b.dataset.m;ATT.day="";lsSet("gsyf_att_meet",ATT.meet);renderAtt(1)});
+  const bind=()=>{$("att").querySelectorAll(".att-seg button[data-m]").forEach(b=>b.onclick=()=>{ATT.meet=b.dataset.m;ATT.day="";ATT.ev=0;lsSet("gsyf_att_meet",ATT.meet);renderAtt(1)});
+    $("att").querySelectorAll(".att-seg button[data-ev]").forEach(b=>b.onclick=()=>{ATT.ev=+b.dataset.ev;renderAtt(1)});
     $("att").querySelectorAll(".att-day button").forEach(b=>b.onclick=()=>{ATT.day=b.dataset.day;ATT.people=null;renderAtt(1)});
     $("att").querySelectorAll(".att-md button").forEach(b=>b.onclick=()=>{ATT.mode=b.dataset.md;lsSet("gsyf_att_mode",ATT.mode);renderAtt(1)})};
   if(ATT.mode==="qr"){
@@ -3277,12 +3363,15 @@ function renderAtt(force){
   if(ATT.mode==="scan"){
     // الخادم بيسكان الـ QR الشخصي بتاع كل واحد على الباب: الكاميرا فاتحة على طول، وكل كود = حاضر + صوت
     $("att").innerHTML=seg+`<section class="panel att-scan"><video id="scV" playsinline muted autoplay></video><div class="sc-frame"></div><button type="button" class="sc-go ap-ok" id="scGo">📷 افتح الكاميرا</button><div class="sc-st" id="scSt">وجّه الكاميرا على كود الشخص</div></section>
-      <p class="small muted" style="margin:0;text-align:center">اللي معهوش كود: دوّر على اسمه في «📋 الأسامي». ولو جديد اكتب اسمه هناك ودوس «حاضر (جديد)».</p>`+tail;
-    bind();$("scGo").onclick=scStart;attPeopleLoad(()=>{});scStart();return;
+      <p class="small muted" style="margin:0;text-align:center">${ATT.ev?"بيسجل «وصل» في حجز الإيفنت. اللي مش حاجز هيطلع أحمر.":"اللي معهوش كود: دوّر على اسمه في «📋 الأسامي». ولو جديد اكتب اسمه هناك ودوس «حاضر (جديد)»."}<br>مفيش نت؟ كمّل عادي، الحضور بيتحفظ على موبايلك ويتبعت لوحده.</p>`+tail;
+    bind();$("scGo").onclick=scStart;attPeopleLoad(()=>{});scStart();
+    if(ATT.ev){const e=EV.find(x=>x.row===ATT.ev),B=(D.bookings||[]).filter(b=>e&&b.event===e.title&&b.date===e.date&&b.status!=="ملغي"&&!b.gone&&b.bus!=="انتظار");if(B.length)attShowList({count:B.filter(b=>b.att).length,total:B.length,list:B.filter(b=>b.att).slice(-40).reverse().map(b=>({name:b.name,at:String(b.att).split(" · ").pop()}))})}
+    return;
   }
   if(ATT.mode==="names"){
     $("att").innerHTML=seg+attDayBar()+`<input id="attQ" class="att-q" placeholder="🔍 اكتب أول الاسم" autocomplete="off"><div class="att-f2" id="attF2"></div><div id="attRes" style="display:flex;flex-direction:column;gap:8px"><p class="muted small">…</p></div>`+tail;
-    bind();let qT;$("attQ").oninput=()=>{clearTimeout(qT);qT=setTimeout(attNamesShow,60)};
+    $("att").insertAdjacentHTML("beforeend",`<button type="button" id="attPr" class="small" style="align-self:center;margin:6px auto;display:block">🖨️ اطبع كروت الكود لاجتماع ${esc(ATT.meet)}</button>`);
+    bind();let qT;$("attQ").oninput=()=>{clearTimeout(qT);qT=setTimeout(attNamesShow,60)};$("attPr").onclick=attPrint;
     attPeopleLoad(m=>attMsg(m,1));
     setTimeout(()=>{const q=$("attQ");if(q)q.focus()},50);return;
   }
@@ -3303,10 +3392,19 @@ function attPeopleLoad(fail){
   const mm=ATT.meet,dd=ATT.day;callApi("attNames",Object.assign({meet:mm},attDayP()),r=>{if(ATT.meet!==mm||ATT.day!==dd)return;
     if(r.day&&!ATT.canDay&&myRank()>=1){ATT.canDay=true;if(ATT.mode==="names"){renderAtt(1);return}}   // السيرفر الجديد بس بيفهم «يوم فات»
     const pend=(ATT.people||[]).filter(x=>x.done).map(x=>x.code);ATT.people=r.people||[];ATT.people.forEach(x=>{if(pend.includes(x.code))x.done=true});
-    try{localStorage.setItem("gsyf_att_ppl",JSON.stringify(ATT.people.map(x=>({code:x.code,name:x.name,meet:x.meet,srv:x.srv,n:x.n}))))}catch(e){}
+    try{localStorage.setItem("gsyf_att_ppl",JSON.stringify(ATT.people.map(x=>({code:x.code,name:x.name,meet:x.meet,srv:x.srv,n:x.n,t:x.t}))))}catch(e){}
     attShowList(r);attNamesShow()},m=>{if(!ATT.people)fail(m)});
 }
 setInterval(()=>{if(document.visibilityState!=="visible"||location.hash!=="#att"||!/^(names|scan)$/.test(ATT.mode))return;const q=$("attQ");if(q&&q.value)return;attPeopleLoad(()=>{})},30000);
+// كروت مطبوعة للي مش هيحفظ الصورة (MORCOS 10 ديسمبر): كارت لكل واحد في الاجتماع، اسم + الكود الثابت بتاعه
+function attPrint(){
+  const L=(ATT.people||[]).filter(x=>x.meet===ATT.meet&&!x.srv&&x.t).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  if(!L.length){alert("افتح الصفحة دي وانت معاك نت الأول عشان الأكواد تتحمّل");return}
+  const w=window.open("","_blank");if(!w){alert("اسمح للموقع يفتح صفحة جديدة");return}w.document.write("<p dir=rtl>…</p>");
+  qrLib().then(Q=>{const cards=L.map(x=>{const q=Q(0,"M");q.addData(mqUrl(x.t));q.make();return `<div class="c"><div class="h">G.S.Y. Family · كود الحضور</div>${q.createSvgTag({cellSize:4,margin:2,scalable:true})}<b>${esc(x.name)}</b><small>وريه للخادم على الباب</small></div>`}).join("");
+    w.document.open();w.document.write(`<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>كروت كود الحضور · ${esc(ATT.meet)}</title><style>body{font-family:Tahoma,sans-serif;margin:8mm}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.c{border:1.5px solid #5E1A2A;border-radius:4mm;padding:3mm;text-align:center;break-inside:avoid;display:flex;flex-direction:column;gap:1mm}.c svg{width:42mm;height:42mm;margin:0 auto;display:block}.h{color:#5E1A2A;font-size:9pt;font-weight:bold}b{font-size:11pt}small{color:#666;font-size:8pt}.np button{font-size:16pt;padding:6px 18px}@media print{.np{display:none}}</style></head><body><p class="np"><button onclick="print()">🖨️ اطبع</button> ${L.length} كارت · اجتماع ${esc(ATT.meet)}</p><div class="g">${cards}</div></body></html>`);w.document.close()})
+  .catch(()=>{w.close();alert("مفيش نت يحمّل الأكواد")});
+}
 /* ===== سكانر الـ QR الشخصي (MORCOS 27 نوفمبر) ===== */
 const SC={};
 function scStop(){try{if(SC.st)SC.st.getTracks().forEach(t=>t.stop())}catch(e){}SC.st=null;clearTimeout(SC.t)}
@@ -3335,18 +3433,30 @@ async function scStart(){
     SC.t=setTimeout(tick,det?120:200)};
   tick();
 }
+// الإيفنتات اللي فيها حجز النهارده أو امبارح أو بكرة: تتسكان على الباب زي الاجتماع
+function attEvs(){if(!D||!D.today)return[];const t=parse(D.today),lo=iso(addDays(t,-1)),hi=iso(addDays(t,1));
+  return (D.events||[]).filter(e=>!isRsvp(e.title)&&(e.booking||(D.bookings||[]).some(b=>b.event===e.title&&b.date===e.date))&&(e.end||e.date)>=lo&&e.date<=hi)}
 function scGot(raw){
   let t="";try{const u=new URL(raw);t=u.searchParams.get("mq")||"";if(!t&&u.searchParams.get("in")){if(SC.last!=="in"){SC.last="in";SC.at=Date.now();scSay("ده كود الاجتماع، مش كود شخص","bad");scBeep(0)}return}}catch(e){t=raw.trim()}
   if(!/^[^.\s]{1,80}\.[0-9a-f]{10}$/.test(t)){if(SC.last!==raw||Date.now()-SC.at>3000){SC.last=raw;SC.at=Date.now();scSay("الكود ده مش كود حضور","bad");scBeep(0)}return}
   if(SC.last===t&&Date.now()-SC.at<4000)return;   // نفس الشخص لسه قدام الكاميرا
   SC.last=t;SC.at=Date.now();
   let code="";try{code=decodeURIComponent(t.split(".")[0])}catch(e){}
-  const x=(ATT.people||[]).find(y=>y.code===code);
-  if(x&&x.done){scSay("✓ "+x.name+" متسجل قبل كده","old");scBeep(1);return}
+  const x=(ATT.people||[]).find(y=>y.code===code);ATT.seen=ATT.seen||{};
+  const E=ATT.ev?attEvs().find(e=>e.row===ATT.ev):null;
+  if(E){const sk="ev"+E.row+"|"+code;
+    if(ATT.seen[sk]){scSay("✓ "+(x?x.name:"")+" وصل قبل كده","old");scBeep(1);return}
+    ATT.seen[sk]=1;scSay("✓ "+(x?x.name:"وصل"),"ok");scBeep(1);
+    attSend("bkScan",{t,ev:E.title,date:E.date,meet:"ev"+E.row},x?x.name:"(كود متسكان)",x?x.code:"",r=>{if(!r)return;attShowList(r);const k=r.marked;if(k&&!x)scSay(k.already?"✓ "+k.name+" وصل قبل كده":"✓ "+k.name,k.already?"old":"ok")},
+      m=>{delete ATT.seen[sk];SC.last="";scSay("✗ "+m,"bad");scBeep(0)});
+    return}
+  const sk=ATT.meet+"|"+code;
+  if(x&&x.done||ATT.seen[sk]&&attDay(ATT.seen[sk])===attDay(Date.now())){scSay("✓ "+(x?x.name:"")+" متسجل قبل كده","old");scBeep(1);return}
+  ATT.seen[sk]=Date.now();
   scSay("✓ "+(x?x.name:"حاضر"),"ok");scBeep(1);
   if(x){x.done=true;ATT.cnt=(ATT.cnt||0)+1;const ce=$("attCnt");if(ce)ce.innerHTML=`حضروا النهارده: <b class="num">${ATT.cnt}</b>`}
   attSend("attMarkC",{t,meet:ATT.meet},x?x.name:"(كود متسكان)",x?x.code:"",r=>{attShowList(r);const k=r&&r.marked;if(k&&!x){scSay((k.already?"✓ "+k.name+" متسجل قبل كده":"✓ "+k.name),k.already?"old":"ok");const y=(ATT.people||[]).find(z=>z.code===k.code);if(y)y.done=true}},
-    m=>{if(x)x.done=false;SC.last="";scSay("✗ متسجلش"+(x?" "+x.name:"")+": "+m,"bad");scBeep(0)});
+    m=>{if(x)x.done=false;delete ATT.seen[sk];SC.last="";scSay("✗ متسجلش"+(x?" "+x.name:"")+": "+m,"bad");scBeep(0)});
 }
 let QRLIB=null;
 function qrLib(){return QRLIB||(QRLIB=new Promise((ok,no)=>{const x=document.createElement("script");x.src="qr.js";x.onload=()=>ok(window.qrcode);x.onerror=()=>{QRLIB=null;no()};document.head.appendChild(x)}))}   // qr.js = qrcode-generator (MIT) جوه الموقع نفسه
@@ -3373,11 +3483,9 @@ function attNamesShow(){
   box.innerHTML=L.length?L.map(x=>x.done?`<div class="att-p done"><div><b>${esc(x.name)}</b><small>${esc(sub(x))}</small></div><span class="ok">حاضر ✓</span></div>`:
     `<div class="att-p"><div><b>${esc(x.name)}</b><small>${esc(sub(x))}</small></div><span style="display:flex;gap:6px;flex:none">${x.srv?"":`<button type="button" class="ap-wa" data-w="${esc(x.code)}" title="ابعتله الـ QR بتاعه واتساب" aria-label="ابعتله الـ QR بتاعه واتساب">📲</button>`}<button type="button" class="ap-ok" data-c="${esc(x.code)}">✓ حاضر</button></span></div>`).join(""):`<p class="empty">${q?"مفيش اسم كده":ATT.f==="no"?"كله اتسجل ✓":"مفيش أسامي للاجتماع ده"}</p>`;
   // 📲 = يبعتله لينك الـ QR الشخصي بتاعه على الواتساب (المرة الجاية يوريه على الباب ويتسكان)
-  box.querySelectorAll("button[data-w]").forEach(b=>b.onclick=()=>{const x=P.find(y=>y.code===b.dataset.w),wn=window.open("about:blank","_blank");b.textContent="…";
-    callApi("attLink",{code:x.code,meet:ATT.meet},r=>{b.textContent="📲";const first=String(r.name||x.name).split(" ")[0];
-      const msg=`أهلاً يا ${first} 👋\nده كود حضورك في اجتماعات خدمة الشباب 🎟️\nافتح اللينك ووري الكود للخادم على الباب، وهو يسكانه:\n${mqUrl(r.t)}&n=${encodeURIComponent(first)}`;
-      const ph=String(r.phone||"").replace(/^0/,"20");const url=(ph?"https://wa.me/"+ph:"https://wa.me/")+"?text="+encodeURIComponent(msg);
-      if(wn)wn.location.href=url;else location.href=url},m=>{b.textContent="📲";if(wn)wn.close();alert(m)})});
+  box.querySelectorAll("button[data-w]").forEach(b=>b.onclick=()=>{const x=P.find(y=>y.code===b.dataset.w);
+    if(x.t){mqSend(x.name,x.t,"");return}
+    b.textContent="…";callApi("attLink",{code:x.code,meet:ATT.meet},r=>{b.textContent="📲";x.t=r.t;mqSend(r.name||x.name,r.t,r.phone||"")},m=>{b.textContent="📲";alert(m)})});
   // حد جديد مش متسجل: بالاسم بس، من غير رقم (MORCOS 27 نوفمبر)
   const raw=(($("attQ")||{}).value||"").trim().replace(/\s+/g," ");
   if(raw)box.insertAdjacentHTML("beforeend",`<div class="att-p att-nw"><div><b>${esc(raw)}</b><small>${raw.split(" ").length<2?"اكتب الاسم ثنائي عشان تسجله جديد":"مش في القايمة؟ سجّله حاضر كجديد"}</small></div>${raw.split(" ").length<2?"":`<button type="button" class="ap-ok" id="attNwB">＋ حاضر (جديد)</button>`}</div>`);
@@ -3401,33 +3509,44 @@ function attQSet(q){try{localStorage.setItem(ATTQ_K,JSON.stringify(q))}catch(e){
 function attDay(t){return new Date(t).toLocaleDateString("en-GB",{timeZone:"Africa/Cairo"})}
 function attHM(t){return new Date(t).toLocaleTimeString("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit"})}
 // الغلطات دي من البيانات نفسها (مش من الشيت)، فمفيش فايدة نعيد
-function attQBad(m){return /مش لاقيينه|مش QR|اختار الاجتماع|اكتب الاسم|اكتب الرقم|متسجل خلاص|مش متسجل للشخص|غير معروف|يوم فات|آخر 3 أسابيع|التاريخ غلط/.test(String(m||""))}
+function attQBad(m){return /مش حاجز|قائمة الانتظار|اختار الإيفنت|ادخل باسمك|مش لاقيينه|مش QR|اختار الاجتماع|اكتب الاسم|اكتب الرقم|متسجل خلاص|مش متسجل للشخص|غير معروف|يوم فات|آخر 3 أسابيع|التاريخ غلط/.test(String(m||""))}
+// الحضور بيتحفظ على الموبايل الأول وبعدين يتبعت (MORCOS 10 ديسمبر: الباب من غير نت): لو النت وحش أو مفيش، ميضيعش ولا يستنى
+const ATTQ_FLY=new Set(),attQId=i=>i.at+"|"+i.k;
+function callApiT(a,p,ms,ok,fail){let d=0;const tm=setTimeout(()=>{if(!d){d=1;fail("مفيش اتصال، جرّب تاني")}},ms);
+  callApi(a,p,r=>{if(d)return;d=1;clearTimeout(tm);ok(r)},m=>{if(d)return;d=1;clearTimeout(tm);fail(m)})}
+function attQDel(i){attQSet(attQ().filter(x=>x.k!==i.k||x.at!==i.at))}
 function attSend(action,payload,name,code,ok,fail){
-  callApi(action,payload,r=>{ok(r);attQFlush()},m=>{
-    if(attQBad(m)){fail(m);return}
-    const q=attQ(),k=action+"|"+(payload.code||payload.t||payload.name||"")+"|"+payload.meet+"|"+(payload.day||"");
-    if(!q.some(i=>i.k===k&&attDay(i.at)===attDay(Date.now())))q.push({k,a:action,p:payload,n:name,c:code,at:Date.now()});
-    attQSet(q);ok(null)});
+  const now=Date.now();if(!payload.day&&!payload.at)payload.at=attHM(now);   // وقت السكان الحقيقي، حتى لو اتبعت بعدين
+  const k=action+"|"+(payload.code||payload.t||payload.name||"")+"|"+payload.meet+"|"+(payload.day||"");
+  const q=attQ();let it=q.find(i=>i.k===k&&attDay(i.at)===attDay(now));
+  if(!it){it={k,a:action,p:payload,n:name,c:code,at:now};q.push(it)}ATTQ_FLY.add(attQId(it));attQSet(q);
+  callApiT(action,payload,15000,r=>{ATTQ_FLY.delete(attQId(it));attQDel(it);ok(r);attQFlush()},m=>{ATTQ_FLY.delete(attQId(it));
+    if(attQBad(m)){attQDel(it);fail(m);return}
+    attQBar();ok(null)});
 }
 let ATTQ_BUSY=false;
 function attQFlush(){
   if(ATTQ_BUSY||PREVIEW_DATA||!D||!D.level)return;
-  const q=attQ(),i=q.find(x=>!x.old&&attDay(x.at)===attDay(Date.now()));
-  q.forEach(x=>{if(attDay(x.at)!==attDay(Date.now()))x.old=1});
-  if(!i){if(q.some(x=>x.old))attQSet(q);return}
+  const q=attQ(),tdy=attDay(Date.now());let ch=0;
+  q.forEach(x=>{if(!x.old&&Date.now()-x.at>2*864e5){x.old=1;ch=1}});   // أكتر من يومين: بيتبعت واتساب بس
+  if(ch)attQSet(q);
+  const i=q.find(x=>!x.old&&!ATTQ_FLY.has(attQId(x)));if(!i)return;
+  const p=attDay(i.at)!==tdy&&!i.p.day?Object.assign({},i.p,{day:attDay(i.at),q:1}):i.p;   // سكان امبارح من غير نت: بيتسجل بيومه
   ATTQ_BUSY=true;
-  callApi(i.a,i.p,()=>{ATTQ_BUSY=false;attQSet(attQ().filter(x=>x.k!==i.k||x.at!==i.at));attQFlush();if(location.hash==="#att"&&/^(names|scan)$/.test(ATT.mode))attPeopleLoad(()=>{})},
-    m=>{ATTQ_BUSY=false;if(attQBad(m)){attQSet(attQ().filter(x=>x.k!==i.k||x.at!==i.at));attQFlush()}else attQBar()});
+  callApiT(i.a,p,20000,()=>{ATTQ_BUSY=false;attQDel(i);attQFlush();if(location.hash==="#att"&&/^(names|scan)$/.test(ATT.mode))attPeopleLoad(()=>{})},
+    m=>{ATTQ_BUSY=false;
+      if(p.q&&/يوم فات|3 أسابيع|التاريخ/.test(m)){const L=attQ();L.forEach(x=>{if(x.k===i.k&&x.at===i.at)x.old=1});attQSet(L);attQFlush();return}
+      if(attQBad(m)){attQDel(i);attQFlush()}else attQBar()});
 }
 function attQBar(){
-  const b=$("attQb");if(!b)return;const q=attQ();
+  const b=$("attQb");if(!b)return;const q=attQ().filter(x=>!ATTQ_FLY.has(attQId(x))||Date.now()-x.at>8000);
   if(!q.length){b.innerHTML="";return}
   const old=q.filter(x=>x.old).length,now=q.length-old;
   b.innerHTML=`<section class="panel" style="border:2px solid #B7791F;background:#FFF8E6;display:flex;flex-direction:column;gap:6px">
     <b>⏳ ${q.length} حضور محفوظين على موبايلك</b>
-    <span class="small">${now?"الشيت مش بيقبل دلوقتي، فالحضور اتحفظ هنا ومش هيضيع. هيتبعت لوحده أول ما يقبل. متمسحش بيانات المتصفح.":""}${old?(now?"<br>":"")+old+" من يوم فات ومتبعتوش. ابعتهم واتساب للأمين.":""}</span>
+    <span class="small">${now?"مفيش نت دلوقتي (أو الشيت مش بيقبل)، فالحضور اتحفظ هنا ومش هيضيع. هيتبعت لوحده أول ما النت يرجع، حتى لو بكرة. متمسحش بيانات المتصفح.":""}${old?(now?"<br>":"")+old+" من أكتر من يومين ومتبعتوش. ابعتهم واتساب للأمين.":""}</span>
     <span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" id="attQwa" class="small">📤 ابعت الأسامي واتساب</button>${now?`<button type="button" id="attQgo" class="small">↻ جرّب تبعت دلوقتي</button>`:""}${old?`<button type="button" id="attQclr" class="small">🗑 امسح القديم</button>`:""}</span></section>`;
-  $("attQwa").onclick=()=>{const L=attQ(),by={};L.forEach(x=>{const h=attDay(x.at)+" · اجتماع "+x.p.meet;(by[h]=by[h]||[]).push(attHM(x.at)+" "+x.n)});
+  $("attQwa").onclick=()=>{const L=attQ(),by={};L.forEach(x=>{const h=attDay(x.at)+" · "+(x.p.ev||"اجتماع "+x.p.meet);(by[h]=by[h]||[]).push(attHM(x.at)+" "+x.n)});
     const msg="حضور مستني يتسجل في الشيت:\n"+Object.keys(by).map(h=>"\n"+h+"\n"+by[h].map((l,j)=>(j+1)+". "+l).join("\n")).join("\n");
     location.href="https://wa.me/?text="+encodeURIComponent(msg)};
   const g=$("attQgo");if(g)g.onclick=()=>{g.textContent="…";attQFlush()};
@@ -3435,11 +3554,12 @@ function attQBar(){
 }
 setInterval(()=>{if(attQ().length)attQFlush()},30000);
 window.addEventListener("online",()=>attQFlush());
-const attCntL=()=>ATT.day&&ATT.mode==="names"?"حضروا يوم "+ATT.day.slice(0,5):"حضروا النهارده";
+const attCntL=()=>ATT.ev&&ATT.mode==="scan"?"وصلوا":ATT.day&&ATT.mode==="names"?"حضروا يوم "+ATT.day.slice(0,5):"حضروا النهارده";
 function attMsg(t,err){$("attRes").innerHTML=`<p class="${err?"err":"muted"} small" style="margin:0">${esc(t)}</p>`}
 function attShowList(r){
   attQBar();if(!r||!$("attCnt"))return;
-  ATT.cnt=r.count||0;$("attCnt").innerHTML=`${attCntL()}: <b class="num">${r.count||0}</b>`;
+  if(ATT.ev&&ATT.mode==="scan"&&r.total===undefined)return;   // قايمة الاجتماع مش بتاعة الإيفنت
+  ATT.cnt=r.count||0;$("attCnt").innerHTML=`${attCntL()}: <b class="num">${r.count||0}</b>${r.total!==undefined?` من <b class="num">${r.total}</b> حاجزين`:""}`;
   $("attList").innerHTML=(r.list||[]).length?(r.list||[]).map(x=>`<div class="row"><div class="d num"><small>${esc(x.at||"")}</small></div><div class="t">${esc(x.name)}${x.isNew?` <span class="small muted">· جديد</span>`:""}</div></div>`).join(""):`<p class="empty">لسه محدش اتسجل.</p>`;
 }
 function attReset(){const ph=$("attPh");ph.value="";ph.focus()}
