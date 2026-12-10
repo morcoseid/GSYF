@@ -261,7 +261,7 @@ body.youth .chips label:has(input:checked){border-color:var(--gold);background:v
 .y-rl .rt{flex:none;padding:6px 16px}
 body.mem .hero .acro,body.mem .hero .verse{display:none}body.mem .hero-in{padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:18px}
 .y-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
-.evx-li{margin:8px 0 4px;padding-inline-start:18px;font-size:.92rem;line-height:1.7}.evx-give{margin:6px 0;background:var(--surface-2,#fff8ec);border-radius:10px;padding:8px 10px}
+.evx-li{margin:8px 0 4px;padding-inline-start:18px;font-size:.92rem;line-height:1.7}.evx-bk{margin:8px 0;display:flex;flex-direction:column;gap:4px}.evx-give{margin:6px 0;background:var(--surface-2,#fff8ec);border-radius:10px;padding:8px 10px}
 .y-card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
 .y-date{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:var(--navy);color:var(--onnavy);padding:8px 0;line-height:1.1}
 .y-date b{font-family:var(--latin);font-size:1.6rem;color:var(--goldhi)}
@@ -1112,11 +1112,11 @@ document.addEventListener("click",ev=>{const t=ev.target.closest(".st-open,.st-y
     callApi("seatAns",{email:em,tok:YT(),row,from:+t.dataset.from,ok},r=>{if(ok)alert("✅ اتبدلتوا");stRefresh(r.mine)},fail)}});
 const bkPayTxt=m=>m.wait?"⏳ قائمة الانتظار رقم "+m.wait:(m.req?"📨 طلبك وصل، مستني مسؤول الرحلة يأكد مكانك · ":m.bus?"🚌 "+busNm(m.bus)+" · ":"")+(m.paid||m.status==="مؤكد"?"✅ مؤكد، الخادم استلم الفلوس"+(m.amount?` (${m.amount} ج${m.method?" · "+m.method:""})`:""):m.said==="دفعت"?"🙋 قلت إنك دفعت"+(bkClaim(m)?" ("+bkClaim(m)+")":"")+"، مستني الخادم يأكد":m.said==="مستلمناش"?"⚠️ الخادم لسه مستلمش فلوسك":m.status==="مستني الدفع"?"⏳ مستني الدفع":"✓ محجوز");
 // إيفنتات ليها بوستر وتفاصيل على الرئيسية (زيارة 57357 من ملح الأرض، MORCOS 8 ديسمبر: 10 أماكن والباقي انتظار)
-const EVX=[{re:/57357/,id:"v57357",img:"57357.jpg",kind:"ملح الأرض 💛",ph:"2026-12-26",date:"2026-12-13",when:"الأحد ١٣ ديسمبر · التحرك ١١ الصبح · من ١٥ لـ ٢٠ فرد",
+const EVX=[{re:/57357/,id:"v57357",img:"57357.jpg",kind:"ملح الأرض 💛",wa:"01273953151",waName:"أبانوب جمال",waMsg:"أهلا يا أبانوب، عايز أحجز في زيارة مستشفى 57357 يوم الأحد ١٣ ديسمبر",ph:"2026-12-26",date:"2026-12-13",when:"الأحد ١٣ ديسمبر · التحرك ١١ الصبح · من ١٥ لـ ٢٠ فرد",
   li:["🎈 نزيّن المكان بأجواء مبهجة","💛 نزور الأطفال ونقضي معاهم وقت لطيف","🎁 نوزّع الهدايا وندخل الفرحة على قلوبهم"],
   give:"حابب تشارك ببركة؟ كلّم أي خادم أو أبونا شنودة، أو حوّل إنستاباي على <b dir=\"ltr\">01223068833</b>"}];
 const evX=e=>EVX.find(x=>x.re.test(e.title||""));
-const evXBody=(x,e)=>`<ul class="evx-li">${x.li.map(l=>`<li>${l}</li>`).join("")}</ul>${e.cap?`<span class="small">🎟️ ${e.cap} أماكن بس، والباقي قائمة انتظار بالترتيب</span>`:""}<p class="small evx-give">🎁 ${x.give}</p><details><summary>البوستر ▾</summary><img src="${x.img}" alt="بوستر ${esc(e.title)}" loading="lazy" style="width:100%;border-radius:12px;display:block"></details>`;
+const evXBody=(x,e)=>`<ul class="evx-li">${x.li.map(l=>`<li>${l}</li>`).join("")}</ul>${x.wa?`<div class="evx-bk"><b>🎟️ الحجز مع ${x.waName} بس</b><span class="small">📞 <a href="tel:${x.wa}" dir="ltr">${x.wa}</a></span><div class="btns"><a class="btn primary" href="https://wa.me/2${x.wa}?text=${encodeURIComponent(x.waMsg)}" target="_blank" rel="noopener">💬 كلّمه واتساب واحجز</a></div></div>`:""}<p class="small evx-give">🎁 ${x.give}</p><details><summary>البوستر ▾</summary><img src="${x.img}" alt="بوستر ${esc(e.title)}" loading="lazy" style="width:100%;border-radius:12px;display:block"></details>`;
 function bkSlot(e){
   let m=MYBK.find(b=>b.event===e.title&&b.date===e.date);
   // إيفنت بعدد أماكن واحد (زي زيارة 57357: 10 أماكن): مفيش أوتوبيسات، أول 10 ليهم مكان والباقي انتظار
