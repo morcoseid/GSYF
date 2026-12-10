@@ -230,6 +230,14 @@ body.youth .chips label:has(input:checked){border-color:var(--gold);background:v
 .y-meet .tz li:nth-child(n+4){display:none}
 .y-meet .tz li::before{content:"✦ ";color:var(--goldhi)}
 .mc .mc-l{display:block;font-weight:700;margin:12px 0 4px}
+.pg .pg-s{border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px;background:var(--surface)}
+.pg .pg-h{margin-bottom:6px}
+.pg .pg-r{display:flex;gap:6px;margin-top:6px}.pg .pg-r .mc-in{flex:1}
+.pg .pg-g{white-space:nowrap;border-radius:12px;padding:0 12px}
+.pg .pg-ln{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pg .pg-ln a{font-size:.8rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);text-decoration:none}
+.pg .pg-tip{margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(228,196,126,.14);font-size:.85rem;line-height:1.7}
+.pg .pg-d.on,.pg .pg-m.on{background:var(--navy);color:var(--goldhi);border-color:var(--navy)}
 .mc .mc-in{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:inherit}
 .mc .mc-ch{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
 .mc .mc-ch button{border-radius:999px;padding:6px 14px}
@@ -1978,7 +1986,7 @@ function renderFollow(){
   const fold=(k,title,html,op)=>html?`<details class="fold-p" data-fold="${k}"${op||openF.includes(k)?" open":""}><summary>${title}</summary>${html}</details>`:"";
   // «شغلي» ٣ تابات (MORCOS 27 نوفمبر: «شغلي فيها حاجات كتير»): مطلوب مني / الناس / الخدمة. كله بيترسم، والتاب التانية بس مستخبية
   // التبسيط (MORCOS 4 ديسمبر): اللي محتاج منك حاجة بس مفتوح فوق، والباقي سطر واحد بيتفتح بدوسة
-  const prepH=prepPanel(fold),mcS=mcSum(),sm=(D.srvMeet||[])[0];
+  const prepH=prepPanel(fold),mcS=mcSum(),sm=(D.srvMeet||[])[0];let pgS;
   const T1=`${thuNote()}
     ${evmPanel()}${askQPanel()}
     ${prepH}
@@ -1986,6 +1994,7 @@ function renderFollow(){
     ${D.me&&!mine.length&&!prepH.trim()?`<p class="empty" style="text-align:center">مفيش حاجة عليك دلوقتي 👌</p>`:""}
     <a class="att-go" href="#att">📋 خد الغياب برقم التليفون</a>
     ${mcS?fold("mc","📣 إعلان الاجتماع الجاي"+(mcS.need?` <span class="late small">لسه ما اتكتبش</span>`:` <span class="ok small">✓ اتكتب</span>`),mcPanel(),mcS.need):""}
+    ${(pgS=pgSum())?fold("pg",pgTitle(pgS),pgPanel()):""}
     ${monthNow?fold("mo1","📝 قيّم الخدمة الشهر ده",monthPanel(ev)):""}
     ${sm?fold("sm","👥 اجتماع الخدام: "+dm(sm.date)+(sm.topic?" · "+esc(sm.topic):""),srvMeetPanel(),-daysAgo(sm.date)<=2):""}
     ${fold("say","💬 قول للأمناء (مشكلة، قرار، حاجة عملتها)",sayPanel(),!!SAY.k)}
@@ -2028,7 +2037,7 @@ function renderFollow(){
   F.querySelectorAll(".rgd").forEach(b=>b.onclick=()=>{const r=(D.regs||[]).find(x=>x.row===+b.dataset.row);b.disabled=true;
     const done=regAccept(r,b);callApi("regDecide",{row:r.row,email:r.email,status:b.dataset.v},x=>{done(x);renderFollow()},fail(b))});
   welcBind(F,renderFollow);
-  aiBind();mcBind();prepBind(F,renderFollow);sayBind(F,renderFollow);invBind(F);evmBind(F);aqBind(F);brBind(F);lkBind(F);aflBind(F);p25Bind(F);revBind(F);
+  aiBind();mcBind();pgBind();prepBind(F,renderFollow);sayBind(F,renderFollow);invBind(F);evmBind(F);aqBind(F);brBind(F);lkBind(F);aflBind(F);p25Bind(F);revBind(F);
 }
 
 /* ================= رسايل تقييم الاجتماع (MORCOS 27 نوفمبر): رسالة واتساب باسم كل واحد حضر اجتماع +25 بس (من الحضور)، بتفتح التقييم على طول ================= */
@@ -2349,6 +2358,86 @@ function revBind(F){const box=F.querySelector("#rev");if(!box)return;
   box.querySelectorAll(".rv-fm").forEach(a=>a.addEventListener("click",()=>{set(a,"فورم");setTimeout(renderFollow,300)}));
 }
 
+/* ================= برنامج الاجتماع (MORCOS 10 ديسمبر 2026) =================
+   خدام الاجتماع بيوزعوا الفقرات (ترنيمة، كاهوت، درس كتاب، لعبة، الكلمة، صلاة) ومين على كل فقرة،
+   وكل فقرة جنبها مصادر جاهزة (اتراجعت لينكاتها 10 ديسمبر 2026). بيتحفظ في عمود N «برنامج الخدام» في تاب البرنامج. للخدام بس. */
+const PG_ST="https://st-takla.org/";
+const PG_SEG=[
+  {k:"hymn",i:"🎶",n:"ترنيمة وتسبيح",ph:"مثلا: ترنيمة «ربنا موجود» + لحن قصير",L:[["تسبحنا (ويب، أي ترنيمة)","https://tasbe7na.com/web/"],["نزّل تسبحنا","https://tasbe7na.com/"],["ترانيم مكتوبة بالموضوع",PG_ST+"lyrics/ar/songs/subject/index.html"],["مدائح مكتوبة",PG_ST+"Lyrics-Spiritual-Songs/Orthodox-Coptic-Lyrics-Praise-Glory-index-01.html"]]},
+  {k:"quiz",i:"🎯",n:"كاهوت / مسابقة",ph:"مثلا: كاهوت ١٠ أسئلة على درس الأسبوع اللي فات",L:[["اعمل كاهوت","https://create.kahoot.it/"],["الشباب يدخلوا من هنا","https://kahoot.it/"],["أسئلة كتاب جاهزة",PG_ST+"Coptic-Service-Corner/Christian-n-Bible-Quizzes/Christian-Quiz-01-Bible-Questions-index-01.html"],["أسئلة قديسين وتاريخ كنيسة",PG_ST+"Coptic-Service-Corner/Christian-n-Bible-Quizzes/Christian-Quiz-02-History-n-Saints-index-01.html"]]},
+  {k:"bible",i:"📖",n:"درس الكتاب",ph:"مثلا: صموئيل الأول ص ٣ (ربنا بينادي صموئيل)",L:[["BibleProject بالمصري (فيديوهات)","https://bibleproject.com/arz/"],["الكتاب المقدس",PG_ST+"Holy-Bible_.html"],["آيات حسب الموضوع",PG_ST+"Coptic-Service-Corner/Memorize-Bible-Verses/2-Ayat-Engeel-by-Subject/Bible-Verses-About_000-Index.html"]]},
+  {k:"game",i:"🎲",n:"لعبة خفيفة",ph:"دوس «اقترح لعبة» أو اكتب لعبتك",L:[]},
+  {k:"word",i:"💬",n:"الكلمة",ph:"موضوع الكلمة في سطر",L:[["مدرسة الإسكندرية (يوتيوب)","https://www.youtube.com/@alexandriaschool4442"],["أسئلة الشباب وإجاباتها",PG_ST+"FAQ-Questions-VS-Answers/St-Takla.org_FAQ_00-index_.html"],["قصص للكلمة",PG_ST+"Coptic-Service-Corner/Christian-Coptic-Stories/Kesass-index-01_.html"],["كتب قبطية",PG_ST+"Full-Free-Coptic-Books/St-Takla.org_Kotob-Keptya-index-01.html"]]},
+  {k:"pray",i:"🙏",n:"صلاة",ph:"مثلا: صلاة الستار من الأجبية / صلاة من القلب",L:[["الأجبية",PG_ST+"Agpeya_.html"]]}
+];
+// ألعاب خفيفة تنفع لشباب ١٨–٣٥ في الكنيسة (أوضة الاجتماع، من غير أدوات تقريبًا)
+const PG_GAMES=[
+  "مين أنا؟ واحد على جبهته ورقة باسم شخصية من الكتاب، ويسأل أسئلة إجابتها آه أو لأ لحد ما يعرفها",
+  "كمّل الآية: الخادم يقول أول الآية والفريق اللي يكمّلها صح الأول ياخد نقطة",
+  "ارسم وخمّن: واحد يرسم حدث من الكتاب في دقيقة، وفريقه يخمّن",
+  "تمثيل صامت: كل فريق يمثّل قصة من الكتاب من غير كلام، والباقي يخمّنوا",
+  "اتنين صح وواحدة غلط: كل واحد يقول ٣ حاجات عن نفسه، والباقي يعرفوا أنهي غلط (تعارف)",
+  "رتّب الأحداث: كروت فيها أحداث قصة (مثلا داود وجليات)، أول فريق يرتبها صح يكسب",
+  "مين قال؟: جملة مشهورة من الكتاب، والفرق تقول مين قالها ولمين",
+  "الكلمة الممنوعة: اشرح كلمة من الكتاب (زي «الفلك») من غير ما تقول ٣ كلمات ممنوعة",
+  "سؤال من الكيس: أسئلة خفيفة عن الحياة والإيمان، كل واحد يسحب واحد ويجاوب في دقيقة",
+  "لغز من الدرس: ٣ ألغاز صغيرة من درس النهارده، أول فريق يحلهم بالترتيب يكسب",
+  "الإيموجي: قصة من الكتاب مكتوبة إيموجي على الشاشة، والفرق تخمّن هي إيه",
+  "سلسلة الأسماء: كل واحد يقول اسم شخصية من الكتاب يبدأ بآخر حرف من اللي قبله"
+];
+// موسم الميلاد (من صوم الميلاد لحد العيد): سلسلة BibleProject بالمصري عن انتظار المسيح
+const PG_ADVENT=[["الرجاء","https://www.youtube.com/watch?v=m8vXTi_82-I"],["السلام","https://www.youtube.com/watch?v=0NEf2zVds90"],["الفرح","https://www.youtube.com/watch?v=9YQyC7C9IPI"],["المحبة","https://www.youtube.com/watch?v=LyQC3F8iQp8"],["ميلاد الرب يسوع (لوقا ١-٢)","https://www.youtube.com/watch?v=37seevns-Qk"]];
+let PG={m:0,date:"",e:null,dirty:false,busy:false,msg:"",ok:"",gi:-1};
+function pgState(){const L=mcMeets();if(!L.length||!D.planOn)return null;if(PG.m>=L.length)PG.m=0;const w=L[PG.m],ds=mcDates(w,4).map(iso);
+  if(!ds.includes(PG.date)){PG.date=ds[0];PG.e=null;PG.dirty=false}const p=prog(w,PG.date);
+  if(!PG.e){const s=(p.plan&&p.plan.s)||{};PG.e={};PG_SEG.forEach(g=>{PG.e[g.k]={t:(s[g.k]||{}).t||"",by:(s[g.k]||{}).by||""}})}
+  return {L,w,ds,p}}
+function pgSum(){const S=pgState();if(!S)return null;const f=prog(S.w,S.ds[0]),s=(f.plan&&f.plan.s)||{};return {n:PG_SEG.filter(g=>s[g.k]&&s[g.k].t).length,off:f.status==="ملغي"}}
+const pgTitle=x=>"🧩 برنامج الاجتماع"+(x.off?"":x.n?` <span class="ok small">✓ ${x.n} فقرات</span>`:` <span class="late small">لسه متوزعش</span>`);
+function pgLinks(g,w,d){let L=g.L.slice();
+  if(g.k==="bible"&&/جامعيين/.test(w.title))L=[["فيديو صموئيل الأول بالمصري","https://www.youtube.com/watch?v=vLZ3rojvr6g"],["فيديو صموئيل التاني","https://www.youtube.com/watch?v=Qzu1jADOdzc"],...L];
+  if(g.k==="word"){const c=D.cal&&D.cal[iso(d)];if(c&&c.r)L=[["قراءات يوم الاجتماع (القطمارس)",rd(c.r)],...L]}
+  return L.length?`<div class="pg-ln">${L.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>`:""}
+function pgText(S){const d=parse(PG.date),nm=S.w.short&&S.w.short!==S.w.title?S.w.short:S.w.title.replace("اجتماع ","");
+  return [`🧩 برنامج اجتماع ${nm} · ${WD[d.getDay()]} ${d.getDate()} ${GM[d.getMonth()]}`,S.p.topic?`الموضوع: ${S.p.topic}`:"",
+    ...PG_SEG.filter(g=>PG.e[g.k].t||PG.e[g.k].by).map(g=>`${g.i} ${g.n}: ${PG.e[g.k].t||"…"}${PG.e[g.k].by?" ("+PG.e[g.k].by+")":""}`)].filter(Boolean).join("\n")}
+function pgPanel(){
+  const S=pgState();if(!S)return "";const {L,w,ds,p}=S,d=parse(PG.date),E=PG.e,off=p.status==="ملغي";
+  const chip=k=>{const x=parse(k),q=prog(w,k),n=q.plan&&q.plan.s?Object.keys(q.plan.s).length:0;return `<button type="button" class="pg-d${k===PG.date?" on":""}" data-d="${k}">${x.getDate()} ${GM[x.getMonth()]}${q.status==="ملغي"?" ✕":n?" ✓":""}</button>`};
+  const who=[...new Set((D.users||[]).filter(u=>u.status==="مقبول").map(u=>first2(u.name)))];
+  const mo=d.getMonth(),adv=mo===11||(mo===0&&d.getDate()<=7)||(mo===10&&d.getDate()>=25);
+  const body=off?`<p class="empty">الاجتماع ده ملغي في البرنامج.</p>`:`
+    ${adv?`<div class="pg-tip">🎄 موسم الميلاد: فيديوهات قصيرة بالمصري تنفع للكلمة أو الدرس: ${PG_ADVENT.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}</div>`:""}
+    ${PG_SEG.map(g=>`<div class="pg-s"><div class="pg-h">${g.i} <b>${esc(g.n)}</b></div>
+      <input class="mc-in pg-t" data-k="${g.k}" maxlength="300" placeholder="${esc(g.ph)}" value="${esc(E[g.k].t)}">
+      <div class="pg-r"><input class="mc-in pg-by" data-k="${g.k}" maxlength="40" list="pgWho" placeholder="مين عليها؟" value="${esc(E[g.k].by)}">
+      ${g.k==="game"?`<button type="button" class="pg-g">🎲 اقترح لعبة</button>`:""}</div>
+      ${pgLinks(g,w,d)}</div>`).join("")}
+    ${who.length?`<datalist id="pgWho">${who.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`:""}
+    ${p.plan&&p.plan.by?`<p class="small muted" style="margin:6px 0 0">آخر تعديل: ${esc(p.plan.by)}${p.plan.at?" · "+esc(p.plan.at):""}</p>`:""}
+    ${PG.msg?`<p class="err small" style="margin:6px 0 0">${esc(PG.msg)}</p>`:""}
+    ${PG.ok?`<p class="ok small" style="margin:6px 0 0">${esc(PG.ok)}</p>`:""}
+    <div class="btns"><button type="button" class="primary pg-go"${PG.busy?" disabled":""}>${PG.busy?"بيتحفظ…":"✓ احفظ البرنامج"}</button><button type="button" class="pg-cp">📋 انسخه لجروب الخدام</button></div>`;
+  return `<section class="panel mc pg" id="pg"><h3>🧩 برنامج الاجتماع</h3>
+    <p class="small muted" style="margin:0">الفقرات ومين عليها، وجنب كل فقرة مصادر جاهزة. للخدام بس.</p>
+    ${L.length>1?`<div class="mc-ch">${L.map((x,i)=>`<button type="button" class="pg-m${i===PG.m?" on":""}" data-i="${i}">${esc(x.short&&x.short!==x.title?x.short:x.title.replace("اجتماع ",""))}</button>`).join("")}</div>`:""}
+    <div class="mc-ch">${ds.map(chip).join("")}</div>
+    <p class="mc-when"><b>${esc(w.title)}</b> · ${WD[d.getDay()]} ${d.getDate()} ${GM[d.getMonth()]}${p.topic?" · "+esc(p.topic):""}</p>${body}</section>`}
+function pgRefresh(){const s=$("pg");if(!s)return;const a=document.activeElement,k=a&&a.dataset&&a.dataset.k,c=k&&(a.classList.contains("pg-t")?"pg-t":"pg-by");
+  s.outerHTML=pgPanel();pgBind();const sm=document.querySelector('details[data-fold="pg"]>summary'),x=pgSum();if(sm&&x)sm.innerHTML=pgTitle(x);if(c){const x=document.querySelector(`#pg .${c}[data-k="${k}"]`);if(x)x.focus()}}
+function pgBind(){
+  const s=$("pg");if(!s)return;const S=pgState();if(!S)return;
+  const sw=f=>{if(PG.dirty&&!confirm("فيه تعديلات متحفظتش. تسيبها؟"))return;f();PG.e=null;PG.dirty=false;PG.msg=PG.ok="";pgRefresh()};
+  s.querySelectorAll(".pg-m").forEach(b=>b.onclick=()=>sw(()=>{PG.m=+b.dataset.i;PG.date=""}));
+  s.querySelectorAll(".pg-d").forEach(b=>b.onclick=()=>{if(b.dataset.d!==PG.date)sw(()=>{PG.date=b.dataset.d})});
+  s.querySelectorAll(".pg-t,.pg-by").forEach(x=>x.oninput=()=>{PG.e[x.dataset.k][x.classList.contains("pg-t")?"t":"by"]=x.value;PG.dirty=true;PG.ok=""});
+  const g=s.querySelector(".pg-g");if(g)g.onclick=()=>{PG.gi=(PG.gi+1+Math.floor(Math.random()*3))%PG_GAMES.length;PG.e.game.t=PG_GAMES[PG.gi];PG.dirty=true;PG.ok="";pgRefresh()};
+  const cp=s.querySelector(".pg-cp");if(cp)cp.onclick=()=>{const t=pgText(S),ok=()=>{cp.textContent="اتنسخ ✓"};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>prompt("انسخ:",t));else prompt("انسخ:",t)};
+  const go=s.querySelector(".pg-go");if(go)go.onclick=()=>{PG.busy=true;PG.msg=PG.ok="";pgRefresh();const date=PG.date,w=S.w;
+    callApi("meetPlan",{meet:w.title,date,plan:PG.e},r=>{const m=(D.programs=D.programs||{})[w.title]=D.programs[w.title]||{};m[date]={...(m[date]||{}),plan:r.plan!==undefined?r.plan:{s:Object.fromEntries(Object.entries(PG.e).filter(([k,v])=>v.t||v.by)),by:D.me?D.me.name:""}};
+      PG.busy=false;PG.dirty=false;PG.e=null;PG.ok="اتحفظ ✓ وكل خدام الاجتماع شايفينه";pgRefresh()},
+      m=>{PG.busy=false;PG.msg=m;pgRefresh()})};
+}
 /* ================= إعلان الاجتماع الأسبوعي (خدام الاجتماع بيكتبوه من "شغلي") =================
    الخادم بيكتب نقط عن موضوع الاجتماع الجاي، والمساعد (Gemini المجاني) بيقترح عنوان وأيقونة ونقط تشويقية،
    والخادم بيعدّل ويوافق، فيظهر للشباب في كارت الاجتماع في الرئيسية بدل التاريخ بس.
