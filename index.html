@@ -4111,5 +4111,35 @@ function infShow(){
 if(location.hash==="#info")infShow();
 load();
 </script>
+<script>
+/* تلج الكريسماس على الشاشة الرئيسية — شكل بس. لقفله: خلّي SNOW_ON=false أو غيّر التواريخ */
+(function(){
+  var SNOW_ON=true, FROM="12-01", TO="01-20";
+  var d=new Date(), md=("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  if(!SNOW_ON||!(md>=FROM||md<=TO))return;
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  function start(){
+    var c=document.createElement("canvas");c.id="snow";c.setAttribute("aria-hidden","true");
+    c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40";
+    document.body.appendChild(c);
+    var x=c.getContext("2d"),W=0,H=0,F=[],last=0,home=document.getElementById("home");
+    function mk(any){return{x:Math.random()*W,y:any?Math.random()*H:-6,r:1+Math.random()*2.4,v:.4+Math.random()*.9,s:Math.random()*6.28,a:.5+Math.random()*.45}}
+    function size(){W=c.width=innerWidth;H=c.height=innerHeight;var n=Math.min(50,Math.round(W*H/10000));
+      while(F.length<n)F.push(mk(true));F.length=n}
+    function tick(t){requestAnimationFrame(tick);
+      if(document.hidden||(home&&home.hidden)){if(c.style.display!=="none"){c.style.display="none";x.clearRect(0,0,W,H)}return}
+      if(c.style.display==="none")c.style.display="";
+      if(t-last<33)return;var k=last?Math.min((t-last)/16.7,4):1;last=t;
+      x.clearRect(0,0,W,H);
+      for(var i=0;i<F.length;i++){var f=F[i];f.y+=f.v*k;f.s+=.02*k;f.x+=Math.sin(f.s)*.35*k;
+        if(f.y>H+6){F[i]=mk(false);continue}
+        x.globalAlpha=f.a;x.fillStyle="#fff";x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill();
+        x.globalAlpha=f.a*.35;x.strokeStyle="#9fb6c8";x.lineWidth=.6;x.stroke()}
+    }
+    size();addEventListener("resize",size);requestAnimationFrame(tick);
+  }
+  if(document.readyState==="complete")setTimeout(start,600);else addEventListener("load",function(){setTimeout(start,600)});
+})();
+</script>
 </body>
 </html>
