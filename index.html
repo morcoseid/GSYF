@@ -138,6 +138,9 @@ details.syn p{white-space:pre-line;margin:6px 0 0;font-size:.86rem}
 #login{display:flex;gap:8px;max-width:360px}
 .adm{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .adm-i{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);text-decoration:none}
+.ev{border-top:1px solid var(--line);padding:10px 0}.ev summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}.ev summary::-webkit-details-marker{display:none}.ev summary>div{flex-basis:100%}.ev .chip{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:.75rem}
+.ev-c{display:flex;flex-direction:column;gap:2px;margin:10px 0 0}.ev-r{display:flex;gap:6px}.ev-b{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}.ev-b.on{background:var(--accent);border-color:var(--accent);color:#fff}.ev-l{color:var(--accent);min-height:1em;font-weight:600}
+.ev textarea{width:100%;box-sizing:border-box;margin-top:4px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px}.ev .ev-s{margin-top:10px;width:100%;min-height:46px}.ev-o{margin-top:8px;padding:8px;border-radius:10px;background:var(--bg)}
 .adm-i .ic{font-size:1.5rem}.adm-i small{color:var(--muted)}.adm-i small.hot{color:var(--accent);font-weight:700}
 .pr-ev{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}.pr-ev:first-of-type{border-top:0}
 .pr-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -798,6 +801,7 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
   <div id="team" hidden style="display:flex;flex-direction:column;gap:14px"></div>
   <div id="admin" hidden style="display:flex;flex-direction:column;gap:14px"></div>
   <div id="week" hidden style="display:flex;flex-direction:column;gap:14px"></div>
+  <div id="eval" hidden style="display:flex;flex-direction:column;gap:14px"></div>
   <div id="abouna" hidden></div>
   <div id="guide" hidden style="display:flex;flex-direction:column;gap:12px"></div>
   <div id="ratings" hidden style="display:flex;flex-direction:column;gap:14px"></div>
@@ -3303,6 +3307,51 @@ function remindText(){                 // رسالة تذكير الخدام (ا
   const mt=[];for(let i=0;i<8;i++){const d=iso(addDays(parse(D.today),i)),dw=parse(d).getDay();D.weekly.forEach(w=>{if(w.day!==dw)return;const p=((D.programs||{})[w.title]||{})[d]||{};if(p.status!=="ملغي"&&p.status!=="اتأجل"&&!p.topic)mt.push(`• إعلان اجتماع ${mName(w)} ${WD[dw]} ${dm(d)} لسه متكتبش`)})}
   return `سلام يا خدام 🙏\nبكرة الجمعة يوم المتابعة. ادخلوا على الموقع ← شغلي، وعلّموا اللي عملتوه، واكتبوا أي حاجة تانية في «قول للأمناء».\n`+(lines.length+mt.length?`\nالمطلوب الأسبوع ده:\n${[...mt,...lines].join("\n")}\n`:"\nكله تمام الأسبوع ده 👌\n")+`\n${location.origin}${location.pathname}#follow`;
 }
+/* ===== تقييم أداء الخدام (MORCOS 12 ديسمبر 2026): سري للأمناء + الأمناء المساعدين اللي وافق عليهم + أمين الخدمة.
+   السيرفر هو اللي بيحدد مين يشوف مين: كل واحد بيشوف تقييمه هو بس، والأمين العام بيشوف الكل. ===== */
+const evalCan=()=>!!(D&&D.level===2&&D.me&&["أمين","أمين عام","أمين مساعد"].includes(D.me.role));
+const EV={d:null,busy:false,err:"",at:0,open:"",dr:{},msg:{}};
+const EV_LBL=["ضعيف","محتاج دعم","كويس","كويس جداً","ممتاز"];
+const EV_HINT=["بيعمل المسؤوليات اللي عليه وفي وقتها","حضوره في الاجتماع والخدمة","بيتابع اللي في لستته (مكالمات وزيارات)","مشاركته وتحضيره وقت الاجتماع","دوره في الكورال، المسرح، الرحلات… لو ليه (سيبها فاضية لو مالوش)"];
+function evLoad(){if(EV.busy)return;EV.busy=true;EV.err="";
+  callApi("evList",{},r=>{EV.busy=false;EV.d=r;EV.at=Date.now();if(!$("eval").hidden)renderEval()},
+    m=>{EV.busy=false;EV.err=/غير معروف/.test(m)?"بيتجهز… جرّب كمان دقيقة":m;if(!$("eval").hidden)renderEval()})}
+function evDraft(x){return EV.dr[x.id]||(EV.dr[x.id]={s:x.mine?x.mine.s.slice():[0,0,0,0,0],note:x.mine?x.mine.note:""})}
+const evScore=s=>s.map(v=>v||"–").join(" · ");
+function renderEval(){const B=$("eval");
+  if(!EV.d){if(!EV.busy)evLoad();B.innerHTML=`<section class="panel"><p class="small muted" style="margin:0">${EV.err?`<span class="err">${esc(EV.err)}</span> <button type="button" class="link ev-re">جرّب تاني</button>`:"بيحمّل…"}</p></section>`;
+    const re=B.querySelector(".ev-re");if(re)re.onclick=()=>{EV.err="";evLoad();renderEval()};return}
+  const R=EV.d,L=R.list||[],done=L.filter(x=>x.mine).length,C=R.crit||[];
+  const card=x=>{const d=evDraft(x),op=EV.open===x.id,ms=EV.msg[x.id]||"";
+    return `<details class="ev" data-id="${esc(x.id)}"${op?" open":""}><summary><b>${esc(x.name)}</b>${x.role!=="خادم"?` <span class="chip">${esc(x.role)}</span>`:""}
+      ${x.mine?`<span class="ok small">✓ اتقيّم</span>`:`<span class="late small">لسه</span>`}
+      ${x.areas?`<div class="small muted">${esc(x.areas)}</div>`:""}${x.acc?"":`<div class="small muted">مالوش حساب على الموقع</div>`}</summary>
+      ${C.map((c,j)=>`<div class="ev-c"><b>${esc(c)}</b><small class="muted">${esc(EV_HINT[j]||"")}</small>
+        <div class="ev-r" data-j="${j}">${[1,2,3,4,5].map(v=>`<button type="button" class="ev-b${d.s[j]===v?" on":""}" data-v="${v}" aria-label="${v} ${EV_LBL[v-1]}">${v}</button>`).join("")}</div>
+        <small class="ev-l">${d.s[j]?EV_LBL[d.s[j]-1]:""}</small></div>`).join("")}
+      <label class="small"><b>ملاحظات</b> <span class="muted">(نقط قوته، ومحتاج يتحسن في إيه)</span><textarea class="ev-n" rows="3" maxlength="1500">${esc(d.note||"")}</textarea></label>
+      <button type="button" class="primary ev-s">💾 احفظ التقييم</button><p class="msg small${/^⚠/.test(ms)?" err":""}">${esc(ms)}</p>
+      ${x.past?`<p class="small muted" style="margin:4px 0 0">تقييمك اللي فات: ${esc(evScore(x.past.s))}</p>`:""}
+      ${R.all&&x.others&&x.others.length?`<div class="ev-o"><b class="small">تقييمات الأمناء التانيين:</b>${x.others.map(o=>`<p class="small" style="margin:2px 0">${esc(o.by.split(" ").slice(0,2).join(" "))}: <b class="num">${esc(evScore(o.s))}</b>${o.note?" · "+esc(o.note):""}</p>`).join("")}</div>`:""}
+    </details>`};
+  const meets=[...new Set(L.map(x=>x.meet))].sort((a,b)=>(a==="تانية")-(b==="تانية")),mn=m=>m==="الربع قرن"?"الربع قرن +25":m==="تانية"?"خدمات تانية":m;
+  B.innerHTML=`<section class="panel"><h3>📝 تقييم أداء الخدام <span class="muted">· ${esc(R.per||"")}</span></h3>
+      <p class="small" style="margin:0">🔒 سري: تقييمك محدش بيشوفه غيرك وأمين الخدمة.</p>
+      <p class="small muted" style="margin:0">قيّمت <b class="num">${done}</b> من <b class="num">${L.length}</b>. دوس على الاسم، اختار من 1 (ضعيف) لـ 5 (ممتاز)، واحفظ.</p></section>
+    ${meets.map(m=>{const M=L.filter(x=>x.meet===m);return `<section class="panel"><h3>${esc(mn(m))} <span class="muted">(${M.filter(x=>x.mine).length}/${M.length})</span></h3>${M.map(card).join("")}</section>`}).join("")||`<section class="panel"><p class="empty">مفيش خدام تحتك.</p></section>`}`;
+  B.querySelectorAll("details.ev").forEach(el=>{const id=el.dataset.id,x=L.find(y=>y.id===id),d=evDraft(x);
+    el.addEventListener("toggle",()=>{if(el.open){EV.open=id;B.querySelectorAll("details.ev[open]").forEach(o=>{if(o!==el)o.open=false})}else if(EV.open===id)EV.open=""});
+    el.querySelectorAll(".ev-r").forEach(r=>r.onclick=e=>{const b=e.target.closest(".ev-b");if(!b)return;const j=+r.dataset.j,v=+b.dataset.v;d.s[j]=d.s[j]===v?0:v;
+      r.querySelectorAll(".ev-b").forEach(o=>o.classList.toggle("on",+o.dataset.v===d.s[j]));r.nextElementSibling.textContent=d.s[j]?EV_LBL[d.s[j]-1]:""});
+    el.querySelector(".ev-n").oninput=e=>{d.note=e.target.value};
+    const sv=el.querySelector(".ev-s");sv.onclick=()=>{const ms=sv.nextElementSibling;
+      if(!d.s.some(Boolean)){ms.className="msg small err";ms.textContent="⚠️ اختار رقم في حاجة واحدة على الأقل";return}
+      sv.disabled=true;sv.textContent="بيحفظ…";ms.className="msg small";ms.textContent="";
+      callApi("evSave",{id,s:d.s,note:d.note},r=>{x.mine={s:d.s.slice(),note:d.note,at:r.at};EV.msg[id]="✓ اتحفظ";
+        const nx=L.find(y=>!y.mine&&y.meet===x.meet)||L.find(y=>!y.mine);EV.open=nx?nx.id:"";renderEval();
+        const o=B.querySelector(`details.ev[data-id="${CSS.escape(EV.open)}"]`);if(o)o.scrollIntoView({behavior:"smooth",block:"start"})},
+        m=>{sv.disabled=false;sv.textContent="💾 احفظ التقييم";EV.msg[id]="⚠️ "+m;ms.className="msg small err";ms.textContent="⚠️ "+m})}});
+}
 function renderWeek(){
   const R=weekData(),W=$("week"),txt=weekText(R);
   const li=(x,i,sec)=>`<li data-i="${i}" data-s="${sec}">${esc(x.t)}${x.say&&x.say.status!=="اتقفلت"&&x.say.kind!=="عملت"?` <button type="button" class="link sclose">✓ اتحل</button>`:""}${x.ev&&D.level===2&&(sec==="dec"||sec==="next")?` <button type="button" class="link eown">👤 مسؤول</button>`:""}${x.meet&&x.meet.d>=D.today?` <button type="button" class="link mown">👤 مسؤول</button>`:""}${x.meet&&x.meet.d<=D.today&&x.meet.d>=R.from?` <button type="button" class="link moff">${x.meet.p.status==="ملغي"||x.meet.p.status==="اتأجل"?"↩︎ اتعمل":"اتلغى؟"}</button>`:""}</li>`;
@@ -3355,7 +3404,7 @@ const ADM_PAGES=["admin","approve","team","ratings","year","week","abouna"];
 function renderAdmin(){
   const nw=(D.regs||[]).filter(r=>r.status==="مستني").length,nf=(D.regs||[]).filter(r=>r.forgot).length,nu=(D.users||[]).filter(u=>u.status==="مستني").length;
   const R0=weekData(),hot=R0.dec.length+R0.prob.length;
-  const L=[...(myRank()>=3?[["abouna","🙏","الخدمة بالأرقام (صفحة أبونا)",""]]:[]),["week","📊","تقرير الأسبوع لأبونا",hot?hot+" محتاج تتابعه":"جاهز"],["trips","🚌","إدارة الرحلات",""],...(can("regs")?[["approve","📝","طلبات التسجيل",[nw?nw+" مستني":"",nf?nf+" نسي الرقم السري مستني":""].filter(Boolean).join(" · ")||"مفيش جديد"]]:[]),["team","👥","الخدام والصلاحيات",nu?nu+" مستني":""],["ratings","⭐","التقييمات لايف",""],["year","📅","خطة السنة",""],["plan","🗓","جدول التشغيل وتجهيز الإيفنتات",(n=>n?n+" خطوة متأخرة محتاج تتابعها":"")(opsLateAll().length)],
+  const L=[...(evalCan()?[["eval","📝","تقييم أداء الخدام (سري)",""]]:[]),...(myRank()>=3?[["abouna","🙏","الخدمة بالأرقام (صفحة أبونا)",""]]:[]),["week","📊","تقرير الأسبوع لأبونا",hot?hot+" محتاج تتابعه":"جاهز"],["trips","🚌","إدارة الرحلات",""],...(can("regs")?[["approve","📝","طلبات التسجيل",[nw?nw+" مستني":"",nf?nf+" نسي الرقم السري مستني":""].filter(Boolean).join(" · ")||"مفيش جديد"]]:[]),["team","👥","الخدام والصلاحيات",nu?nu+" مستني":""],["ratings","⭐","التقييمات لايف",""],["year","📅","خطة السنة",""],["plan","🗓","جدول التشغيل وتجهيز الإيفنتات",(n=>n?n+" خطوة متأخرة محتاج تتابعها":"")(opsLateAll().length)],
     ...D.weekly.map((w,i)=>["meet-"+(i+1),"📖","برنامج "+(w.short||w.title.replace("اجتماع ","")),""])];
   // أبونا متسجل كشاب ومعندوش صفحته لسه: زرار واحد يفتحهاله (MORCOS 27 نوفمبر)
   const abR=myRank()>=3&&!(D.users||[]).some(u=>u.role==="أبونا"&&u.status==="مقبول")?(D.regs||[]).find(r=>r.status==="مقبول"&&/^(القس|القمص|ابونا|أبونا)\s/.test(String(r.name||"").trim())):null;
@@ -3886,18 +3935,20 @@ function route(){
   if(h==="trips"&&D.level&&!bkSee())h="follow";
   if(h==="approve"&&!can("regs"))h="follow";
   if((h==="team"||h==="admin"||h==="week")&&D.level!==2)h="follow";
+  if(h==="eval"&&!evalCan())h="follow";   // تقييم الخدام: للأمناء بس (والسيرفر بيتأكد تاني)
   if(D.level===1&&!["follow","home","me","approve","att","servant","plan","trips","guide"].includes(h))h="follow";   // الخادم بيشوف شغله والشباب وبروفايله بس
-  const m=/^m-(\d{4}-\d{2})$/.exec(h), mt=/^meet-(\d+)$/.exec(h), isHome=h==="home", isFollow=h==="follow", isAp=h==="approve", isK=h==="servant", isT=h==="team", isR=h==="ratings", isMe=h==="me", isA=h==="admin", isAt=h==="att", isP=h==="plan", isTr=h==="trips", isW=h==="week", isG=h==="guide", isAb=h==="abouna";
-  $("year").hidden=!!(m||mt||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isW||isG||isAb);$("abouna").hidden=!isAb;$("week").hidden=!isW;$("guide").hidden=!isG;$("trips").hidden=!isTr;$("plan").hidden=!isP;$("admin").hidden=!isA;$("att").hidden=!isAt;$("me").hidden=!isMe;$("ratings").hidden=!isR;$("approve").hidden=!isAp;$("month").hidden=!m;$("back").hidden=!m;$("meet").hidden=!mt;
+  const m=/^m-(\d{4}-\d{2})$/.exec(h), mt=/^meet-(\d+)$/.exec(h), isHome=h==="home", isFollow=h==="follow", isAp=h==="approve", isK=h==="servant", isT=h==="team", isR=h==="ratings", isMe=h==="me", isA=h==="admin", isAt=h==="att", isP=h==="plan", isTr=h==="trips", isW=h==="week", isG=h==="guide", isAb=h==="abouna", isE=h==="eval";
+  $("year").hidden=!!(m||mt||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isW||isG||isAb||isE);$("eval").hidden=!isE;$("abouna").hidden=!isAb;$("week").hidden=!isW;$("guide").hidden=!isG;$("trips").hidden=!isTr;$("plan").hidden=!isP;$("admin").hidden=!isA;$("att").hidden=!isAt;$("me").hidden=!isMe;$("ratings").hidden=!isR;$("approve").hidden=!isAp;$("month").hidden=!m;$("back").hidden=!m;$("meet").hidden=!mt;
   $("khadem").hidden=!isK;$("team").hidden=!isT;$("staff").hidden=!!D.level||isK||isMe||!!YT();   // اللي داخل بحسابه مش محتاج الفورم ده (الخادم بيدخل من نفس «دخول» فوق)
   $("home").hidden=!isHome;$("follow").hidden=!isFollow;document.body.classList.toggle("fpage",isFollow&&!!D.me);
   document.body.classList.toggle("youth",isHome||((isMe||isK)&&!D.level));document.body.classList.toggle("mem",!!D.level||regOk());$("hero").hidden=!isHome;
-  $("pdfBtn").hidden=!!D.preview||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isG||isAb;
+  $("pdfBtn").hidden=!!D.preview||isE||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isG||isAb;
   const w=mt&&D.weekly[+mt[1]-1];
-  $("title").textContent=m?"تفاصيل الشهر":w?w.title:isHome?"خدمة الشباب":isTr?"إدارة الرحلات":isFollow?"شغلي":isA?"الإدارة":isAp?"طلبات التسجيل":isK?"أنا خادم":isT?"الخدام":isR?"التقييمات":isMe?"بروفايلي":isAt?"الغياب":isP?"جدول التشغيل":isW?"تقرير الأسبوع":isG?"دليل الخادم":isAb?"الخدمة بالأرقام":"خطة السنة";
-  renderNav(isAb?"abouna":isTr?"trips":isW?"week":mt?h:isHome?"home":isFollow||isAt||isP||isG?"follow":isAp?"approve":isK?"me":isT?"team":isR?"ratings":isMe?"me":isA?"admin":"year");
+  $("title").textContent=isE?"تقييم أداء الخدام":m?"تفاصيل الشهر":w?w.title:isHome?"خدمة الشباب":isTr?"إدارة الرحلات":isFollow?"شغلي":isA?"الإدارة":isAp?"طلبات التسجيل":isK?"أنا خادم":isT?"الخدام":isR?"التقييمات":isMe?"بروفايلي":isAt?"الغياب":isP?"جدول التشغيل":isW?"تقرير الأسبوع":isG?"دليل الخادم":isAb?"الخدمة بالأرقام":"خطة السنة";
+  renderNav(isE?"admin":isAb?"abouna":isTr?"trips":isW?"week":mt?h:isHome?"home":isFollow||isAt||isP||isG?"follow":isAp?"approve":isK?"me":isT?"team":isR?"ratings":isMe?"me":isA?"admin":"year");
   if(isA)renderAdmin();
   if(isW)renderWeek();
+  if(isE)renderEval();
   if(isAb)renderAbouna();
   if(isG)renderGuide();
   if(isAt)renderAtt();
@@ -3913,7 +3964,7 @@ function route(){
   if(isTr)renderTrips();
   if(m)renderMonth(m[1]);
   if(mt){meetMonth=null;renderMeet(+mt[1]-1)}
-  document.querySelector("footer span").hidden=!D.level||!!(isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isW||isG||isAb);   // ملاحظة الزحمة لخطة السنة بس
+  document.querySelector("footer span").hidden=!D.level||!!(isE||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isW||isG||isAb);   // ملاحظة الزحمة لخطة السنة بس
   window.scrollTo(0,0);
 }
 
