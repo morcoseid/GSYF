@@ -744,6 +744,16 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .fc-c.calm .n{color:var(--muted);font-weight:400;font-size:.85rem}
 .fc-p{flex:none;font-size:.7rem;padding:2px 8px;border-radius:99px;font-weight:700;white-space:nowrap}
 .fc-p.fix{background:var(--accent);color:#fff}.fc-p.hi{background:var(--accent-soft);color:var(--accent)}.fc-p.mid{background:var(--mid-soft);color:var(--mid)}.fc-p.low{color:var(--muted);border:1px dashed var(--line)}
+.pushbox{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;padding:12px 14px;border-radius:14px;border:1.5px solid #C9A24A;background:linear-gradient(135deg,rgba(201,162,74,.14),rgba(90,14,9,.06));color:var(--fg)}
+.pushbox[hidden]{display:none}.pushbox b{font-size:1.02em}.pushbox span{font-size:.92em;color:var(--muted);line-height:1.6}
+.pb-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.pb-btns button{border-radius:999px;padding:8px 16px;font-weight:700;border:1.5px solid #C9A24A;background:transparent;color:var(--fg);cursor:pointer}
+.pb-btns .pb-on{background:#5A0E09;border-color:#5A0E09;color:#fff}
+.pb-btns .pb-later{border-color:transparent;color:var(--muted);font-weight:500}
+.pb-msg{margin:0;font-size:.9em;color:var(--calm)}.pb-msg.bad{color:var(--busy)}
+.pbr-to{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.pbr-to label{cursor:pointer}.pbr-to input{position:absolute;opacity:0}
+.pbr-to span{display:inline-block;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line)}.pbr-to input:checked+span{border-color:#5A0E09;background:#5A0E09;color:#fff}
+.pbr input.pbr-t,.pbr textarea{width:100%;box-sizing:border-box;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -1416,6 +1426,7 @@ function renderHome0(){
   $("home").innerHTML=`
     ${inCard()}
     ${claimCard()}
+    ${YT()?pushBox():""}
     ${feat?`<section class="y-feat" data-row="${feat.row}"><div class="ft-in ev" data-row="${feat.row}"><span class="ft-tag">${isMeetEv(feat)?"قيّم الاجتماع 🤍":"قيّم الحفلة 🎉"}</span><h2>${esc(feat.title)}</h2><p class="ft-sub">${dl(feat.date)}${feat.place?" · "+esc(feat.place):""}</p>${fDone?`<p class="ok">شكرا على رأيك 💛</p>`:`<p class="ft-txt">رأيك هيفرق في ${isMeetEv(feat)?"الاجتماع":"الحفلة"} الجاي${isMeetEv(feat)?"":"ة"}. دقيقتين بس، ومن غير اسم.</p><div class="btns"><button type="button" class="primary ft-go">ابدأ التقييم</button></div>`}</div></section>`:""}
     ${(D.news||[]).filter(n=>n.show==="الكل").map(n=>`<div class="y-news"><span class="y-tag">إعلان</span><div>${esc(n.text)}</div></div>`).join("")}
     ${locked?bkTeaser+regSec:""}
@@ -1504,6 +1515,75 @@ function doInstall(b){if(deferredInstall){deferredInstall.prompt();deferredInsta
 // رابط #app: بيفتح الصفحة على زرار التنزيل والشرح مفتوح
 function appGo(){if(location.hash!=="#app"||window._appGo)return;window._appGo=1;setTimeout(()=>{const w=document.querySelector("#home .inst-wrap");if(!w)return;w.scrollIntoView({block:"center"});w.classList.add("inst-hi");const t=w.querySelector(".inst-ios");if(!deferredInstall){t.innerHTML=instHelp();t.hidden=false}},120)}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* ================= إشعارات الموبايل (MORCOS 12 ديسمبر) =================
+   «🔔 فعّل الإشعارات»: الموبايل بيشترك، والسيرفر بيبعت إشعار يرن وينزل في الشريط اللي فوق حتى والأبلكيشن مقفول.
+   بيوصل: طلبات الانضمام للأمناء، القبول للشاب، الحجز الجديد لمسؤول الرحلات، الجداد في الافتقاد للخادم، تذكير يوم الاجتماع، ورسايل الأمناء. */
+let PS="";   // no / ios / denied / off / on
+function pushSupported(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&location.protocol==="https:"}
+async function pushCalc(){
+  if(!pushSupported()){PS=isIOS()&&!isStandalone()?"ios":"no";return PS}
+  if(Notification.permission==="denied"){PS="denied";return PS}
+  try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();PS=sub&&Notification.permission==="granted"?"on":"off"}catch(e){PS="off"}
+  return PS}
+const pushWho=()=>KEY||YT()||"";
+function pushBox(full){if(!pushWho()&&!(D&&D.level))return "";return `<div class="pushbox${full?" pb-full":""}"></div>`}
+function pushPaint(){
+  const els=document.querySelectorAll(".pushbox");if(!els.length)return;
+  if(!PS){pushCalc().then(pushPaint);return}
+  const snooze=+lsGet("gsyf_pushz")||0,hideSmall=Date.now()<snooze;
+  els.forEach(el=>{const full=el.classList.contains("pb-full");let h="";
+    if(PS==="off")h=(full||!hideSmall)?`<b>🔔 فعّل الإشعارات</b><span>عشان يوصلك تذكير الاجتماع وكل جديد على الموبايل، حتى والأبلكيشن مقفول.</span><div class="pb-btns"><button type="button" class="pb-on">فعّل الإشعارات</button>${full?"":`<button type="button" class="pb-later">مش دلوقتي</button>`}</div><p class="pb-msg" hidden></p>`:"";
+    else if(PS==="on")h=full?`<b>🔔 الإشعارات شغالة على الموبايل ده</b><div class="pb-btns"><button type="button" class="pb-test">ابعتلي إشعار تجربة</button><button type="button" class="pb-off">اقفل الإشعارات</button></div><p class="pb-msg" hidden></p>`:"";
+    else if(PS==="ios")h=(full||!hideSmall)?`<b>🔔 الإشعارات على الآيفون</b><span>بتشتغل من الأبلكيشن بس: افتح الموقع في <b>Safari</b>، دوس <b>⬆︎</b> واختار <b>Add to Home Screen</b>، وافتح الأبلكيشن من الشاشة الرئيسية وفعّلها من هنا.</span>${full?"":`<div class="pb-btns"><button type="button" class="pb-later">تمام</button></div>`}`:"";
+    else if(PS==="denied")h=full?`<b>🔕 الإشعارات مقفولة</b><span>اتقفلت للموقع ده من المتصفح. افتح <b>⋮</b> ← <b>الإعدادات</b> ← <b>إعدادات المواقع</b> ← <b>الإشعارات</b>، وفعّلها لـ morcoseid.github.io، وبعدين ارجع هنا.</span>`:"";
+    else if(PS==="no")h=full?`<b>🔕 الإشعارات</b><span>المتصفح ده مش بيدعم الإشعارات. افتح الموقع من <b>Chrome</b> (أو من الأبلكيشن على الآيفون).</span>`:"";
+    el.innerHTML=h;el.hidden=!h;
+    const q=s=>el.querySelector(s),msg=(t,bad)=>{const m=q(".pb-msg");if(m){m.textContent=t;m.hidden=!t;m.classList.toggle("bad",!!bad)}};
+    if(q(".pb-on"))q(".pb-on").onclick=e=>pushOn(e.target,msg);
+    if(q(".pb-later"))q(".pb-later").onclick=()=>{lsSet("gsyf_pushz",String(Date.now()+7*864e5));pushPaint()};
+    if(q(".pb-test"))q(".pb-test").onclick=e=>{const b=e.target;b.disabled=true;pushSync(true).then(r=>{b.disabled=false;msg(r&&r.sent?"اتبعت ✅ بص على الشريط اللي فوق":"اتبعت. لو موصلش في دقيقة، اقفل الإشعارات وفعّلها تاني")}).catch(m=>{b.disabled=false;msg(String(m),1)})};
+    if(q(".pb-off"))q(".pb-off").onclick=e=>{e.target.disabled=true;pushOff().then(()=>{PS="off";pushPaint()})};
+  })}
+function b64uBytes(s){const b=atob(s.replace(/-/g,"+").replace(/_/g,"/"));const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+const apiP=(a,p,ms)=>new Promise((ok,no)=>callApiT(a,p,ms||30000,ok,no));
+function pushDev(){const u=navigator.userAgent;return (/iphone|ipad/i.test(u)?"iPhone":/android/i.test(u)?"Android":/windows/i.test(u)?"Windows":/mac/i.test(u)?"Mac":"")+" · "+(/edg/i.test(u)?"Edge":/firefox/i.test(u)?"Firefox":/chrome|crios/i.test(u)?"Chrome":/safari/i.test(u)?"Safari":"")+(isStandalone()?" · أبلكيشن":"")}
+async function pushSubObj(){
+  const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;
+  let key=lsGet("gsyf_pushk");if(!key){key=(await apiP("pushKey",{})).key;if(!key)throw "حصلت مشكلة، جرّب تاني";lsSet("gsyf_pushk",key)}
+  let sub=await reg.pushManager.getSubscription();
+  if(sub&&lsGet("gsyf_pushk_s")!==key){try{await sub.unsubscribe()}catch(e){}sub=null}
+  if(!sub){sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(key)});lsSet("gsyf_pushk_s",key)}
+  return sub}
+// بيسجّل الموبايل ده باسم اللي داخل (وبيبعت تجربة لو test)
+async function pushSync(test){const sub=await pushSubObj();const r=await apiP("pushSub",{ep:sub.endpoint,ua:pushDev(),tok:YT(),test:test?1:0});lsSet("gsyf_pushd",(D&&D.today||"")+"|"+pushWho());return r}
+async function pushOn(btn,msg){
+  btn.disabled=true;const t0=btn.textContent;btn.textContent="لحظة…";msg("");
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=="granted"){PS=perm==="denied"?"denied":"off";btn.disabled=false;btn.textContent=t0;msg(perm==="denied"?"الإشعارات اتقفلت من المتصفح. افتح ⋮ ← الإعدادات ← إعدادات المواقع ← الإشعارات، وفعّلها للموقع ده":"لازم تدوس «سماح» (Allow) عشان الإشعارات توصل",1);return}
+    const r=await pushSync(true);PS="on";pushPaint();
+    document.querySelectorAll(".pushbox:not(.pb-full)").forEach(x=>{x.hidden=false;x.innerHTML=`<b>✅ الإشعارات اشتغلت</b><span>${r&&r.sent?"بعتنالك إشعار تجربة دلوقتي، بص على الشريط اللي فوق.":"من هنا ورايح هيوصلك كل جديد."}</span>`;setTimeout(()=>{x.hidden=true},9000)});
+  }catch(e){btn.disabled=false;btn.textContent=t0;msg(typeof e==="string"?e:"معرفناش نفعّلها على الموبايل ده. جرّب من Chrome، أو كلّمنا",1)}}
+async function pushOff(){try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub){apiP("pushOff",{ep:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}}catch(e){}}
+// كل يوم (أو لو حد تاني دخل على نفس الموبايل): نأكد إن الموبايل متسجل باسم اللي داخل دلوقتي
+function pushDaily(){if(!pushWho()||!pushSupported()||Notification.permission!=="granted")return;if(lsGet("gsyf_pushd")===(D&&D.today||"")+"|"+pushWho())return;
+  pushCalc().then(s=>{if(s==="on")pushSync(false).catch(()=>{})})}
+// الأمين يبعت إشعار للموبايلات (الأمين العام للكل، الأمين لاجتماعه)
+function pushBroadPanel(){
+  const rk=myRank();if(rk<2||AB())return "";const g=D.me?D.me.group:"";
+  const to=rk>=3?["الكل","جامعيين","الربع قرن","الخدام"]:g==="الاتنين"?["جامعيين","الربع قرن","الخدام"]:["جامعيين","الربع قرن"].includes(g)?[g,"الخدام"]:[];
+  if(!to.length)return "";const L={"الكل":"الكل (شباب وخدام)","جامعيين":"شباب الجامعيين","الربع قرن":"شباب +25","الخدام":"الخدام"};
+  return `<section class="panel pbr"><p class="small muted" style="margin:0 0 8px">بيوصل كإشعار على موبايلات اللي مفعّلين الإشعارات بس. اكتبه قصير.</p>
+   <div class="pbr-to">${to.map((x,i)=>`<label><input type="radio" name="pbrto" value="${x}"${i?"":" checked"}><span>${L[x]}</span></label>`).join("")}</div>
+   <input class="pbr-t" maxlength="60" placeholder="العنوان (مثلاً: الاجتماع النهارده في الكنيسة الكبيرة)">
+   <textarea class="pbr-b" maxlength="180" rows="2" placeholder="التفاصيل (اختياري)"></textarea>
+   <div class="btns"><button type="button" class="primary pbr-go">ابعت الإشعار</button></div><p class="small pbr-m" hidden></p></section>`}
+function pushBroadBind(root){const s=root.querySelector(".pbr");if(!s)return;const b=s.querySelector(".pbr-go"),m=s.querySelector(".pbr-m");
+  b.onclick=()=>{const to=(s.querySelector("input[name=pbrto]:checked")||{}).value,t=s.querySelector(".pbr-t").value.trim(),body=s.querySelector(".pbr-b").value.trim();
+    if(t.length<3){m.hidden=false;m.textContent="اكتب العنوان";return}
+    b.disabled=true;b.textContent="بيتبعت…";m.hidden=true;
+    callApiT("pushBroad",{to,title:t,body},60000,r=>{b.disabled=false;b.textContent="ابعت الإشعار";m.hidden=false;m.textContent=`✅ اتبعت لـ ${r.sent||0} موبايل`;s.querySelector(".pbr-t").value="";s.querySelector(".pbr-b").value=""},e=>{b.disabled=false;b.textContent="ابعت الإشعار";m.hidden=false;m.textContent=e})}}
+new MutationObserver(()=>{if(window._pbT)return;window._pbT=requestAnimationFrame(()=>{window._pbT=0;if(document.querySelector(".pushbox:empty:not([hidden])"))pushPaint();document.querySelectorAll(".pbr:not([data-b])").forEach(x=>{x.dataset.b=1;pushBroadBind(x.parentNode)})})}).observe(document.body,{childList:true,subtree:true});
 /* ================= التسجيل (الشباب) ================= */
 const REG_ST={"مستني":["⏳","طلبك وصل وبيتراجع. أول ما نوافق عليه الصفحة كلها هتتفتح لك."],"مقبول":["✅","اتقبلت! أهلا بيك في G.S.Y. Family 💛"],"مرفوض":["✖️","طلبك متقبلش. لو في حاجة غلط كلمنا على الواتساب."]};
 // زرار واتساب الخدمة (بيفتح الشات على طول برسالة جاهزة)
@@ -1775,6 +1855,7 @@ function renderMe(){
     <section class="panel me-qr"><h3>🎟️ كود الحضور بتاعي</h3><p class="small muted" style="margin:0 0 8px">وريه للخادم على باب الاجتماع وهو يسكانه، من غير ما تعمل حاجة.</p><button type="button" class="btn primary me-qrb">اعرض الكود</button></section>
     ${meAsk(p)}<section class="panel me-data"></section>`
       :`<p class="muted" style="text-align:center;padding:16px">بيحمّل بياناتك…</p>`):""}
+    ${pushBox(true)}
     ${!ok?`<p class="small muted" style="text-align:center;margin:0">مواعيد الاجتماعات هتتفتح لك أول ما طلبك يتقبل. الرحلات تقدر تحجزها من دلوقتي.</p>`:""}
     ${sv&&mcMeets().length?`<a class="btn primary me-mc" href="#follow" onclick="lsSet('gsyf_ftab','me');setTimeout(()=>{const x=$('mc');x&&x.scrollIntoView({behavior:'smooth'})},150)">📣 اكتب إعلان الاجتماع الجاي</a>`:""}
     <div class="btns">${sv?`<a class="btn" href="#follow">شغلي</a>`:`<a class="btn" href="#home">الصفحة الرئيسية</a>`}</div>
@@ -1784,7 +1865,7 @@ function renderMe(){
     callApi("myQr",{tok},r=>{qb.disabled=false;qb.textContent="اعرض الكود";lsSet("gsyf_mq_"+tok.slice(2,13),r.t);lsSet("gsyf_mq",r.t);mqShow(r.t,nick||real.split(" ")[0])},m=>{qb.disabled=false;qb.textContent="اعرض الكود";alert(m)})};
   if(p&&lsGet("gsyf_ggo")){lsSet("gsyf_ggo","");const g=box.querySelector(".me-p25");if(g)setTimeout(()=>g.scrollIntoView({behavior:"smooth",block:"center"}),200)}
   if(tok&&p){meData(box.querySelector(".me-data"),tok,p);bindAsk(box,tok,p);const md=box.querySelector("#md");if(md)mdLoad(md,tok,p)}
-  box.querySelector(".me-out").onclick=e=>{e.preventDefault();if(!confirm("تخرج من حسابك؟\nعلشان تدخل تاني هتحتاج رقم موبايلك والرقم السري."))return;MEP=null;if(D.level)logout();else{yOut();location.hash="home";renderHome()}};
+  box.querySelector(".me-out").onclick=e=>{e.preventDefault();if(!confirm("تخرج من حسابك؟\nعلشان تدخل تاني هتحتاج رقم موبايلك والرقم السري."))return;MEP=null;pushOff();if(D.level)logout();else{yOut();location.hash="home";renderHome()}};
   if(tok&&!p)callApi("profile",{tok},r=>{if(r.key&&!D.level){load(r.key,true);return}MEP={tok,me:r.me};ySave({name:r.me.name,nick:r.me.nick||"",gender:r.me.gender||"",status:r.me.status});lsSet("gsyf_yphoto",r.me.photo||"");meBtn();setMyBk(r.me.bookings||[]);if(location.hash==="#me")renderMe()},
     m=>{if(/ادخل/.test(m)){yOut();box.innerHTML=`<section class="panel" id="inBox"></section>`;yLoginForm(box.querySelector("#inBox"),{note:"رقمك السري اتغير، ادخل بالرقم الجديد",done:()=>{location.hash="me";renderMe()}});return}box.insertAdjacentHTML("beforeend",`<p class="err small">${esc(m)}</p>`)});
 }
@@ -1879,7 +1960,7 @@ function renderTrips(){
   const evs=D.events.filter(e=>!isRsvp(e.title)&&(e.booking||bk[e.title+"|"+e.date])).filter(e=>!own||own.includes(e.title+"|"+e.date)).filter(e=>(e.end||e.date)>=iso(addDays(parse(t),-7))).sort((a,b)=>a.date.localeCompare(b.date));
   if(!evs.some(e=>e.row===TRIP.ev))TRIP.ev=evs.length?evs[0].row:0;
   const e=evs.find(x=>x.row===TRIP.ev);
-  const head=`${tripsOnly()&&D.me?`<p class="hello">أهلاً ${esc(D.me.nick||D.me.name.split(" ")[0])} 👋 <span class="me-tag">مسؤول الرحلات</span></p>`:""}${ed?"":`<p class="note" style="margin:0">👀 إنت بتشوف بس. تأكيد الدفع والإلغاء لمسؤول الرحلات.</p>`}
+  const head=`${tripsOnly()?pushBox():""}${tripsOnly()&&D.me?`<p class="hello">أهلاً ${esc(D.me.nick||D.me.name.split(" ")[0])} 👋 <span class="me-tag">مسؤول الرحلات</span></p>`:""}${ed?"":`<p class="note" style="margin:0">👀 إنت بتشوف بس. تأكيد الدفع والإلغاء لمسؤول الرحلات.</p>`}
     ${evs.length>1?`<div class="tr-evs">${evs.map(x=>`<button type="button" class="pt tr-ev" data-ev="${x.row}" aria-pressed="${x.row===TRIP.ev}">${esc(x.title)} · ${dm(x.date)}</button>`).join("")}</div>`:""}`;
   if(!e){T.innerHTML=head+`<section class="panel"><p class="empty">مفيش رحلة أو إيفنت الحجز فيه مفتوح دلوقتي. الحجز بيتفتح من عمود "الحجز" في شيت الإيفنتات.</p></section>`;bindTrips(T);return}
   // الترتيب بوقت الحجز بالظبط (ولو نفس الدقيقة: اللي اتسجل في الشيت الأول). أول "عدد الأماكن" مؤكدين والباقي قائمة انتظار (MORCOS 15 نوفمبر)
@@ -2036,7 +2117,7 @@ function renderFollow(){
   // «شغلي» ٣ تابات (MORCOS 27 نوفمبر: «شغلي فيها حاجات كتير»): مطلوب مني / الناس / الخدمة. كله بيترسم، والتاب التانية بس مستخبية
   // التبسيط (MORCOS 4 ديسمبر): اللي محتاج منك حاجة بس مفتوح فوق، والباقي سطر واحد بيتفتح بدوسة
   const prepH=prepPanel(fold),mcS=mcSum(),sm=(D.srvMeet||[])[0];let pgS;
-  const T1=`${thuNote()}
+  const T1=`${pushBox()}${thuNote()}
     ${evmPanel()}${askQPanel()}
     ${prepH}
     ${D.me&&mine.length?`<section class="panel"><h3>تاسكاتي (${mine.length})</h3>${mine.map(taskRow).join("")}</section>`:""}
@@ -2048,6 +2129,7 @@ function renderFollow(){
     ${monthNow?fold("mo1","📝 قيّم الخدمة الشهر ده",monthPanel(ev)):""}
     ${sm?fold("sm","👥 اجتماع الخدام: "+dm(sm.date)+(sm.topic?" · "+esc(sm.topic):""),srvMeetPanel(),-daysAgo(sm.date)<=2):""}
     ${fold("say","💬 قول للأمناء (مشكلة، قرار، حاجة عملتها)",sayPanel(),!!SAY.k)}
+    ${fold("pb","📣 ابعت إشعار للموبايلات",pushBroadPanel())}
     ${D.me&&!AB()?fold("sv","📊 ملفي (حضوري وافتقادي ومسؤولياتي)",srvMyPanel()):""}
     ${D.brand?fold("brand","🎨 رأيك في الهوية الجديدة"+(D.brand.me?` <span class="ok small">✓ بعت رأيك</span>`:` <span class="late small">مستنيين رأيك</span>`),brandPanel(),!D.brand.me&&BR.open):""}
     ${(D.news||[]).filter(n=>n.show==="الخدام").map(n=>`<div class="news">${esc(n.text)}</div>`).join("")}`;
@@ -3988,6 +4070,7 @@ function routeSafe(){clearTimeout(window._rsT);if(startedRoute&&formBusy()){wind
 let startedRoute=false;
 function start(data){
   D=data;D.holidays=D.holidays||[];
+  setTimeout(pushDaily,4000);
   const t=parse(D.today),c=D.cal[D.today];
   $("sub").textContent=`النهارده ${WD[t.getDay()]} ${t.getDate()} ${GM[t.getMonth()]}${c?" · "+c.c:""}`;
   $("heroDate").textContent=`النهارده ${WD[t.getDay()]} ${t.getDate()} ${GM[t.getMonth()]}${c?" · "+c.c:""}`;$("heroDate").hidden=false;
@@ -4051,7 +4134,7 @@ function yCheck(){const em=lsGet("gsyf_reg");if(!D||D.level||(!em&&!YT()))return
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||!D||PREVIEW_DATA)return;
   if(Date.now()-lastLoad>20000){lastLoad=Date.now();if(D.level)load();else yCheck()}});
 setInterval(()=>{if(document.visibilityState==="visible"&&D&&!D.level&&!PREVIEW_DATA&&(lsGet("gsyf_reg_st")!=="مقبول"||lsGet("gsyf_srv")==="مستني"))yCheck()},30000);
-function logout(){try{localStorage.removeItem("gsyf_key")}catch(e){}yOut();KEY="";location.hash="";load("")}
+function logout(){pushOff();try{localStorage.removeItem("gsyf_key")}catch(e){}yOut();KEY="";location.hash="";load("")}
 /* ===== شاشة الحضور الخفيفة (MORCOS 26 نوفمبر) =====
    الـ QR بيفتح الشاشة دي فوق كل حاجة، قبل ما الموقع يحمّل، ومحدش بيمسحها وهو بيكتب (مش جوه الرئيسية).
    داخل قبل كده = زرار واحد. مش داخل = موبايل + رقم سري (بيفضل داخل على الموبايل ده بعد كده).

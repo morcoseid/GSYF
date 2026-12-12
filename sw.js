@@ -2,7 +2,7 @@
 // الصفحة نفسها: من النت الأول (عشان التعديلات توصل فورًا)، ولو النت بطيء (أكتر من 3 ثواني) أو مفيش نت من النسخة المحفوظة.
 // qr.js و jsqr.js بيتحفظوا من أول مرة، عشان كود الحضور والسكانر يشتغلوا من غير نت (MORCOS 10 ديسمبر).
 // الصور والملفات الثابتة: من المحفوظ على طول وبتتحدث في الخلفية (MORCOS 10 ديسمبر: الموقع يفتح أسرع).
-const C = 'gsyf-v4';
+const C = 'gsyf-v5';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'icon-192.png', 'manifest.json', 'qr.js', 'jsqr.js']))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
 const save = (req, r) => { if (r && r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(req, cp)); } return r; };
@@ -28,5 +28,40 @@ self.addEventListener('fetch', e => {
     const net = fetch(e.request).then(r => save(e.request, r));
     if (hit) { net.catch(() => {}); return hit; }
     return net;
+  }));
+});
+
+// ===== إشعارات الموبايل (MORCOS 12 ديسمبر) =====
+// السيرفر بيبعت «خبطة» فاضية، والموبايل بيصحى ويسأل السيرفر عن الجديد ويطلّع الإشعار (حتى لو الأبلكيشن مقفول)
+const API = 'https://script.google.com/macros/s/AKfycbxIUqWldwsg62dQ9WzmNdkbJCPXYyj6XLdQXB615QJ048366UsdQpCrnQYZzmp_QnpZ/exec';
+self.addEventListener('push', e => {
+  e.waitUntil((async () => {
+    let n = [];
+    try {
+      const sub = await self.registration.pushManager.getSubscription();
+      if (sub) {
+        const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 25000);
+        const r = await fetch(API + '?' + new URLSearchParams({ api: 'write', a: 'pushInbox', p: JSON.stringify({ ep: sub.endpoint }) }), { signal: ac.signal });
+        clearTimeout(tm);
+        const j = await r.json(); n = (j && j.n) || [];
+      }
+    } catch (err) { }
+    if (!n.length) {                 // الجديد اتجاب مع خبطة قبلها: نعيد آخر إشعار ظاهر من غير صوت بدل ما نكرر
+      const ex = await self.registration.getNotifications().catch(() => []);
+      if (ex.length) { const l = ex[ex.length - 1]; return self.registration.showNotification(l.title, { body: l.body, icon: 'icon-192.png', badge: 'badge.png', dir: 'rtl', lang: 'ar', tag: l.tag || 'gsyf', renotify: false, silent: true, data: l.data }); }
+      n = [{ t: 'G.S.Y. Family', b: 'فيه جديد، افتح الأبلكيشن وشوف', u: './' }];
+    }
+    await Promise.all(n.map(m => self.registration.showNotification(m.t, {
+      body: m.b || '', icon: 'icon-192.png', badge: 'badge.png', dir: 'rtl', lang: 'ar',
+      tag: m.g || undefined, renotify: !!m.g, vibrate: [200, 100, 200], data: { u: m.u || './' }
+    })));
+  })());
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.u) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) if (c.url.startsWith(self.registration.scope) && 'focus' in c) { c.navigate ? c.navigate(url).catch(() => {}) : 0; return c.focus(); }
+    return self.clients.openWindow(url);
   }));
 });
