@@ -3318,7 +3318,17 @@ function evLoad(){if(EV.busy)return;EV.busy=true;EV.err="";
     m=>{EV.busy=false;EV.err=/غير معروف/.test(m)?"بيتجهز… جرّب كمان دقيقة":m;if(!$("eval").hidden)renderEval()})}
 function evDraft(x){return EV.dr[x.id]||(EV.dr[x.id]={s:x.mine?x.mine.s.slice():[0,0,0,0,0],note:x.mine?x.mine.note:""})}
 const evScore=s=>s.map(v=>v||"–").join(" · ");
+// متابعة التقييم (لأمين الخدام بس، MORCOS 12 ديسمبر): كل مقيّم قيّم كام وفاضل مين. السيرفر مش بيبعتها لحد غيره
+function evProg(P){const all=P.length,fin=P.filter(p=>p.n&&!p.left.length).length,mn=g=>g==="الربع قرن"?"+25":g;
+  const S=[...P].sort((a,b)=>(b.left.length?1:0)-(a.left.length?1:0)||b.left.length-a.left.length);
+  return `<section class="panel"><h3>📊 مين قيّم مين <span class="muted">(${fin} من ${all} خلّصوا)</span></h3>
+    <p class="small muted" style="margin:0">ليك إنت بس. دوس على الاسم تشوف قيّم مين وفاضل مين. <button type="button" class="link ev-rf">🔄 حدّث</button></p>
+    ${S.map(p=>{const ok=p.n&&!p.left.length;return `<details class="ev evp" data-n="${esc(p.name)}"${EV.po===p.name?" open":""}><summary><b>${esc(p.name)}</b> <span class="chip">${esc(p.role)} · ${esc(mn(p.group))}</span>
+      ${ok?`<span class="ok small">✓ خلّص</span>`:`<span class="${p.done.length?"":"late "}small"><b class="num">${p.done.length}</b> من <b class="num">${p.n}</b></span>`}${p.last?`<div class="small muted">آخر تقييم ${esc(p.last)}</div>`:`<div class="small muted">لسه مابدأش</div>`}</summary>
+      ${p.left.length?`<p class="small" style="margin:6px 0 0"><span class="late">فاضل (${p.left.length}):</span> ${p.left.map(esc).join("، ")}</p>`:""}
+      ${p.done.length?`<p class="small" style="margin:6px 0 0"><span class="ok">قيّم (${p.done.length}):</span> ${p.done.map(esc).join("، ")}</p>`:""}</details>`}).join("")}</section>`}
 function renderEval(){const B=$("eval");
+  if(EV.d&&!EV.busy&&Date.now()-EV.at>30000)evLoad();   // لما تفتح الصفحة: آخر تقدّم
   if(!EV.d){if(!EV.busy)evLoad();B.innerHTML=`<section class="panel"><p class="small muted" style="margin:0">${EV.err?`<span class="err">${esc(EV.err)}</span> <button type="button" class="link ev-re">جرّب تاني</button>`:"بيحمّل…"}</p></section>`;
     const re=B.querySelector(".ev-re");if(re)re.onclick=()=>{EV.err="";evLoad();renderEval()};return}
   const R=EV.d,L=R.list||[],done=L.filter(x=>x.mine).length,C=R.crit||[];
@@ -3338,9 +3348,12 @@ function renderEval(){const B=$("eval");
   B.innerHTML=`<section class="panel"><h3>📝 تقييم أداء الخدام <span class="muted">· ${esc(R.per||"")}</span></h3>
       <p class="small" style="margin:0">🔒 سري: تقييمك محدش بيشوفه غيرك وأمين الخدمة.</p>
       <p class="small muted" style="margin:0">قيّمت <b class="num">${done}</b> من <b class="num">${L.length}</b>. دوس على الاسم، اختار من 1 (ضعيف) لـ 5 (ممتاز)، واحفظ.</p></section>
+    ${R.all&&R.prog?evProg(R.prog):""}
     ${meets.map(m=>{const M=L.filter(x=>x.meet===m);return `<section class="panel"><h3>${esc(mn(m))} <span class="muted">(${M.filter(x=>x.mine).length}/${M.length})</span></h3>${M.map(card).join("")}</section>`}).join("")||`<section class="panel"><p class="empty">مفيش خدام تحتك.</p></section>`}`;
-  B.querySelectorAll("details.ev").forEach(el=>{const id=el.dataset.id,x=L.find(y=>y.id===id),d=evDraft(x);
-    el.addEventListener("toggle",()=>{if(el.open){EV.open=id;B.querySelectorAll("details.ev[open]").forEach(o=>{if(o!==el)o.open=false})}else if(EV.open===id)EV.open=""});
+  const rf=B.querySelector(".ev-rf");if(rf)rf.onclick=()=>{rf.disabled=true;rf.textContent="بيحدّث…";evLoad()};
+  B.querySelectorAll("details.evp").forEach(el=>el.addEventListener("toggle",()=>{EV.po=el.open?el.dataset.n:(EV.po===el.dataset.n?"":EV.po)}));
+  B.querySelectorAll("details.ev:not(.evp)").forEach(el=>{const id=el.dataset.id,x=L.find(y=>y.id===id),d=evDraft(x);
+    el.addEventListener("toggle",()=>{if(el.open){EV.open=id;B.querySelectorAll("details.ev:not(.evp)[open]").forEach(o=>{if(o!==el)o.open=false})}else if(EV.open===id)EV.open=""});
     el.querySelectorAll(".ev-r").forEach(r=>r.onclick=e=>{const b=e.target.closest(".ev-b");if(!b)return;const j=+r.dataset.j,v=+b.dataset.v;d.s[j]=d.s[j]===v?0:v;
       r.querySelectorAll(".ev-b").forEach(o=>o.classList.toggle("on",+o.dataset.v===d.s[j]));r.nextElementSibling.textContent=d.s[j]?EV_LBL[d.s[j]-1]:""});
     el.querySelector(".ev-n").oninput=e=>{d.note=e.target.value};
