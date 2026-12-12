@@ -744,6 +744,7 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .fc-c.calm .n{color:var(--muted);font-weight:400;font-size:.85rem}
 .fc-p{flex:none;font-size:.7rem;padding:2px 8px;border-radius:99px;font-weight:700;white-space:nowrap}
 .fc-p.fix{background:var(--accent);color:#fff}.fc-p.hi{background:var(--accent-soft);color:var(--accent)}.fc-p.mid{background:var(--mid-soft);color:var(--mid)}.fc-p.low{color:var(--muted);border:1px dashed var(--line)}
+.pushbox .pb-tip{display:block;margin-top:8px;font-size:.82em;opacity:.8}
 .pushbox{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;padding:12px 14px;border-radius:14px;border:1.5px solid #C9A24A;background:linear-gradient(135deg,rgba(201,162,74,.14),rgba(90,14,9,.06));color:var(--fg)}
 .pushbox[hidden]{display:none}.pushbox b{font-size:1.02em}.pushbox span{font-size:.92em;color:var(--muted);line-height:1.6}
 .pb-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
@@ -1533,7 +1534,7 @@ function pushPaint(){
   const snooze=+lsGet("gsyf_pushz")||0,hideSmall=Date.now()<snooze;
   els.forEach(el=>{const full=el.classList.contains("pb-full");let h="";
     if(PS==="off")h=(full||!hideSmall)?`<b>🔔 فعّل الإشعارات</b><span>عشان يوصلك تذكير الاجتماع وكل جديد على الموبايل، حتى والأبلكيشن مقفول.</span><div class="pb-btns"><button type="button" class="pb-on">فعّل الإشعارات</button>${full?"":`<button type="button" class="pb-later">مش دلوقتي</button>`}</div><p class="pb-msg" hidden></p>`:"";
-    else if(PS==="on")h=full?`<b>🔔 الإشعارات شغالة على الموبايل ده</b><div class="pb-btns"><button type="button" class="pb-test">ابعتلي إشعار تجربة</button><button type="button" class="pb-off">اقفل الإشعارات</button></div><p class="pb-msg" hidden></p>`:"";
+    else if(PS==="on")h=full?`<b>🔔 الإشعارات شغالة على الموبايل ده</b><div class="pb-btns"><button type="button" class="pb-test">ابعتلي إشعار تجربة</button><button type="button" class="pb-off">اقفل الإشعارات</button></div><p class="pb-msg" hidden></p>${/Android/i.test(navigator.userAgent)?`<span class="pb-tip">مفيش صوت أو رقم على الأيقونة؟ دوس مطوّل على أيقونة الأبلكيشن ← <b>معلومات التطبيق</b> ← <b>الإشعارات</b>، وفعّل <b>الصوت</b> و<b>شارات الأيقونة</b>.</span>`:""}`:"";
     else if(PS==="ios")h=(full||!hideSmall)?`<b>🔔 الإشعارات على الآيفون</b><span>بتشتغل من الأبلكيشن بس: افتح الموقع في <b>Safari</b>، دوس <b>⬆︎</b> واختار <b>Add to Home Screen</b>، وافتح الأبلكيشن من الشاشة الرئيسية وفعّلها من هنا.</span>${full?"":`<div class="pb-btns"><button type="button" class="pb-later">تمام</button></div>`}`:"";
     else if(PS==="denied")h=full?`<b>🔕 الإشعارات مقفولة</b><span>اتقفلت للموقع ده من المتصفح. افتح <b>⋮</b> ← <b>الإعدادات</b> ← <b>إعدادات المواقع</b> ← <b>الإشعارات</b>، وفعّلها لـ morcoseid.github.io، وبعدين ارجع هنا.</span>`:"";
     else if(PS==="no")h=full?`<b>🔕 الإشعارات</b><span>المتصفح ده مش بيدعم الإشعارات. افتح الموقع من <b>Chrome</b> (أو من الأبلكيشن على الآيفون).</span>`:"";
