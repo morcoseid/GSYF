@@ -3344,7 +3344,7 @@ function renderEval(){const B=$("eval");
       ${x.past?`<p class="small muted" style="margin:4px 0 0">تقييمك اللي فات: ${esc(evScore(x.past.s))}</p>`:""}
       ${R.all&&x.others&&x.others.length?`<div class="ev-o"><b class="small">تقييمات الأمناء التانيين:</b>${x.others.map(o=>`<p class="small" style="margin:2px 0">${esc(o.by.split(" ").slice(0,2).join(" "))}: <b class="num">${esc(evScore(o.s))}</b>${o.note?" · "+esc(o.note):""}</p>`).join("")}</div>`:""}
     </details>`};
-  const meets=[...new Set(L.map(x=>x.meet))].sort((a,b)=>(a==="تانية")-(b==="تانية")),mn=m=>m==="الربع قرن"?"الربع قرن +25":m==="تانية"?"خدمات تانية":m;
+  const meets=[...new Set(L.map(x=>x.meet))].sort((a,b)=>(a==="تانية")-(b==="تانية")),mn=m=>m==="الربع قرن"?"الربع قرن +25":m==="تانية"?"خدمات تانية":m==="الاتنين"?"أمين الخدمة":m;
   B.innerHTML=`<section class="panel"><h3>📝 تقييم أداء الخدام <span class="muted">· ${esc(R.per||"")}</span></h3>
       <p class="small" style="margin:0">🔒 سري: تقييمك محدش بيشوفه غيرك وأمين الخدمة.</p>
       <p class="small muted" style="margin:0">قيّمت <b class="num">${done}</b> من <b class="num">${L.length}</b>. دوس على الاسم، اختار من 1 (ضعيف) لـ 5 (ممتاز)، واحفظ.</p></section>
