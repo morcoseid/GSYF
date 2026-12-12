@@ -3410,6 +3410,17 @@ function evProg(P){const all=P.length,fin=P.filter(p=>p.n&&!p.left.length).lengt
       ${ok?`<span class="ok small">✓ خلّص</span>`:`<span class="${p.done.length?"":"late "}small"><b class="num">${p.done.length}</b> من <b class="num">${p.n}</b></span>`}${p.last?`<div class="small muted">آخر تقييم ${esc(p.last)}</div>`:`<div class="small muted">لسه مابدأش</div>`}</summary>
       ${p.left.length?`<p class="small" style="margin:6px 0 0"><span class="late">فاضل (${p.left.length}):</span> ${p.left.map(esc).join("، ")}</p>`:""}
       ${p.done.length?`<p class="small" style="margin:6px 0 0"><span class="ok">قيّم (${p.done.length}):</span> ${p.done.map(esc).join("، ")}</p>`:""}</details>`}).join("")}</section>`}
+// نتايج التقييم (لأمين الخدمة بس): كل خادم اتقيّم، متوسطه، وتقييم كل واحد بالتفصيل وملاحظاته
+function evRes(L,C){const avg=o=>{const v=o.s.filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
+  const R=L.filter(x=>x.others&&x.others.length).map(x=>{const a=x.others.map(avg).filter(Boolean);return {x,av:a.length?a.reduce((p,q)=>p+q,0)/a.length:0}}).sort((a,b)=>a.av-b.av);
+  const f1=n=>n.toFixed(1).replace(/\.0$/,"");
+  return `<section class="panel"><h3>📋 نتايج التقييم <span class="muted">(${R.length} خادم اتقيّم)</span></h3>
+    <p class="small muted" style="margin:0">ليك إنت بس. دوس على الاسم تشوف كل تقييم وملاحظاته. الأقل متوسط فوق.</p>
+    ${R.map(({x,av})=>`<details class="ev evp evr"><summary><b>${esc(x.name)}</b> <span class="chip">${esc(x.meet==="الربع قرن"?"+25":x.meet==="الاتنين"?"أمين الخدمة":x.meet)}</span>
+      <span class="small"><b class="num">⭐ ${f1(av)}</b> من 5 · ${x.others.length} تقييم</span></summary>
+      ${x.others.map(o=>`<div class="ev-o"><b class="small">${esc(o.by.split(" ").slice(0,2).join(" "))}</b> <small class="muted">${esc(o.at||"")}</small>
+        <p class="small" style="margin:2px 0">${C.map((c,j)=>`${esc(c)}: <b class="num">${o.s[j]||"–"}</b>`).join(" · ")}</p>
+        ${o.note?`<p class="small" style="margin:2px 0">📝 ${esc(o.note)}</p>`:""}</div>`).join("")}</details>`).join("")||`<p class="empty">لسه محدش حفظ تقييم.</p>`}</section>`}
 function renderEval(){const B=$("eval");
   if(EV.d&&!EV.busy&&Date.now()-EV.at>30000)evLoad();   // لما تفتح الصفحة: آخر تقدّم
   if(!EV.d){if(!EV.busy)evLoad();B.innerHTML=`<section class="panel"><p class="small muted" style="margin:0">${EV.err?`<span class="err">${esc(EV.err)}</span> <button type="button" class="link ev-re">جرّب تاني</button>`:"بيحمّل…"}</p></section>`;
@@ -3432,6 +3443,7 @@ function renderEval(){const B=$("eval");
       <p class="small" style="margin:0">🔒 سري: تقييمك محدش بيشوفه غيرك وأمين الخدمة.</p>
       <p class="small muted" style="margin:0">قيّمت <b class="num">${done}</b> من <b class="num">${L.length}</b>. دوس على الاسم، اختار من 1 (ضعيف) لـ 5 (ممتاز)، واحفظ.</p></section>
     ${R.all&&R.prog?evProg(R.prog):""}
+    ${R.all?evRes(L,C):""}
     ${meets.map(m=>{const M=L.filter(x=>x.meet===m);return `<section class="panel"><h3>${esc(mn(m))} <span class="muted">(${M.filter(x=>x.mine).length}/${M.length})</span></h3>${M.map(card).join("")}</section>`}).join("")||`<section class="panel"><p class="empty">مفيش خدام تحتك.</p></section>`}`;
   const rf=B.querySelector(".ev-rf");if(rf)rf.onclick=()=>{rf.disabled=true;rf.textContent="بيحدّث…";evLoad()};
   B.querySelectorAll("details.evp").forEach(el=>el.addEventListener("toggle",()=>{EV.po=el.open?el.dataset.n:(EV.po===el.dataset.n?"":EV.po)}));
