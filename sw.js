@@ -2,7 +2,7 @@
 // الصفحة نفسها: من النت الأول (عشان التعديلات توصل فورًا)، ولو النت بطيء (أكتر من 3 ثواني) أو مفيش نت من النسخة المحفوظة.
 // qr.js و jsqr.js بيتحفظوا من أول مرة، عشان كود الحضور والسكانر يشتغلوا من غير نت (MORCOS 10 ديسمبر).
 // الصور والملفات الثابتة: من المحفوظ على طول وبتتحدث في الخلفية (MORCOS 10 ديسمبر: الموقع يفتح أسرع).
-const C = 'gsyf-v5';
+const C = 'gsyf-v6';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'icon-192.png', 'manifest.json', 'qr.js', 'jsqr.js']))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
 const save = (req, r) => { if (r && r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(req, cp)); } return r; };
@@ -55,10 +55,20 @@ self.addEventListener('push', e => {
       body: m.b || '', icon: 'icon-192.png', badge: 'badge.png', dir: 'rtl', lang: 'ar',
       tag: m.g || undefined, renotify: !!m.g, vibrate: [200, 100, 200], data: { u: m.u || './' }
     })));
+    await badge_();
   })());
 });
+// الرقم على أيقونة الأبلكيشن = عدد الإشعارات اللي لسه في الشريط
+async function badge_() {
+  try {
+    const k = (await self.registration.getNotifications()).length;
+    if (self.navigator.setAppBadge) k ? await self.navigator.setAppBadge(k) : await self.navigator.clearAppBadge();
+  } catch (err) { }
+}
+self.addEventListener('notificationclose', e => e.waitUntil(badge_()));
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  badge_();
   const url = new URL((e.notification.data && e.notification.data.u) || './', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
     for (const c of cs) if (c.url.startsWith(self.registration.scope) && 'focus' in c) { c.navigate ? c.navigate(url).catch(() => {}) : 0; return c.focus(); }
