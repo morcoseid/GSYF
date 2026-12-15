@@ -4101,10 +4101,12 @@ function renderPlan(){
 /* ===== ملاك الكريسماس + صندوق الرسايل الحلوة (MORCOS 15 ديسمبر 2026) =====
    كارت واحد في الرئيسية: اللعبة (أنا معاكم ← القرعة ← رسايل لملاكك ← الكشف) + صندوق رسايلك (لينك تنزله ستوري، شموع حوالين المذود، بيتفتح ليلة العيد)
    الأمان: مفيش أرقام ولا بيانات لحد، اللي يكتب لازم يكون داخل بحسابه، والأمناء بس يشوفوا القرعة ومين كتب. */
+const XM_ON=false;   // MORCOS 15 ديسمبر بالليل: «اخفيها من الموقع». الداتا محفوظة، خليها true علشان ترجع
 const XM={d:null,at:0,busy:false,err:"",box:null,boxAt:"",open:{}};
 const xmBoxId=()=>lsGet("gsyf_xbox")||"";
 const xmLink=id=>SITE+"#box="+id;
 function xmLoad(force){
+  if(!XM_ON)return;
   if(XM.busy||PREVIEW_DATA)return;
   const bid=xmBoxId(),me=YT()||(D&&D.level);
   if(!force&&Date.now()-XM.at<60000&&XM.boxAt===bid)return;
@@ -4200,6 +4202,7 @@ function xmHtml(){
 }
 function xmRender(){
   const box=$("xmHome");if(!box)return;
+  if(!XM_ON){box.innerHTML="";return}
   const det=[...box.querySelectorAll("details")].map(x=>x.open);
   box.innerHTML=xmHtml();
   box.querySelectorAll("details").forEach((x,i)=>{if(det[i])x.open=true});
