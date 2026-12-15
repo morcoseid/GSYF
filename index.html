@@ -1889,6 +1889,7 @@ function renderMe(){
     ${meAsk(p)}<section class="panel me-data"></section>`
       :`<p class="muted" style="text-align:center;padding:16px">بيحمّل بياناتك…</p>`):""}
     ${pushBox(true)}
+    ${XM_ON()?`<a class="xm-tip" href="#xmas">🎄 ملاك الكريسماس <small>${XM_ALL?"":"تجربة للخدام بس"}</small></a>`:""}
     ${!ok?`<p class="small muted" style="text-align:center;margin:0">مواعيد الاجتماعات هتتفتح لك أول ما طلبك يتقبل. الرحلات تقدر تحجزها من دلوقتي.</p>`:""}
     ${sv&&mcMeets().length?`<a class="btn primary me-mc" href="#follow" onclick="lsSet('gsyf_ftab','me');setTimeout(()=>{const x=$('mc');x&&x.scrollIntoView({behavior:'smooth'})},150)">📣 اكتب إعلان الاجتماع الجاي</a>`:""}
     <div class="btns">${sv?`<a class="btn" href="#follow">شغلي</a>`:`<a class="btn" href="#home">الصفحة الرئيسية</a>`}</div>
