@@ -759,6 +759,7 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .pbr-to span{display:inline-block;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line)}.pbr-to input:checked+span{border-color:#5A0E09;background:#5A0E09;color:#fff}
 .pbr input.pbr-t,.pbr textarea{width:100%;box-sizing:border-box;margin-bottom:8px}
 /* ملاك الكريسماس */
+.xm-tip{display:block;background:#8E1B1B;color:#F2EAD8;border:1.5px solid #C9A227;border-radius:12px;padding:10px 14px;margin:0 0 10px;text-decoration:none;font-weight:bold}.xm-tip small{font-weight:normal;opacity:.85}
 .xm-card{background:linear-gradient(180deg,#8E1B1B,#6E1414);color:#F2EAD8;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;border:2px solid #C9A227}
 .xm-h{margin:0;font-size:20px;color:#F2EAD8;text-align:center}
 .xm-sec{background:#F2EAD8;color:#1F1A17;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
@@ -2186,7 +2187,7 @@ function renderFollow(){
   const nP=(REV.rows?REV.rows.filter(r=>!r.dec||r.dec.d==="اتواصل").length:0)+(can("regs")?(D.regs||[]).filter(r=>r.status==="مستني").length:0);
   const TB=[["me","📌 مطلوب مني",T1,mine.length+evmLeft()],["ppl","👥 الناس",T2,nP],["srv","⛪ الخدمة",T3,0]].filter(x=>x[2].replace(/\s+/g,""));
   const ft=TB.some(x=>x[0]===lsGet("gsyf_ftab"))?lsGet("gsyf_ftab"):TB[0][0];
-  $("follow").innerHTML=`
+  $("follow").innerHTML=`<a class="xm-tip" href="#xmas">🎄 ملاك الكريسماس <small>تجربة للخدام بس</small></a>
     ${D.me?`<p class="hello">أهلاً ${esc(D.me.nick||D.me.name.split(" ")[0])} 👋 <span class="me-tag">${esc(srvTitle(D.me.role,D.me.group))}</span><small>${esc($("heroDate").textContent)}</small></p>`:""}
     ${TB.length>1?`<div class="ftabs" role="tablist">${TB.map(x=>`<button type="button" role="tab" class="ftab${x[0]===ft?" on":""}" data-t="${x[0]}" aria-selected="${x[0]===ft}">${x[1]}${x[3]?`<i>${x[3]}</i>`:""}</button>`).join("")}</div>`:""}
     ${TB.map(x=>`<div class="ftp" data-t="${x[0]}"${x[0]===ft?"":" hidden"}>${x[2]}</div>`).join("")}
@@ -4101,12 +4102,13 @@ function renderPlan(){
 /* ===== ملاك الكريسماس + صندوق الرسايل الحلوة (MORCOS 15 ديسمبر 2026) =====
    كارت واحد في الرئيسية: اللعبة (أنا معاكم ← القرعة ← رسايل لملاكك ← الكشف) + صندوق رسايلك (لينك تنزله ستوري، شموع حوالين المذود، بيتفتح ليلة العيد)
    الأمان: مفيش أرقام ولا بيانات لحد، اللي يكتب لازم يكون داخل بحسابه، والأمناء بس يشوفوا القرعة ومين كتب. */
-const XM_ON=false;   // MORCOS 15 ديسمبر بالليل: «اخفيها من الموقع». الداتا محفوظة، خليها true علشان ترجع
+const XM_ALL=false;   // MORCOS 15 ديسمبر بالليل: «افتح اللعبة للخدام فقط كتجربة». true = للشباب كمان (والسيرفر: XM_ALL=1)
+const XM_ON=()=>XM_ALL||!!(D&&D.level);
 const XM={d:null,at:0,busy:false,err:"",box:null,boxAt:"",open:{}};
 const xmBoxId=()=>lsGet("gsyf_xbox")||"";
 const xmLink=id=>SITE+"#box="+id;
 function xmLoad(force){
-  if(!XM_ON)return;
+  if(!XM_ON())return;
   if(XM.busy||PREVIEW_DATA)return;
   const bid=xmBoxId(),me=YT()||(D&&D.level);
   if(!force&&Date.now()-XM.at<60000&&XM.boxAt===bid)return;
@@ -4202,7 +4204,7 @@ function xmHtml(){
 }
 function xmRender(){
   const box=$("xmHome");if(!box)return;
-  if(!XM_ON){box.innerHTML="";return}
+  if(!XM_ON()){box.innerHTML="";return}
   const det=[...box.querySelectorAll("details")].map(x=>x.open);
   box.innerHTML=xmHtml();
   box.querySelectorAll("details").forEach((x,i)=>{if(det[i])x.open=true});
