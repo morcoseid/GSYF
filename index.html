@@ -4162,17 +4162,21 @@ function xmHtml(){
   if(d.phase==="off"&&!d.admin)return h?`<section class="xm-card">${h}</section>`:"";
   // ٢) اللعبة
   let g="";
-  if(d.phase==="join"){
-    g=d.joined?`<p class="xm-big">✅ إنت معانا</p><p class="muted small">${d.count} مشترك لحد دلوقتي. أول ما القرعة تتعمل هتعرف إنت ملاك لمين 👼</p><button type="button" class="link xm-join" data-on="">انسحب</button>`
-      :`<p>كل واحد بيبقى <b>ملاك سري</b> لحد من الخدمة بالقرعة. تعرف اسمه بس، وتبعتله رسايل حلوة من غير ما يعرفك، وفي الحفلة نكشف «مين ملاكي؟» ✨</p><p class="small muted">🎁 ${esc(d.gift)}</p><button type="button" class="primary xm-join" data-on="1">✋ أنا معاكم</button><p class="muted small">${d.count} مشترك لحد دلوقتي</p>`;
+  const shareJoin=`<button type="button" class="primary xm-wj">📲 ابعت اللعبة لصحابك</button>`;
+  if(d.phase!=="off"&&!d.joined){
+    g=d.closed?`<p class="muted">الاشتراك في اللعبة اتقفل. افتح صندوق رسايلك تحت وخلّي صحابك يكتبولك 🕯️</p>`
+      :`<p>اشترك، ويطلعلك <b>حد عشوائي</b> من المشتركين تبقى <b>ملاكه السري</b>. تعرف اسمه بس، وتبعتله رسايل حلوة من غير ما يعرفك، وفي الحفلة نكشف «مين ملاكي؟» ✨</p><p class="small muted">🎁 ${esc(d.gift)}</p><button type="button" class="primary xm-join" data-on="1">✋ أنا معاكم</button><p class="muted small">${d.count} مشترك لحد دلوقتي · الاشتراك مفتوح لحد ٨ يناير</p>`;
+  }else if(d.phase!=="off"&&d.wait){
+    g=`<p class="xm-big">⏳ إنت معانا!</p><p>مستنيين كام حد كمان يشتركوا علشان يطلعلك حد عشوائي. ابعت اللعبة لصحابك، وأول ما يشتركوا هيطلعلك حد على طول 👼</p>${shareJoin}<p class="muted small">${d.count} مشترك لحد دلوقتي</p><button type="button" class="link xm-join" data-on="">انسحب</button>`;
   }else if(d.phase!=="off"&&d.target){
     g=`${d.phase==="reveal"&&d.angel?`<div class="xm-rev">✨ ملاكك كان: <b>${esc(d.angel)}</b></div>`:""}
       <p class="xm-big">👼 إنت ملاك لـ: <b>${esc(d.target)}</b></p><p class="small muted">🎁 ${esc(d.gift)}</p>
       ${d.phase==="play"?`<details class="xm-dt"><summary>ابعتله رسالة حلوة${d.sent&&d.sent.length?` (بعت ${d.sent.length})`:""}</summary>${xmChips("target",d)}</details>`:""}
       ${d.inbox&&d.inbox.length?`<h4 class="xm-h4">💛 من ملاكك</h4>${xmMsgList(d.inbox,1)}`:d.phase==="play"?`<p class="muted small">لسه ملاكك مبعتلكش. استنى 👀</p>`:""}
       ${d.phase==="play"&&d.inbox&&d.inbox.length?`<details class="xm-dt"><summary>ردّ على ملاكك</summary>${xmChips("angel",d)}</details>`:""}
-      ${d.thanksIn&&d.thanksIn.length?`<h4 class="xm-h4">🥹 اللي بتفرّحه ردّ عليك</h4>${xmMsgList(d.thanksIn)}`:""}`;
-  }else if(d.phase!=="off")g=`<p class="muted">القرعة اتعملت خلاص. افتح صندوق رسايلك تحت وخلّي صحابك يكتبولك 🕯️</p>`;
+      ${d.thanksIn&&d.thanksIn.length?`<h4 class="xm-h4">🥹 اللي بتفرّحه ردّ عليك</h4>${xmMsgList(d.thanksIn)}`:""}
+      ${d.closed||d.phase!=="play"?"":shareJoin}`;
+  }
   // ٣) صندوقي
   const b=d.box;let bx="";
   if(d.phase!=="off"){
@@ -4186,19 +4190,20 @@ function xmHtml(){
   }
   // ٤) الأمناء
   let ad="";const A=d.admin;
-  if(A){const ph={join:"الاشتراك مفتوح",play:"اللعبة شغالة",reveal:"الكشف",off:"مقفولة"};
+  if(A){const ph={play:A.closed?"شغالة (الاشتراك مقفول)":"شغالة والاشتراك مفتوح",reveal:"الكشف",off:"مقفولة"};
     const rep=A.msgs.filter(m=>m.rep);
     ad=`<details class="xm-adm"><summary>🛡️ إدارة اللعبة (الأمناء بس) · ${ph[d.phase]||d.phase}</summary>
       <p class="small">${A.players.length} مشترك · ${A.boxes} صندوق · ${A.total} رسالة · ${A.pray} صلاة${rep.length?` · <b class="err">${rep.length} بلاغ</b>`:""}</p>
-      <div class="btns">${d.phase==="join"?`<button type="button" class="primary xm-ph" data-ph="draw">🎲 اعمل القرعة</button>`:""}
+      <p class="small muted">القرعة بتحصل لوحدها أول ما حد يشترك. الاشتراك بيتقفل لوحده ٨ يناير.</p>
+      <div class="btns">${!A.closed&&d.phase==="play"?`<button type="button" class="xm-ph" data-ph="close">🔒 اقفل الاشتراك دلوقتي</button>`:""}
       ${d.phase==="play"?`<button type="button" class="xm-ph" data-ph="reveal">✨ اكشف «مين ملاكي؟»</button>`:""}
       ${d.phase==="reveal"?`<button type="button" class="xm-ph" data-ph="play">↩️ رجّع قبل الكشف</button>`:""}
-      ${d.phase==="off"?`<button type="button" class="xm-ph" data-ph="${A.players.some(p=>p.to)?"play":"join"}">▶️ شغّل اللعبة</button>`:`<button type="button" class="xm-ph" data-ph="off">⏸️ اقفل اللعبة</button>`}
+      ${d.phase==="off"?`<button type="button" class="xm-ph" data-ph="play">▶️ شغّل اللعبة</button>`:`<button type="button" class="xm-ph" data-ph="off">⏸️ اقفل اللعبة</button>`}
       <button type="button" class="xm-scr">📽️ شاشة الحفلة</button></div>
       <label class="small"><input type="checkbox" class="xm-free-t"${A.free?" checked":""}> الكتابة الحرة (سطر قصير) مفتوحة</label>
       <label class="small"><input type="checkbox" class="xm-open-t"${A.open?" checked":""}> افتح الصناديق دلوقتي (بدل ليلة العيد)</label>
       <p class="xm-ast small" hidden></p>
-      ${A.players.some(p=>p.to)?`<details><summary>القرعة (سرية)</summary><ul class="small">${A.players.map(p=>`<li>${esc(p.n)} ← ملاك لـ ${esc(p.to)}</li>`).join("")}</ul></details>`:`<p class="small muted">${A.players.map(p=>esc(p.n.split(" ").slice(0,2).join(" "))).join("، ")||"لسه محدش اشترك"}</p>`}
+      ${A.players.length?`<details><summary>القرعة (سرية)</summary><ul class="small">${A.players.map(p=>`<li>${esc(p.n)} ← ${p.to?"ملاك لـ "+esc(p.to):"⏳ مستني"}</li>`).join("")}</ul></details>`:`<p class="small muted">لسه محدش اشترك</p>`}
       <details${rep.length?" open":""}><summary>الرسايل (${A.total})</summary><ul class="xm-al small">${rep.concat(A.msgs.filter(m=>!m.rep)).map(m=>`<li${m.rep?' class="rep"':""}><span>${m.rep?"🚩 ":""}${esc(m.from)} ← ${esc(m.to)}: ${esc(m.t)}</span><button type="button" class="link xm-del" data-id="${esc(m.id)}">امسح</button></li>`).join("")}</ul></details>
     </details>`}
   return `<section class="xm-card" id="xmas"><h2 class="xm-h">🎄 ملاك الكريسماس</h2>${h}${g?`<div class="xm-sec">${g}</div>`:""}${bx?`<div class="xm-sec"><h3>🕯️ صندوق رسايلي الحلوة</h3>${bx}</div>`:""}${ad}</section>`;
@@ -4216,11 +4221,12 @@ function xmRender(){
   const bl=d&&d.box&&d.box.id?xmLink(d.box.id):"";
   const wa=box.querySelector(".xm-wa");if(wa)wa.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("اكتبلي رسالة حلوة في صندوقي 🕯️🎄\nكل رسالة بتنوّر شمعة، وبتتفتح ليلة العيد:\n"+bl),"_blank");
   const cp=box.querySelector(".xm-cp");if(cp)cp.onclick=()=>{const ok=()=>{cp.textContent="اتنسخ ✓";setTimeout(()=>cp.textContent="انسخ اللينك",1800)};if(navigator.clipboard)navigator.clipboard.writeText(bl).then(ok,()=>prompt("انسخ اللينك:",bl));else prompt("انسخ اللينك:",bl)};
+  const wj=box.querySelector(".xm-wj");if(wj)wj.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("تعالى نلعب «ملاك الكريسماس» 🎄👼\nكل واحد بيبقى ملاك سري لحد ويبعتله رسايل حلوة، وفي الحفلة نكشف مين ملاك مين:\n"+SITE+"#xmas"),"_blank");
   const xb=box.querySelectorAll(".xm-xb");xb.forEach(b=>b.onclick=()=>{lsSet("gsyf_xbox","");XM.box=null;XM.boxAt="";xmRender()});
   const xi=box.querySelector(".xm-in");if(xi)xi.onclick=()=>{location.hash="me"};
   const pr=box.querySelector(".xm-pray");if(pr)pr.onclick=()=>{pr.disabled=true;callApi("xmSend",{tok:YT(),to:"box",box:xmBoxId(),m:"pray"},r=>{pr.textContent=r.prayed?"🙏 إنت بتصلّيله خلاص":"🙏 ربنا يسمع صلاتك"},m=>{pr.disabled=false;alert(m)})};
   xmBindComp(box,{box:xmBoxId()});
-  box.querySelectorAll(".xm-ph").forEach(b=>b.onclick=()=>{const p=b.dataset.ph,q={draw:"تعمل القرعة دلوقتي؟ الاشتراك هيتقفل.",reveal:"تكشف لكل واحد مين ملاكه؟",off:"تقفل اللعبة وتخفيها من الموقع؟"}[p];if(q&&!confirm(q))return;act("xmAdmin",{phase:p},b)});
+  box.querySelectorAll(".xm-ph").forEach(b=>b.onclick=()=>{const p=b.dataset.ph,q={close:"تقفل الاشتراك دلوقتي وتوزّع اللي مستنيين على بعض؟",reveal:"تكشف لكل واحد مين ملاكه؟",off:"تقفل اللعبة وتخفيها من الموقع؟"}[p];if(q&&!confirm(q))return;act("xmAdmin",{phase:p},b)});
   const ft=box.querySelector(".xm-free-t");if(ft)ft.onchange=()=>act("xmAdmin",{free:ft.checked?1:0});
   const ot=box.querySelector(".xm-open-t");if(ot)ot.onchange=()=>{if(ot.checked&&!confirm("تفتح كل الصناديق دلوقتي؟")){ot.checked=false;return}act("xmAdmin",{open:ot.checked?1:0})};
   box.querySelectorAll(".xm-del").forEach(b=>b.onclick=()=>{if(confirm("تمسح الرسالة دي؟"))act("xmDel",{id:b.dataset.id},b)});
