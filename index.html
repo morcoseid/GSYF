@@ -2125,6 +2125,7 @@ function renderFollow(){
     <div class="qk"><a href="#att">📋 خد الغياب</a><a href="#plan">🗓 جدول التشغيل</a></div>
     ${evmPanel()}
     ${prepH}
+    ${D.brandEd?fold("be","🎨 بوردات الهوية: ملاحظاتك"+beBadge(),bePanel(),D.me&&D.me.role!=="أمين عام"):""}
     ${D.me&&mine.length?`<section class="panel"><h3>تاسكاتي (${mine.length})</h3>${mine.map(taskRow).join("")}</section>`:""}
     ${D.me&&!mine.length&&!prepH.trim()?`<p class="empty" style="text-align:center">مفيش حاجة عليك دلوقتي 👌</p>`:""}
     ${(aqH=askQPanel())?fold("aq","❓ أسئلة لأبونا ("+((D.askQ.rows||[]).filter(r=>!r.done).length)+")",aqH):""}
@@ -2174,7 +2175,7 @@ function renderFollow(){
   F.querySelectorAll(".rgd").forEach(b=>b.onclick=()=>{const r=(D.regs||[]).find(x=>x.row===+b.dataset.row);b.disabled=true;
     const done=regAccept(r,b);callApi("regDecide",{row:r.row,email:r.email,status:b.dataset.v},x=>{done(x);renderFollow()},fail(b))});
   welcBind(F,renderFollow);
-  aiBind();mcBind();pgBind();prepBind(F,renderFollow);opsBind(F,renderFollow);sayBind(F,renderFollow);invBind(F);evmBind(F);aqBind(F);brBind(F);lkBind(F);aflBind(F);p25Bind(F);revBind(F);
+  aiBind();mcBind();pgBind();prepBind(F,renderFollow);opsBind(F,renderFollow);sayBind(F,renderFollow);invBind(F);evmBind(F);aqBind(F);brBind(F);beBind(F);lkBind(F);aflBind(F);p25Bind(F);revBind(F);
 }
 
 /* ================= رسايل تقييم الاجتماع (MORCOS 27 نوفمبر): رسالة واتساب باسم كل واحد حضر اجتماع +25 بس (من الحضور)، بتفتح التقييم على طول ================= */
@@ -2220,6 +2221,31 @@ function brBind(F){const b=F.querySelector("#br");if(!b)return;
       const was=!!D.brand.me;D.brand.me={final:BR.final,general:BR.general,a:JSON.parse(JSON.stringify(BR.a))};
       if(D.brand.sum&&!was){D.brand.sum.n++;D.brand.sum["f"+BR.final]++}renderFollow()},
       m=>{BR.busy=false;s.disabled=false;s.textContent="ابعت رأيك";msg.textContent=m;msg.className="small late br-msg"})}}
+// بوردات الهوية لمسؤولة البراندنج (انجي نصري، MORCOS 15 ديسمبر): ملاحظة على كل بورد ← تاب «ملاحظات الهوية» ← Claude يعدّل ويرفع الصور الجديدة
+const BE_V="2.1",BE_B=[["01","الغلاف"],["02","البحث"],["03","الفكرة"],["04","العلامة"],["05","العلامة مع الاسم"],["06","الألوان"],["07","الخطوط"],["08","الزخارف"],["09","الخدمة (الهوية الأم)"],["10","جامعيين"],["11","الربع قرن +25"],["12","ملح الأرض"],["13","الرحلات والمؤتمرات"],["14","أغابي"],["15","الكورال"],["16","المسرح"],["17","النشاط الرياضي"],["18","الكأس لمين"],["19","الميديا"],["20","السوشيال والواتساب"],["21","المطبوعات"],["22","اعمل وما تعملش"],["23","المراجع"],["24","الختام"]];
+const BE={t:{},busy:"",msg:{}};
+function beBadge(){const N=(D.brandEd.notes||[]),w=N.filter(n=>!n.st).length,d=N.filter(n=>n.st).length;
+  return w?` <span class="late small">${w} مستنية تعديل</span>`:d?` <span class="ok small">✓ ${d} اتعدلت</span>`:""}
+function bePanel(){const E=D.brandEd;if(!E)return "";const N=E.notes||[],v=E.v||BE_V;
+  return `<section class="panel" id="be"><p class="small muted" style="margin:0 0 10px">ده نموذج الهوية (نسخة ${esc(v)}). اكتبي ملاحظتك تحت أي بورد ودوسي «ابعتي». Claude بيعدّل ويرفع الصورة الجديدة هنا، وتلاقي الرد تحت ملاحظتك. دوسي على الصورة تكبر.</p>
+    ${BE_B.map(([k,nm])=>{const my=N.filter(n=>n.b===k),src=`brand-boards/${k}.jpg?v=${encodeURIComponent(v)}`;
+      return `<div style="border-top:1px solid var(--line);padding:10px 0" id="be-${k}"><b>${+k}. ${nm}</b>
+      <a href="${src}" target="_blank" rel="noopener"><img src="${src}" loading="lazy" alt="بورد ${nm}" style="display:block;width:100%;max-width:640px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin:6px 0;border:1px solid var(--line);background:#eee"></a>
+      ${my.map(n=>`<div class="small" style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0">
+        <div>✍️ ${esc(n.t)}</div><div class="muted" style="margin-top:4px">${esc(n.name)} · ${esc(String(n.at).slice(0,16))} ${n.st?`<span class="ok">· ✓ ${esc(n.st)}</span>`:`<span class="late">· مستنية تعديل</span> <button type="button" class="small be-d" data-row="${n.row}" style="margin-inline-start:6px">مسح</button>`}</div>
+        ${n.re?`<div style="margin-top:6px;border-inline-start:3px solid var(--line);padding-inline-start:8px">🤖 ${esc(n.re)}</div>`:""}</div>`).join("")}
+      <textarea class="be-t" data-b="${k}" maxlength="2000" placeholder="ملاحظتك على «${nm}»" style="width:100%;min-height:44px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-sizing:border-box">${esc(BE.t[k]||"")}</textarea>
+      <button type="button" class="primary small be-s" data-b="${k}" style="margin-top:6px"${BE.busy===k?" disabled":""}>${BE.busy===k?"بيتبعت…":"ابعتي"}</button> <span class="small">${BE.msg[k]||""}</span></div>`}).join("")}</section>`}
+function beBind(F){const b=F.querySelector("#be");if(!b)return;
+  b.querySelectorAll(".be-t").forEach(x=>x.oninput=()=>{BE.t[x.dataset.b]=x.value});
+  b.querySelectorAll(".be-s").forEach(x=>x.onclick=()=>{const k=x.dataset.b,t=(BE.t[k]||"").trim();
+    if(!t){BE.msg[k]=`<span class="late">اكتبي الملاحظة الأول</span>`;renderFollow();return}
+    BE.busy=k;BE.msg[k]="";renderFollow();
+    callApi("brandNote",{b:k,t},r=>{BE.busy="";BE.t[k]="";BE.msg[k]=`<span class="ok">✓ وصلت</span>`;
+      D.brandEd.notes.push({row:r.row,at:r.at||"دلوقتي",b:k,name:(D.me&&D.me.name||"").split(" ").slice(0,2).join(" "),t,st:"",re:""});renderFollow()},
+      m=>{BE.busy="";BE.msg[k]=`<span class="late">${esc(m)}</span>`;renderFollow()})});
+  b.querySelectorAll(".be-d").forEach(x=>x.onclick=()=>{const row=+x.dataset.row;if(!confirm("تمسحي الملاحظة دي؟"))return;x.disabled=true;
+    callApi("brandNoteDel",{row},()=>{D.brandEd.notes=D.brandEd.notes.filter(n=>n.row!==row).map(n=>n.row>row?{...n,row:n.row-1}:n);renderFollow()},m=>{x.disabled=false;alert(m)})})}
 // أسئلة لأبونا في مكان واحد (أبانوب 9 ديسمبر): أسئلة الشباب من اللينك + أسئلة تقييم +25 + اللي الخادم يضيفه. اللي اتجاوب بيختفي
 const AQ={last:null};
 function askQPanel(){const A=D&&D.askQ;if(!A)return "";const R=A.rows||[],open=R.filter(r=>!r.done);
