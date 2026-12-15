@@ -758,6 +758,32 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .pbr-to{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.pbr-to label{cursor:pointer}.pbr-to input{position:absolute;opacity:0}
 .pbr-to span{display:inline-block;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line)}.pbr-to input:checked+span{border-color:#5A0E09;background:#5A0E09;color:#fff}
 .pbr input.pbr-t,.pbr textarea{width:100%;box-sizing:border-box;margin-bottom:8px}
+/* ملاك الكريسماس */
+.xm-card{background:linear-gradient(180deg,#8E1B1B,#6E1414);color:#F2EAD8;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;border:2px solid #C9A227}
+.xm-h{margin:0;font-size:20px;color:#F2EAD8;text-align:center}
+.xm-sec{background:#F2EAD8;color:#1F1A17;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.xm-sec h3{margin:0;font-size:16px;color:#8E1B1B}.xm-h4{margin:6px 0 0;font-size:14px;color:#8E1B1B}
+.xm-sec p{margin:0}.xm-big{font-size:17px}
+.xm-chips,.xm-stk{display:flex;flex-wrap:wrap;gap:6px}
+.xm-c{background:#fff;border:1.5px solid #C9A227;border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;color:#1F1A17;cursor:pointer;text-align:right}
+.xm-c:active{background:#F7E7B5}.xm-s{font-size:20px;padding:4px 10px}
+.xm-free{display:flex;gap:6px}.xm-free input{flex:1;min-width:0;padding:8px;border-radius:10px;border:1.5px solid #C9A227;font:inherit}
+.xm-pray{background:#2F5D8C;color:#fff;border:0;border-radius:12px;padding:10px;font:inherit;font-size:16px;cursor:pointer}
+.xm-ml{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.xm-ml li{background:#fff;border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;gap:8px;border-right:4px solid #A8322A}
+.xm-ml.gold li{background:#FBF1D2;border-right-color:#C9A227}
+.xm-scene{width:100%;max-width:420px;margin:0 auto;display:block;border-radius:14px}
+.xm-fl{transform-box:fill-box;transform-origin:50% 100%;animation:xmfl 1.6s ease-in-out infinite alternate}
+@keyframes xmfl{from{transform:scale(1,1)}to{transform:scale(.85,1.12)}}
+@media (prefers-reduced-motion:reduce){.xm-fl{animation:none}}
+.xm-rev{background:#C9A227;color:#1F1A17;border-radius:12px;padding:10px;text-align:center;font-size:18px}
+.xm-dt summary{cursor:pointer;color:#8E1B1B;font-weight:bold;padding:4px 0}
+.xm-adm{background:#1F1A17;color:#F2EAD8;border-radius:12px;padding:10px}.xm-adm summary{cursor:pointer}
+.xm-adm label{display:block;margin:4px 0}.xm-al li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #444}.xm-al li.rep{color:#ffb4a8}
+.xm-adm .link{color:#D8B45A}
+.xm-screen{position:fixed;inset:0;z-index:9999;background:#22324A;color:#F2EAD8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+.xm-screen .xm-scene{max-width:min(70vh,560px)}.xm-screen h1{margin:0;color:#D8B45A;font-size:clamp(28px,6vw,60px)}
+.xm-nums{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}.xm-nums div{display:flex;flex-direction:column;font-size:18px}.xm-nums b{font-size:clamp(36px,8vw,80px);color:#D8B45A}
 </style>
 </head>
 <body>
@@ -1431,6 +1457,7 @@ function renderHome0(){
     ${inCard()}
     ${claimCard()}
     ${YT()?pushBox():""}
+    <div id="xmHome"></div>
     ${feat?`<section class="y-feat" data-row="${feat.row}"><div class="ft-in ev" data-row="${feat.row}"><span class="ft-tag">${isMeetEv(feat)?"قيّم الاجتماع 🤍":"قيّم الحفلة 🎉"}</span><h2>${esc(feat.title)}</h2><p class="ft-sub">${dl(feat.date)}${feat.place?" · "+esc(feat.place):""}</p>${fDone?`<p class="ok">شكرا على رأيك 💛</p>`:`<p class="ft-txt">رأيك هيفرق في ${isMeetEv(feat)?"الاجتماع":"الحفلة"} الجاي${isMeetEv(feat)?"":"ة"}. دقيقتين بس، ومن غير اسم.</p><div class="btns"><button type="button" class="primary ft-go">ابدأ التقييم</button></div>`}</div></section>`:""}
     ${(D.news||[]).filter(n=>n.show==="الكل").map(n=>`<div class="y-news"><span class="y-tag">إعلان</span><div>${esc(n.text)}</div></div>`).join("")}
     ${locked?bkTeaser+regSec:""}
@@ -1444,6 +1471,7 @@ function renderHome0(){
     <section class="y-follow sm"><div>تابع أخبار الخدمة أول بأول</div>${installBtn()}<div class="soc"><a href="https://www.facebook.com/GSYFmly" target="_blank" rel="noopener">فيسبوك</a><a href="https://www.instagram.com/gsyfamliy" target="_blank" rel="noopener">إنستجرام</a><a href="https://wa.me/201200690490" target="_blank" rel="noopener">واتساب</a></div></section>
 `;
   const ev=r=>D.events.find(e=>e.row===+r);
+  xmRender();xmLoad();
   bkBind($("home"));bkFacesLoad([spE].concat(evList));
   const fg=$("home").querySelector(".ft-go");if(fg)fg.onclick=()=>{const box=fg.closest(".ev");fg.parentElement.remove();box.querySelector(".ft-txt").remove();
     openForm(box,fq.qs,(a,ok,fail)=>callApi("evaluate",{kind:"event-youth",target:feat.title+" ("+feat.date+")",answers:a},r=>{lsSet("rt_"+feat.row+feat.title+feat.date,"1");ok(r)},fail),()=>esc(fq.thanks||"شكرا على رأيك 💛"),fq.intro)};
@@ -1612,7 +1640,7 @@ const PIN_CK={pin:v=>/^\d{4}$/.test(toEn(v))?"":"الرقم السري لازم 
 // (MORCOS 8 ديسمبر: «الناس بتخرج ومتعرفش تدخل تاني»): الموبايل محفوظ على طول، الرقم السري بيبان بدوسة، ونسيت الرقم بيتغير من نفس المكان
 const pinFld=(nm,lbl,ac)=>`<label class="fld"><span>${lbl}</span><span class="pin-w"><input name="${nm}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" dir="ltr" class="big-pin" autocomplete="${ac}"><button type="button" class="pin-eye" aria-label="اظهر الرقم">👁</button></span><em></em></label>`;
 const pinEyes=f=>f.querySelectorAll(".pin-eye").forEach(b=>b.onclick=()=>{const i=b.previousElementSibling;i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"👁":"🙈"});
-const okLogin=(r,o)=>{if(r.tok)ySave(r);if(r.key){load(r.key,true);return}if(o.done){o.done(r);return}location.hash="me";renderHome()};
+const okLogin=(r,o)=>{if(r.tok)ySave(r);if(r.key){load(r.key,true);return}if(xmBoxId()){XM.at=0;location.hash="xmas";return}if(o.done){o.done(r);return}location.hash="me";renderHome()};
 function yLoginForm(box,o){o=o||{};const ph0=o.phone||lsGet("gsyf_lastph")||lsGet("gsyf_kh_phone")||"";
   box.innerHTML=`<form class="rgf yl" novalidate><div class="rg-head"><b>ادخل بحسابك</b><span>${esc(o.note||"رقم موبايلك والرقم السري (4 أرقام) اللي اخترته وإنت بتسجل")}</span></div>
     <label class="fld"><span class="y-idl">رقم الموبايل</span><input name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx" value="${esc(ph0)}"><small class="hint"><a href="#" class="y-byem">مش فاكر رقمك؟ ادخل بالإيميل</a></small><em></em></label>
@@ -4070,6 +4098,135 @@ function renderPlan(){
   opsBind(P,renderPlan);
 }
 
+/* ===== ملاك الكريسماس + صندوق الرسايل الحلوة (MORCOS 15 ديسمبر 2026) =====
+   كارت واحد في الرئيسية: اللعبة (أنا معاكم ← القرعة ← رسايل لملاكك ← الكشف) + صندوق رسايلك (لينك تنزله ستوري، شموع حوالين المذود، بيتفتح ليلة العيد)
+   الأمان: مفيش أرقام ولا بيانات لحد، اللي يكتب لازم يكون داخل بحسابه، والأمناء بس يشوفوا القرعة ومين كتب. */
+const XM={d:null,at:0,busy:false,err:"",box:null,boxAt:"",open:{}};
+const xmBoxId=()=>lsGet("gsyf_xbox")||"";
+const xmLink=id=>SITE+"#box="+id;
+function xmLoad(force){
+  if(XM.busy||PREVIEW_DATA)return;
+  const bid=xmBoxId(),me=YT()||(D&&D.level);
+  if(!force&&Date.now()-XM.at<60000&&XM.boxAt===bid)return;
+  XM.busy=true;let left=(me?1:0)+(bid?1:0);const done=()=>{if(--left<=0){XM.busy=false;XM.at=Date.now();xmRender()}};
+  if(!left){XM.busy=false;return}
+  if(me)callApi("xmGet",{tok:YT()},r=>{XM.d=r;XM.err="";done()},m=>{XM.err=m;done()});
+  if(bid)callApi("xmBoxInfo",{box:bid},r=>{XM.box=r.box?Object.assign({msgs:r.msgs,stk:r.stk,free:r.free},r.box):{gone:1};XM.boxAt=bid;done()},()=>done());
+}
+function xmScene(n,pray,open){   // المذود وحواليه شمعة لكل رسالة، والنجمة فوق
+  const k=Math.min(n,30),c=[];
+  for(let i=0;i<k;i++){const row=Math.floor(i/12),j=i%12,x=160+((j>>1)*24+12)*(j%2?-1:1),y=212+row*18;
+    c.push(`<g transform="translate(${x},${y})"><rect x="-3" y="-2" width="6" height="16" rx="1.5" fill="#F2EAD8" stroke="#6B4A2B" stroke-width=".8"/><path d="M0-12c4 4 4 8 0 10c-4-2-4-6 0-10z" fill="#D8B45A" class="xm-fl" style="animation-delay:${(i%7)*.3}s"/></g>`)}
+  return `<svg class="xm-scene" viewBox="0 0 320 270" role="img" aria-label="${n} شمعة"><rect width="320" height="270" rx="18" fill="#22324A"/>
+  <g fill="#F2EAD8" opacity=".55">${[[30,30],[80,18],[250,26],[290,52],[60,70],[270,90],[20,110]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4"/>`).join("")}</g>
+  <path d="M160 18l5 14 15 0-12 9 5 15-13-9-13 9 5-15-12-9 15 0z" fill="#C9A227"/><path d="M160 56v48" stroke="#C9A227" stroke-width="1.2" opacity=".6"/>
+  <path d="M118 150h84l-12 36h-60z" fill="#6B4A2B" stroke="#1F1A17" stroke-width="2"/><path d="M112 150l12 50M208 150l-12 50" stroke="#1F1A17" stroke-width="3"/>
+  <ellipse cx="160" cy="146" rx="30" ry="9" fill="#F2EAD8" stroke="#1F1A17" stroke-width="1.5"/><circle cx="160" cy="138" r="7" fill="#C9A227" opacity=".9"/>
+  ${c.join("")}</svg>`;
+}
+function xmChips(to,d){   // الرسايل الجاهزة + الستيكرز + سطر قصير (لو مفتوح)
+  const L=to==="angel"?d.thanks:d.msgs;
+  return `<div class="xm-comp" data-to="${to}">
+    <div class="xm-chips">${(L||[]).map(m=>`<button type="button" class="xm-c" data-m="${m[0]}">${esc(m[1])}</button>`).join("")}</div>
+    ${to==="angel"?"":`<div class="xm-stk">${(d.stk||[]).map(s=>`<button type="button" class="xm-c xm-s" data-m="${s}">${s}</button>`).join("")}</div>`}
+    ${d.free&&to!=="angel"?`<div class="xm-free"><input maxlength="150" placeholder="أو اكتب سطر قصير لطيف…"><button type="button" class="primary xm-ft">ابعت</button></div><p class="muted small xm-note">من غير أرقام أو لينكات. الرسالة بتوصل من غير اسمك 🤍</p>`:""}
+    <p class="xm-st small" hidden></p></div>`;
+}
+function xmBindComp(root,extra){
+  root.querySelectorAll(".xm-comp").forEach(cp=>{const to=cp.dataset.to,st=cp.querySelector(".xm-st");
+    const send=(p,btn)=>{if(!YT()&&!(D&&D.level)){location.hash="me";return}btn.disabled=true;st.hidden=false;st.className="xm-st small muted";st.textContent="بيتبعت…";
+      callApi("xmSend",Object.assign({tok:YT(),to},extra||{},p),r=>{btn.disabled=false;st.className="xm-st small ok";st.textContent=p.m==="pray"?"🙏 ربنا يسمع صلاتك":"اتبعتت 💛";
+        if(r&&r.phase){XM.d=r;setTimeout(xmRender,900)}},m=>{btn.disabled=false;st.className="xm-st small err";st.textContent=m})};
+    cp.querySelectorAll(".xm-c").forEach(b=>b.onclick=()=>send({m:b.dataset.m},b));
+    const ft=cp.querySelector(".xm-ft");if(ft)ft.onclick=()=>{const i=cp.querySelector(".xm-free input"),t=i.value.trim();if(!t){i.focus();return}send({t},ft);setTimeout(()=>{if(st.classList.contains("ok"))i.value=""},1500)};
+  });
+}
+function xmCount(iso){const t=new Date(iso.replace(" ","T")+":00+02:00").getTime()-Date.now();if(t<=0)return "";const d=Math.floor(t/864e5),h=Math.floor(t%864e5/36e5);return d?`${d} يوم و${h} ساعة`:`${h} ساعة`}
+function xmMsgList(L,gold){return `<ul class="xm-ml${gold?" gold":""}">${L.map(m=>`<li data-id="${esc(m.id)}"><span>${esc(m.t)}</span><button type="button" class="link xm-hide" title="إخفاء">⋯</button></li>`).join("")}</ul>`}
+function xmHtml(){
+  const d=XM.d,bid=xmBoxId(),me=YT()||(D&&D.level);
+  let h="";
+  // ١) جاي من لينك صندوق حد: اكتبله
+  if(bid&&XM.box){
+    if(XM.box.gone)h+=`<div class="xm-sec"><p class="muted">الصندوق ده اتقفل 🕯️</p><button type="button" class="link xm-xb">تمام</button></div>`;
+    else h+=`<div class="xm-sec xm-write"><h3>💌 اكتب رسالة حلوة لـ <b>${esc(XM.box.nick)}</b></h3>
+      ${me?`<button type="button" class="xm-pray">🙏 بصلّيلك</button>${xmChips("box",XM.box)}`:`<p>علشان تكتب لازم تكون داخل بحسابك (للأمان).</p><button type="button" class="primary xm-in">ادخل برقمك</button>`}
+      <button type="button" class="link xm-xb">خلصت ✓</button></div>`;
+  }
+  if(!d){return h?`<section class="xm-card"><h2 class="xm-h">🎄 ملاك الكريسماس</h2>${h}</section>`:(XM.err&&me?`<section class="xm-card"><p class="err small">${esc(XM.err)}</p></section>`:"")}
+  if(d.phase==="off"&&!d.admin)return h?`<section class="xm-card">${h}</section>`:"";
+  // ٢) اللعبة
+  let g="";
+  if(d.phase==="join"){
+    g=d.joined?`<p class="xm-big">✅ إنت معانا</p><p class="muted small">${d.count} مشترك لحد دلوقتي. أول ما القرعة تتعمل هتعرف إنت ملاك لمين 👼</p><button type="button" class="link xm-join" data-on="">انسحب</button>`
+      :`<p>كل واحد بيبقى <b>ملاك سري</b> لحد من الخدمة بالقرعة. تعرف اسمه بس، وتبعتله رسايل حلوة من غير ما يعرفك، وفي الحفلة نكشف «مين ملاكي؟» ✨</p><p class="small muted">🎁 ${esc(d.gift)}</p><button type="button" class="primary xm-join" data-on="1">✋ أنا معاكم</button><p class="muted small">${d.count} مشترك لحد دلوقتي</p>`;
+  }else if(d.phase!=="off"&&d.target){
+    g=`${d.phase==="reveal"&&d.angel?`<div class="xm-rev">✨ ملاكك كان: <b>${esc(d.angel)}</b></div>`:""}
+      <p class="xm-big">👼 إنت ملاك لـ: <b>${esc(d.target)}</b></p><p class="small muted">🎁 ${esc(d.gift)}</p>
+      ${d.phase==="play"?`<details class="xm-dt"><summary>ابعتله رسالة حلوة${d.sent&&d.sent.length?` (بعت ${d.sent.length})`:""}</summary>${xmChips("target",d)}</details>`:""}
+      ${d.inbox&&d.inbox.length?`<h4 class="xm-h4">💛 من ملاكك</h4>${xmMsgList(d.inbox,1)}`:d.phase==="play"?`<p class="muted small">لسه ملاكك مبعتلكش. استنى 👀</p>`:""}
+      ${d.phase==="play"&&d.inbox&&d.inbox.length?`<details class="xm-dt"><summary>ردّ على ملاكك</summary>${xmChips("angel",d)}</details>`:""}
+      ${d.thanksIn&&d.thanksIn.length?`<h4 class="xm-h4">🥹 اللي بتفرّحه ردّ عليك</h4>${xmMsgList(d.thanksIn)}`:""}`;
+  }else if(d.phase!=="off")g=`<p class="muted">القرعة اتعملت خلاص. افتح صندوق رسايلك تحت وخلّي صحابك يكتبولك 🕯️</p>`;
+  // ٣) صندوقي
+  const b=d.box;let bx="";
+  if(d.phase!=="off"){
+    if(!b||!b.on)bx=`<p>افتح <b>صندوق رسايلك</b>، وابعت اللينك لصحابك أو نزّله ستوري. كل رسالة بتنوّر شمعة حوالين المذود 🕯️ وبتتفتح ليلة العيد.</p><button type="button" class="primary xm-box" data-on="1">🕯️ افتح صندوقي</button>`;
+    else{const cd=b.open?"":xmCount(b.opensAt),all=b.n+(d.inbox?d.inbox.length:0);
+      bx=`${xmScene(all,b.pray,b.open)}
+      <p class="xm-big">🕯️ ${all} شمعة${b.pray?` · 🙏 ${b.pray} بيصلّولك`:""}</p>
+      ${b.open?(b.msgs.length?xmMsgList(b.msgs):`<p class="muted small">لسه مفيش رسايل.</p>`):`<p class="muted small">الرسايل بتتفتح ليلة العيد${cd?` (فاضل ${cd})`:""}. لحد كده بتشوف العدد بس 🤫</p>`}
+      <div class="btns"><button type="button" class="primary xm-wa">ابعت اللينك واتساب</button><button type="button" class="xm-cp">انسخ اللينك</button></div>
+      <button type="button" class="link xm-box" data-on="">اقفل صندوقي</button>`}
+  }
+  // ٤) الأمناء
+  let ad="";const A=d.admin;
+  if(A){const ph={join:"الاشتراك مفتوح",play:"اللعبة شغالة",reveal:"الكشف",off:"مقفولة"};
+    const rep=A.msgs.filter(m=>m.rep);
+    ad=`<details class="xm-adm"><summary>🛡️ إدارة اللعبة (الأمناء بس) · ${ph[d.phase]||d.phase}</summary>
+      <p class="small">${A.players.length} مشترك · ${A.boxes} صندوق · ${A.total} رسالة · ${A.pray} صلاة${rep.length?` · <b class="err">${rep.length} بلاغ</b>`:""}</p>
+      <div class="btns">${d.phase==="join"?`<button type="button" class="primary xm-ph" data-ph="draw">🎲 اعمل القرعة</button>`:""}
+      ${d.phase==="play"?`<button type="button" class="xm-ph" data-ph="reveal">✨ اكشف «مين ملاكي؟»</button>`:""}
+      ${d.phase==="reveal"?`<button type="button" class="xm-ph" data-ph="play">↩️ رجّع قبل الكشف</button>`:""}
+      ${d.phase==="off"?`<button type="button" class="xm-ph" data-ph="${A.players.some(p=>p.to)?"play":"join"}">▶️ شغّل اللعبة</button>`:`<button type="button" class="xm-ph" data-ph="off">⏸️ اقفل اللعبة</button>`}
+      <button type="button" class="xm-scr">📽️ شاشة الحفلة</button></div>
+      <label class="small"><input type="checkbox" class="xm-free-t"${A.free?" checked":""}> الكتابة الحرة (سطر قصير) مفتوحة</label>
+      <label class="small"><input type="checkbox" class="xm-open-t"${A.open?" checked":""}> افتح الصناديق دلوقتي (بدل ليلة العيد)</label>
+      <p class="xm-ast small" hidden></p>
+      ${A.players.some(p=>p.to)?`<details><summary>القرعة (سرية)</summary><ul class="small">${A.players.map(p=>`<li>${esc(p.n)} ← ملاك لـ ${esc(p.to)}</li>`).join("")}</ul></details>`:`<p class="small muted">${A.players.map(p=>esc(p.n.split(" ").slice(0,2).join(" "))).join("، ")||"لسه محدش اشترك"}</p>`}
+      <details${rep.length?" open":""}><summary>الرسايل (${A.total})</summary><ul class="xm-al small">${rep.concat(A.msgs.filter(m=>!m.rep)).map(m=>`<li${m.rep?' class="rep"':""}><span>${m.rep?"🚩 ":""}${esc(m.from)} ← ${esc(m.to)}: ${esc(m.t)}</span><button type="button" class="link xm-del" data-id="${esc(m.id)}">امسح</button></li>`).join("")}</ul></details>
+    </details>`}
+  return `<section class="xm-card" id="xmas"><h2 class="xm-h">🎄 ملاك الكريسماس</h2>${h}${g?`<div class="xm-sec">${g}</div>`:""}${bx?`<div class="xm-sec"><h3>🕯️ صندوق رسايلي الحلوة</h3>${bx}</div>`:""}${ad}</section>`;
+}
+function xmRender(){
+  const box=$("xmHome");if(!box)return;
+  const det=[...box.querySelectorAll("details")].map(x=>x.open);
+  box.innerHTML=xmHtml();
+  box.querySelectorAll("details").forEach((x,i)=>{if(det[i])x.open=true});
+  const d=XM.d,act=(a,p,el)=>{if(el)el.disabled=true;callApi(a,Object.assign({tok:YT()},p),r=>{if(a==="xmAdmin"||a==="xmDel"){if(XM.d){XM.d.admin=Object.assign(XM.d.admin||{},r);if(r.phase)XM.d.phase=r.phase}xmLoad(true)}else XM.d=r;xmRender()},m=>{if(el)el.disabled=false;alert(m)})};
+  box.querySelectorAll(".xm-join").forEach(b=>b.onclick=()=>{if(!b.dataset.on&&!confirm("تنسحب من اللعبة؟"))return;act("xmJoin",{on:b.dataset.on?1:0},b)});
+  box.querySelectorAll(".xm-box").forEach(b=>b.onclick=()=>{if(!b.dataset.on&&!confirm("تقفل صندوقك؟ محدش هيقدر يكتبلك لحد ما تفتحه تاني."))return;act("xmBox",{on:b.dataset.on?1:0},b)});
+  box.querySelectorAll(".xm-hide").forEach(b=>b.onclick=()=>{const id=b.closest("li").dataset.id;const c=prompt("تخفي الرسالة دي؟\nاكتب 1 للإخفاء بس، أو 2 للإخفاء + بلاغ للأمناء","1");if(c!=="1"&&c!=="2")return;act("xmHide",{id,rep:c==="2"?1:0},b)});
+  const bl=d&&d.box&&d.box.id?xmLink(d.box.id):"";
+  const wa=box.querySelector(".xm-wa");if(wa)wa.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("اكتبلي رسالة حلوة في صندوقي 🕯️🎄\nكل رسالة بتنوّر شمعة، وبتتفتح ليلة العيد:\n"+bl),"_blank");
+  const cp=box.querySelector(".xm-cp");if(cp)cp.onclick=()=>{const ok=()=>{cp.textContent="اتنسخ ✓";setTimeout(()=>cp.textContent="انسخ اللينك",1800)};if(navigator.clipboard)navigator.clipboard.writeText(bl).then(ok,()=>prompt("انسخ اللينك:",bl));else prompt("انسخ اللينك:",bl)};
+  const xb=box.querySelectorAll(".xm-xb");xb.forEach(b=>b.onclick=()=>{lsSet("gsyf_xbox","");XM.box=null;XM.boxAt="";xmRender()});
+  const xi=box.querySelector(".xm-in");if(xi)xi.onclick=()=>{location.hash="me"};
+  const pr=box.querySelector(".xm-pray");if(pr)pr.onclick=()=>{pr.disabled=true;callApi("xmSend",{tok:YT(),to:"box",box:xmBoxId(),m:"pray"},r=>{pr.textContent=r.prayed?"🙏 إنت بتصلّيله خلاص":"🙏 ربنا يسمع صلاتك"},m=>{pr.disabled=false;alert(m)})};
+  xmBindComp(box,{box:xmBoxId()});
+  box.querySelectorAll(".xm-ph").forEach(b=>b.onclick=()=>{const p=b.dataset.ph,q={draw:"تعمل القرعة دلوقتي؟ الاشتراك هيتقفل.",reveal:"تكشف لكل واحد مين ملاكه؟",off:"تقفل اللعبة وتخفيها من الموقع؟"}[p];if(q&&!confirm(q))return;act("xmAdmin",{phase:p},b)});
+  const ft=box.querySelector(".xm-free-t");if(ft)ft.onchange=()=>act("xmAdmin",{free:ft.checked?1:0});
+  const ot=box.querySelector(".xm-open-t");if(ot)ot.onchange=()=>{if(ot.checked&&!confirm("تفتح كل الصناديق دلوقتي؟")){ot.checked=false;return}act("xmAdmin",{open:ot.checked?1:0})};
+  box.querySelectorAll(".xm-del").forEach(b=>b.onclick=()=>{if(confirm("تمسح الرسالة دي؟"))act("xmDel",{id:b.dataset.id},b)});
+  const sc=box.querySelector(".xm-scr");if(sc)sc.onclick=xmScreen;
+  if(location.hash==="#xmas"&&!window._xmGo&&box.firstElementChild){window._xmGo=1;setTimeout(()=>box.scrollIntoView({block:"start"}),60)}
+}
+function xmScreen(){   // شاشة الحفلة (بروجكتور): أرقام بس من غير أسامي
+  const s=(XM.d&&XM.d.stats)||{},o=document.createElement("div");o.className="xm-screen";
+  o.innerHTML=`${xmScene(Math.min(30,s.msgs||0),0,0)}<h1>🎄 عيد ميلاد مجيد</h1><div class="xm-nums"><div><b>${s.msgs||0}</b>رسالة حلوة</div><div><b>${s.pray||0}</b>صلاة</div><div><b>${s.players||0}</b>ملاك</div><div><b>${s.boxes||0}</b>صندوق</div></div><p>اضغط في أي حتة علشان تقفل</p>`;
+  o.onclick=()=>o.remove();document.body.appendChild(o);try{o.requestFullscreen&&o.requestFullscreen()}catch(e){}
+}
+setInterval(()=>{if(document.visibilityState==="visible"&&location.hash.replace("#","")in{"":1,home:1,xmas:1}&&$("xmHome"))xmLoad()},65000);
 function route(){
   let h=location.hash.slice(1);
   if(h==="app")h="home";
@@ -4077,6 +4234,8 @@ function route(){
   if(h==="grp"){lsSet("gsyf_ggo","1");h="me";try{history.replaceState(null,"","#me")}catch(e){}}   // لينك جروب +25 في رسالة التقييم: بيفتح البروفايل على زرار الجروب (MORCOS 27 نوفمبر)
   if(h==="info"){infShow();h=D.level?"follow":"home"}   // لينك تجميع البيانات: الفورم فوق كل حاجة، من غير دخول (MORCOS 1 ديسمبر)
   if(h==="join"){if(!D.level&&!YT())lsSet("gsyf_jgo","1");h=D.level?"follow":"me";try{history.replaceState(null,"","#"+h)}catch(e){}}   // لينك التسجيل اللي الخدام بيبعتوه (أبانوب 9 ديسمبر): بيفتح فورم التسجيل على طول
+  if(/^box=/.test(h)){lsSet("gsyf_xbox",h.slice(4).replace(/[^a-z0-9]/gi,"").slice(0,12));XM.at=0;h="xmas";try{history.replaceState(null,"","#xmas")}catch(e){}}   // لينك صندوق رسايل حد (ستوري/واتساب)
+  if(h==="xmas"){h="home";window._xmGo=0}   // ملاك الكريسماس (MORCOS 15 ديسمبر)
   if(/^go=/.test(h)){window._go=h.slice(3);h="me";try{history.replaceState(null,"","#me")}catch(e){}}   // لينك دخول من الخادم (MORCOS 10 ديسمبر)
   if(h==="data"){lsSet("gsyf_dgo","1");h="me";try{history.replaceState(null,"","#me")}catch(e){}}                       // لينك «كمّل بياناتك» اللي بيتبعت واتساب
   if(h==="plus25"||h==="alex"||h==="vote"||h==="rate")h="home";   // #rate = التقييم في الصفحة الرئيسية، للشباب والخدام (MORCOS 27 نوفمبر)                 // لينكات الإعلانات بتفتح الصفحة الرئيسية                                    // رابط تنزيل الأبلكيشن
