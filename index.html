@@ -2257,20 +2257,18 @@ const BE_A=[["01","الغلاف"],["02","مين إحنا"],["03","هيكل ال�
 const BE={t:{},busy:"",msg:{},m:"1"};
 function beBadge(){const N=(D.brandEd.notes||[]),w=N.filter(n=>!n.st).length,d=N.filter(n=>n.st).length;
   return w?` <span class="late small">${w} مستنية تعديل</span>`:d?` <span class="ok small">✓ ${d} اتعدلت</span>`:""}
-function bePanel(){const E=D.brandEd;if(!E)return "";const N=E.notes||[],v=E.v||BE_V,one=BE.m==="1",L=one?BE_A:BE_B;
-  const tab=(m,t)=>`<button type="button" class="pt be-m" data-m="${m}" aria-pressed="${BE.m===m}">${t}</button>`;
-  return `<section class="panel" id="be"><div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px">${tab("1","النموذج 1 · اليوتا")}${tab("2","النموذج 2 · الشبابيك")}</div>
-    <p class="small muted" style="margin:0 0 10px">${one?"النموذج 1: الصليب اليوتا والميداليات (الشغل الأول).":"النموذج 2: كل فرع شباك في كنيسة واحدة (نسخة "+esc(v)+")."} اكتبي ملاحظتك تحت أي بورد ودوسي «ابعتي». Claude بيعدّل ويرفع الصورة الجديدة هنا، وتلاقي الرد تحت ملاحظتك. دوسي على الصورة تكبر.</p>
-    ${L.map(([k0,nm])=>{const k=one?"a"+k0:k0,my=N.filter(n=>n.b===k),src=one?`brand-boards/v1/${k0}.jpg?v=${encodeURIComponent(E.v1||"1")}`:`brand-boards/${k}.jpg?v=${encodeURIComponent(v)}`;
-      return `<div style="border-top:1px solid var(--line);padding:10px 0" id="be-${k}"><b>${+k0}. ${nm}</b>
-      <a href="${src}" target="_blank" rel="noopener"><img src="${src}" loading="lazy" alt="بورد ${nm}" style="display:block;width:100%;max-width:640px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin:6px 0;border:1px solid var(--line);background:#eee"></a>
+function bePanel(){const E=D.brandEd;if(!E)return "";const N=E.notes||[],v=E.v||BE_V;
+  const v1=k=>k==="23"?"":k==="24"?"23":k,img=(src,lb,nm)=>`<figure style="margin:0"><figcaption class="small" style="font-weight:700;margin:4px 0 2px">${lb}</figcaption><a href="${src}" target="_blank" rel="noopener"><img src="${src}" loading="lazy" alt="${lb}: ${nm}" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#eee"></a></figure>`;
+  return `<section class="panel" id="be"><p class="small muted" style="margin:0 0 10px">كل جزء فيه الشكلين جنب بعض: <b>1 · اليوتا</b> و<b>2 · الشبابيك</b>. اكتبي ملاحظتك تحت أي جزء ودوسي «ابعتي». Claude بيعدّل ويرفع الصورة الجديدة هنا، وتلاقي الرد تحت ملاحظتك. دوسي على الصورة تكبر.</p>
+    ${BE_B.map(([k,nm])=>{const a=v1(k),my=N.filter(n=>n.b===k||(a&&n.b==="a"+a)),an=a?(BE_A.find(x=>x[0]===a)||[])[1]:"";
+      return `<div style="border-top:1px solid var(--line);padding:10px 0" id="be-${k}"><b>${+k}. ${nm}${an&&an!==nm?` <span class="muted small">(${an})</span>`:""}</b>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:6px 0">${a?img(`brand-boards/v1/${a}.jpg?v=${encodeURIComponent(E.v1||"1")}`,"1 · اليوتا",an):""}${img(`brand-boards/${k}.jpg?v=${encodeURIComponent(v)}`,"2 · الشبابيك",nm)}</div>
       ${my.map(n=>`<div class="small" style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0">
         <div>✍️ ${esc(n.t)}</div><div class="muted" style="margin-top:4px">${esc(n.name)} · ${esc(String(n.at).slice(0,16))} ${n.st?`<span class="ok">· ✓ ${esc(n.st)}</span>`:`<span class="late">· مستنية تعديل</span> <button type="button" class="small be-d" data-row="${n.row}" style="margin-inline-start:6px">مسح</button>`}</div>
         ${n.re?`<div style="margin-top:6px;border-inline-start:3px solid var(--line);padding-inline-start:8px">🤖 ${esc(n.re)}</div>`:""}</div>`).join("")}
-      <textarea class="be-t" data-b="${k}" maxlength="2000" placeholder="ملاحظتك على «${nm}»" style="width:100%;min-height:44px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-sizing:border-box">${esc(BE.t[k]||"")}</textarea>
+      <textarea class="be-t" data-b="${k}" maxlength="2000" placeholder="ملاحظتك على «${nm}» (قولي 1 ولا 2)" style="width:100%;min-height:44px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-sizing:border-box">${esc(BE.t[k]||"")}</textarea>
       <button type="button" class="primary small be-s" data-b="${k}" style="margin-top:6px"${BE.busy===k?" disabled":""}>${BE.busy===k?"بيتبعت…":"ابعتي"}</button> <span class="small">${BE.msg[k]||""}</span></div>`}).join("")}</section>`}
 function beBind(F){const b=F.querySelector("#be");if(!b)return;
-  b.querySelectorAll(".be-m").forEach(x=>x.onclick=()=>{BE.m=x.dataset.m;renderFollow()});
   b.querySelectorAll(".be-t").forEach(x=>x.oninput=()=>{BE.t[x.dataset.b]=x.value});
   b.querySelectorAll(".be-s").forEach(x=>x.onclick=()=>{const k=x.dataset.b,t=(BE.t[k]||"").trim();
     if(!t){BE.msg[k]=`<span class="late">اكتبي الملاحظة الأول</span>`;renderFollow();return}
