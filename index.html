@@ -141,6 +141,8 @@ details.syn p{white-space:pre-line;margin:6px 0 0;font-size:.86rem}
 .ev{border-top:1px solid var(--line);padding:10px 0}.ev summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}.ev summary::-webkit-details-marker{display:none}.ev summary>div{flex-basis:100%}.ev .chip{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:.75rem}
 .ev-c{display:flex;flex-direction:column;gap:2px;margin:10px 0 0}.ev-r{display:flex;gap:6px}.ev-b{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}.ev-b.on{background:var(--accent);border-color:var(--accent);color:#fff}.ev-l{color:var(--accent);min-height:1em;font-weight:600}
 .ev textarea{width:100%;box-sizing:border-box;margin-top:4px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px}.ev .ev-s{margin-top:10px;width:100%;min-height:46px}.ev-o{margin-top:8px;padding:8px;border-radius:10px;background:var(--bg)}
+.adm-l{padding:4px 12px}.adm-l a{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none}.adm-l a:last-child{border-bottom:0}.adm-l b{flex:1;font-weight:600}.adm-l small{color:var(--muted)}.adm-l i{color:var(--muted);font-style:normal}
+.att-ch h3{margin:0 0 8px}.ach{margin-bottom:12px}.ach-h{display:flex;justify-content:space-between;align-items:baseline}.ach-h small{color:var(--muted)}.ach-b{display:flex;gap:6px;align-items:flex-end;height:120px;margin-top:4px}.ach-b>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}.ach-b i{display:block;width:70%;max-width:34px;background:var(--accent);border-radius:4px 4px 0 0}.ach-b b{font-size:.8rem}.ach-b small{font-size:.7rem;color:var(--muted);white-space:nowrap}
 .adm-i .ic{font-size:1.5rem}.adm-i small{color:var(--muted)}.adm-i small.hot{color:var(--accent);font-weight:700}
 .pr-ev{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}.pr-ev:first-of-type{border-top:0}
 .pr-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -609,6 +611,7 @@ i.rp-y{color:var(--rp-y);border-color:var(--rp-y)}i.rp-s{color:var(--rp-s);borde
 #login{flex-wrap:wrap}#login input{flex:1 1 140px;min-width:0}
 .hello{margin:0;font-size:1.05rem}.ftabs{display:flex;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg,#f6efe6);padding:6px 0}.ftab{flex:1;border:1px solid var(--line);border-radius:999px;padding:8px 4px;font:inherit;font-size:.9rem;font-weight:700;background:var(--surface);cursor:pointer;white-space:nowrap}.ftab.on{background:#6b1d24;color:#fff;border-color:#6b1d24}.ftab i{font-style:normal;background:#c9a14a;color:#2b1a10;border-radius:999px;padding:0 6px;margin-inline-start:4px;font-size:.78rem}.ftp{display:flex;flex-direction:column;gap:inherit}.ftp[hidden]{display:none}
 /* الغياب برقم التليفون */
+.qk{display:flex;gap:8px}.qk a{flex:1;text-align:center;padding:10px 6px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none}.af-x{display:contents}.af-x[hidden]{display:none}.af-fs{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);font:inherit;background:var(--surface)}.af-more{min-width:40px}
 .att-go{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;font-size:1.1rem;text-decoration:none}
 .att-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .att-seg button{padding:10px;border-radius:12px;font-weight:700}
@@ -2117,33 +2120,34 @@ function renderFollow(){
   const fold=(k,title,html,op)=>html?`<details class="fold-p" data-fold="${k}"${op||openF.includes(k)?" open":""}><summary>${title}</summary>${html}</details>`:"";
   // «شغلي» ٣ تابات (MORCOS 27 نوفمبر: «شغلي فيها حاجات كتير»): مطلوب مني / الناس / الخدمة. كله بيترسم، والتاب التانية بس مستخبية
   // التبسيط (MORCOS 4 ديسمبر): اللي محتاج منك حاجة بس مفتوح فوق، والباقي سطر واحد بيتفتح بدوسة
-  const prepH=prepPanel(fold),mcS=mcSum(),sm=(D.srvMeet||[])[0];let pgS;
+  const prepH=prepPanel(fold),mcS=mcSum(),sm=(D.srvMeet||[])[0];let pgS,aqH;
   const T1=`${pushBox()}${thuNote()}
-    ${evmPanel()}${askQPanel()}
+    <div class="qk"><a href="#att">📋 خد الغياب</a><a href="#plan">🗓 جدول التشغيل</a></div>
+    ${evmPanel()}
     ${prepH}
     ${D.me&&mine.length?`<section class="panel"><h3>تاسكاتي (${mine.length})</h3>${mine.map(taskRow).join("")}</section>`:""}
     ${D.me&&!mine.length&&!prepH.trim()?`<p class="empty" style="text-align:center">مفيش حاجة عليك دلوقتي 👌</p>`:""}
-    <a class="att-go" href="#att">📋 خد الغياب برقم التليفون</a>
-    <a class="att-go" href="#plan">🗓 جدول التشغيل وتجهيز الإيفنتات</a>
-    ${mcS?fold("mc","📣 إعلان الاجتماع الجاي"+(mcS.need?` <span class="late small">لسه ما اتكتبش</span>`:` <span class="ok small">✓ اتكتب</span>`),mcPanel(),mcS.need):""}
+    ${(aqH=askQPanel())?fold("aq","❓ أسئلة لأبونا ("+((D.askQ.rows||[]).filter(r=>!r.done).length)+")",aqH):""}
+    ${mcS?fold("mc","📣 إعلان الاجتماع الجاي"+(mcS.need?` <span class="late small">لسه ما اتكتبش</span>`:` <span class="ok small">✓ اتكتب</span>`),mcPanel()):""}
     ${(pgS=pgSum())?fold("pg",pgTitle(pgS),pgPanel()):""}
     ${monthNow?fold("mo1","📝 قيّم الخدمة الشهر ده",monthPanel(ev)):""}
     ${sm?fold("sm","👥 اجتماع الخدام: "+dm(sm.date)+(sm.topic?" · "+esc(sm.topic):""),srvMeetPanel(),-daysAgo(sm.date)<=2):""}
     ${fold("say","💬 قول للأمناء (مشكلة، قرار، حاجة عملتها)",sayPanel(),!!SAY.k)}
-    ${fold("pb","📣 ابعت إشعار للموبايلات",pushBroadPanel())}
-    ${D.me&&!AB()?fold("sv","📊 ملفي (حضوري وافتقادي ومسؤولياتي)",srvMyPanel()):""}
-    ${D.brand?fold("brand","🎨 رأيك في الهوية الجديدة"+(D.brand.me?` <span class="ok small">✓ بعت رأيك</span>`:` <span class="late small">مستنيين رأيك</span>`),brandPanel(),!D.brand.me&&BR.open):""}
     ${(D.news||[]).filter(n=>n.show==="الخدام").map(n=>`<div class="news">${esc(n.text)}</div>`).join("")}`;
-  const T2=`${linkPanel(fold)}${revPanel()}
+  const rvH=revPanel(),rvN=REV.rows?REV.rows.filter(r=>!r.dec||r.dec.d==="اتواصل").length:0;
+  const T2=`${linkPanel(fold)}${rvH&&(!REV.rows||rvN)?fold("rv","🔎 طلبات مراجعة ("+rvN+")",rvH):""}
     ${can("regs")&&(D.regs||[]).some(r=>r.status==="مستني")?regPanel():""}
     ${aflPanel()}
     ${invPanel()}
-    ${p25Panel()}`;
+    ${(x=>x?fold("p25","🔐 جروب +25 الخاص (واتساب)",x):"")(p25Panel())}`;
   const T3=`${bkSee()?`<a class="att-go" href="#trips">🚌 إدارة الرحلات والحجوزات</a>`:""}
     ${can("tasks")&&!D.me?allTasks:""}
     ${can("tasks")&&D.me?fold("all","📋 كل التاسكات المفتوحة ("+(late.length+now.length)+")",allTasks):""}
-    ${v25Panel(ev)}
+    ${(x=>x?fold("v25","🎯 صوت شباب +25",x):"")(v25Panel(ev))}
     ${pollPanel()}
+    ${D.me&&!AB()?fold("sv","📊 ملفي (حضوري وافتقادي ومسؤولياتي)",srvMyPanel()):""}
+    ${fold("pb","📣 ابعت إشعار للموبايلات",pushBroadPanel())}
+    ${D.brand?fold("brand","🎨 رأيك في الهوية الجديدة"+(D.brand.me?` <span class="ok small">✓ بعت رأيك</span>`:` <span class="late small">مستنيين رأيك</span>`),brandPanel()):""}
     ${fold("rt","⭐ تقييمات آخر شهر ("+recent.length+")",`<section class="panel"><h3>التقييمات</h3>
       ${recent.map(e=>{const y=ev.filter(r=>r.kind==="إيفنت-شباب"&&r.target===tgt(e)),s=ev.filter(r=>r.kind==="إيفنت-خدام"&&r.target===tgt(e));return `<div class="row"><div class="d num">${dm(e.date)}</div><div class="t ev" data-row="${e.row}"><b>${esc(e.title)}</b>${can("evals")?`<span class="meta">${y.length?`الشباب ★ ${avg(y.map(r=>r.a[0]))} من ${y.length} رأي`:"لسه مفيش تقييم من الشباب"}${s.length?` · الخدام: التنظيم ★ ${avg(s.map(r=>r.a[1]))}`:""}</span>`:""}<div class="btns"><button type="button" class="sv small">تقييم الخدام</button></div></div></div>`}).join("")||`<p class="empty">مفيش إيفنتات خلصت آخر 30 يوم.</p>`}
     </section>`)}
@@ -2335,7 +2339,7 @@ function aflPanel(){if(!D||!D.afl||!D.level)return "";
     const wk=sentWk(r);
     return `<div class="af-r${wk?" done":""}" data-k="${k}"><div class="af-h"><b>${esc(r.nick?r.nick+" ("+r.name+")":r.name)}</b><span class="small muted">${ag!==""?ag+" سنة · ":""}${r.meet==="الربع قرن"?"+25":"جامعيين"}${AFL.all?" · "+(r.srv?esc(r.srv.split(" ").slice(0,2).join(" ")):`<span class="err">مش متوزع</span>`):""}</span></div>
       <div class="af-tags">${aflLogTag(r)}${lgSinceTag(r)}${attTag(r)}${r.src==="a"&&DBS[r.db]?`<span class="af-t db-${DBS[r.db][0]}" title="${esc(r.dbh)}">${({ok:"✅ في الداتا",name:"⚠️ الاسم بس",phone:"⛔ الرقم باسم حد تاني","new":"🆕 جديد"})[r.db]}</span>`:""}${r.conf?`<span class="af-t ok" title="الاسم والموبايل والميلاد والنوع اتأكدوا">✔ بياناته مؤكدة</span>`:""}${r.inc?`<span class="af-t mid">📋 بياناته ناقصة</span>`:""}${accTag(r)}${r.moved?`<span class="af-t" title="${esc(r.moved)}">↔ اتنقل</span>`:""}${r.wa?`<span class="af-t" dir="ltr">💬 ${esc(r.wa)}</span>`:""}</div>
-      <div class="af-btns">${w?`<a class="af-b af-wa${wk?" sent":""}" href="${aflUrl(r,aflKind(r))}" target="_blank" rel="noopener" title="${esc(r.sent||"")}">${wk?"✓ اتفتقد الأسبوع ده · 💬 تاني":aflKind(r)==="w2"?"💬 رسالة الأسبوع":"💬 كلمه واتساب"}</a>`:`<span class="err small">⚠️ مفيش رقم</span>`}${w&&r.t?`<a class="af-b af-qr${r.qr?" sent":""}" href="${aflUrl(r,"qr")}" target="_blank" rel="noopener" title="${esc(r.qr||"")}">${r.qr?"✓ الكود اتبعت":"🎟️ ابعتله كود الحضور"}</a>`:""}${grpB}<button type="button" class="af-lg">➕ سجّل</button>${r.logN?`<button type="button" class="af-lh">📖 ${r.logN}</button>`:""}<button type="button" class="af-nb${r.note?" has":""}" aria-label="ملاحظة">📝</button>${r.code?`<button type="button" class="af-hd" title="بياناته غلط أو مش تبعنا: يختفي من اللستة والأمين يشوفه" aria-label="إخفاء">🙈</button>`:""}${own||AFL.lead?`<button type="button" class="af-de" title="عدّل بياناته">✏️ بياناته</button>`:""}${(own||AFL.lead)&&r.code&&!r.conf?`<button type="button" class="af-ok" title="الاسم والموبايل والميلاد والنوع صح">✓ بياناته صح</button>`:""}${r.sent?`<button type="button" class="af-un" title="${esc(r.sent)}">↩︎</button>`:""}${AFL.lead||AFL.mv?sel(r):""}</div>
+      <div class="af-btns">${w?`<a class="af-b af-wa${wk?" sent":""}" href="${aflUrl(r,aflKind(r))}" target="_blank" rel="noopener" title="${esc(r.sent||"")}">${wk?"✓ اتفتقد الأسبوع ده · 💬 تاني":aflKind(r)==="w2"?"💬 رسالة الأسبوع":"💬 كلمه واتساب"}</a>`:`<span class="err small">⚠️ مفيش رقم</span>`}${w&&r.t?`<a class="af-b af-qr${r.qr?" sent":""}" href="${aflUrl(r,"qr")}" target="_blank" rel="noopener" title="${esc(r.qr||"")}">${r.qr?"✓ الكود اتبعت":"🎟️ ابعتله كود الحضور"}</a>`:""}${grpB}<button type="button" class="af-lg">➕ سجّل</button><button type="button" class="af-more" aria-label="باقي الاختيارات">⋯</button><span class="af-x" hidden>${r.logN?`<button type="button" class="af-lh">📖 ${r.logN}</button>`:""}<button type="button" class="af-nb${r.note?" has":""}" aria-label="ملاحظة">📝</button>${r.code?`<button type="button" class="af-hd" title="بياناته غلط أو مش تبعنا: يختفي من اللستة والأمين يشوفه" aria-label="إخفاء">🙈</button>`:""}${own||AFL.lead?`<button type="button" class="af-de" title="عدّل بياناته">✏️ بياناته</button>`:""}${(own||AFL.lead)&&r.code&&!r.conf?`<button type="button" class="af-ok" title="الاسم والموبايل والميلاد والنوع صح">✓ بياناته صح</button>`:""}${r.sent?`<button type="button" class="af-un" title="${esc(r.sent)}">↩︎</button>`:""}${AFL.lead||AFL.mv?sel(r):""}</span></div>
       ${r.note?`<div class="in-nt">📝 ${esc(r.note)}</div>`:""}${AFL.ask===k?lgQuick():""}<div class="lg-box" hidden></div><div class="lg-hs" hidden></div><div class="af-df" hidden></div><div class="af-ne" hidden><input type="text" maxlength="300" class="af-ni" value="${esc(r.note||"")}" placeholder="مثلاً: رد، جه الاجتماع، الرقم غلط…"><button type="button" class="small primary af-ns">حفظ</button></div></div>`};
   const cnt=x=>R.filter(r=>sk(r)===x),miss=(AFL.srvs||[]).filter(s=>!s.g);
   const done=L.filter(sentWk).length,dueN=L.filter(lgDue).length;
@@ -2343,13 +2347,14 @@ function aflPanel(){if(!D||!D.afl||!D.level)return "";
     <p class="small muted" style="margin:0">${AFL.all?"كل مخدوم جديد بيتوزع لوحده على خادم من نوعه في اجتماعه. النقل من هنا (للأمين والأمين المساعد).":"دول اللي عليك. دوس «كلمه واتساب» والرسالة هتفتح جاهزة باسمه."}</p>
     ${aflDq()}${aflPend()}
     ${AFL.lead&&miss.length?`<div class="db-st db-warn"><b>⚠️ خدام نوعهم مش متحدد (مش بيتوزع عليهم):</b>${miss.map(s=>`<span class="af-sg" data-row="${s.row}">${esc(s.name.split(" ").slice(0,2).join(" "))} <button type="button" data-g="شاب">👦</button><button type="button" data-g="بنت">👧</button></span>`).join(" ")}</div>`:""}
-    ${AFL.all?`<div class="chips in-ch af-who"><button type="button" class="chip${who==="*"?" on":""}" data-s="*">الكل ${R.filter(sentWk).length}/${R.length}</button>${srvs.map(x=>`<button type="button" class="chip${x===who?" on":""}" data-s="${esc(x)}">${x==="~x"?"⚠️ مع خادم من اجتماع تاني (انقلهم)":x?esc(snm[x]||x):"⚠️ مش متوزع"} ${cnt(x).filter(sentWk).length}/${cnt(x).length}</button>`).join("")}</div>`:""}
-    <div class="chips in-ch af-f">${Object.keys(F).map(k=>`<button type="button" class="chip${k===f?" on":""}" data-f="${k}">${F[k][0]}</button>`).join("")}</div>
+    ${AFL.all?`<select class="af-fs af-ws" aria-label="الخادم"><option value="*">👥 كل الخدام · ${R.filter(sentWk).length}/${R.length}</option>${srvs.map(x=>`<option value="${esc(x)}"${x===who?" selected":""}>${x==="~x"?"⚠️ مع خادم من اجتماع تاني (انقلهم)":x?esc(snm[x]||x):"⚠️ مش متوزع"} · ${cnt(x).filter(sentWk).length}/${cnt(x).length}</option>`).join("")}</select>`:""}
+    ${(()=>{const B0=AFL.all&&who!=="*"?RA.filter(r=>sk(r)===who):RA,cn=k=>B0.filter(r=>k==="hid"?!!r.hid:!r.hid).filter(F[k][1]).length;
+      return `<select class="af-fs" aria-label="اعرض">${Object.keys(F).map(k=>[k,cn(k)]).filter(([k,n])=>n||k===f||!k).map(([k,n])=>`<option value="${k}"${k===f?" selected":""}>${F[k][0]} (${n})</option>`).join("")}</select>`})()}
     <input type="search" class="af-q" placeholder="دوّر بالاسم أو الموبايل" value="${esc(AFL.q||"")}">
     ${(()=>{const qn=L.filter(r=>r.t&&!r.qr&&waNum(r.wa||r.phone)).length;return qn&&f!=="qr"?`<button type="button" class="small lg-go" data-f="qr">🎟️ <b>${qn}</b> لسه ما اتبعتلهمش كود الحضور. دوس تشوفهم وابعت لكل واحد بدوسة</button>`:""})()}
     ${dueN&&f!=="due"?`<button type="button" class="small lg-go" data-f="due">⏰ <b>${dueN}</b> محتاجين متابعة (عنده مشكلة أو ميعاد متابعة جه). دوس تشوفهم</button>`:""}
     <p class="small" style="margin:2px 0"><b>${done}</b> من <b>${L.length}</b> اتفتقدوا الأسبوع ده${AFL.all?` <span class="muted">(الرقم جنب كل خادم = اتفتقد / عليه)</span>`:""}</p>
-    <div class="af-list">${L.slice(0,150).map(row).join("")||`<p class="empty">مفيش حد هنا.</p>`}${L.length>150?`<p class="small muted">وكمان ${L.length-150}… استخدم البحث.</p>`:""}</div></section>`}
+    <div class="af-list">${L.slice(0,AFL.n||30).map(row).join("")||`<p class="empty">مفيش حد هنا.</p>`}${L.length>(AFL.n||30)?`<button type="button" class="small af-mr" style="width:100%">اعرض كمان (فاضل ${L.length-(AFL.n||30)})</button>`:""}</div></section>`}
 // «⚠️ اتأكد»: كل حاجة اتغيرت أو متلخبطة في بيانات حد عليك، والقرار بدوسة (MORCOS 28 نوفمبر: داتا واحدة فاينل)
 const PFLD={"الاسم":"اسمك بالكامل","الميلاد":"تاريخ ميلادك","الموبايل":"رقم موبايلك","النوع":"","واتساب":"رقم الواتساب بتاعك","المنطقة":"منطقتك","العنوان":"عنوانك","أب الاعتراف":"اسم أب اعترافك","المؤهل":"","الوظيفة":"","الكلية والسنة":"","ملاحظات":""};
 function aflPend(){const L=AFL.pend||[];if(!L.length)return "";
@@ -2361,7 +2366,7 @@ function aflPend(){const L=AFL.pend||[];if(!L.length)return "";
     if(!PFLD.hasOwnProperty(x.field))return `<div class="pd-r" data-lid="${x.lid}"><b>${nm}</b> ${tg}<div class="small">${esc(x.field)}: ${esc(x.nw||x.old||"")} <span class="muted">(${esc(x.src||"")})</span></div><div class="af-btns"><button type="button" class="small primary pd-b" data-p="new">✓ تمام</button><button type="button" class="small pd-b" data-p="old">✕ غلط</button></div></div>`;
     return `<div class="pd-r" data-lid="${x.lid}"><b>${nm}</b> ${tg}<div class="small">${esc(x.field)}: عندنا <b>${v(x.field,x.old)}</b> و${esc(x.src||"جه")} <b>${v(x.field,x.nw)}</b></div>
       <div class="af-btns"><button type="button" class="small primary pd-b" data-p="new">✓ ${v(x.field,x.nw)} صح</button><button type="button" class="small pd-b" data-p="old">${v(x.field,x.old)} هو الصح</button>${wa?`<a class="af-b af-wa" href="${wa}" target="_blank" rel="noopener">💬 اسأله</a>`:""}</div></div>`};
-  return `<div class="pd-box"><b>⚠️ اتأكد (${L.length})</b><p class="small muted" style="margin:2px 0 6px">بيانات اتغيرت أو مش متطابقة. اختار الصح، ولو مش متأكد اسأله واتساب. ${AFL.lead?"اللي عدّى عليه أسبوع من غير قرار بيوصلك.":"لو سبتها أسبوع هتروح للأمين."}</p>${L.slice(0,40).map(it).join("")}${L.length>40?`<p class="small muted">وكمان ${L.length-40}…</p>`:""}</div>`}
+  return `<div class="pd-box"><b>⚠️ اتأكد (${L.length})</b><p class="small muted" style="margin:2px 0 6px">بيانات اتغيرت أو مش متطابقة. اختار الصح، ولو مش متأكد اسأله واتساب. ${AFL.lead?"اللي عدّى عليه أسبوع من غير قرار بيوصلك.":"لو سبتها أسبوع هتروح للأمين."}</p>${L.slice(0,3).map(it).join("")}${L.length>3?`<details class="pd-more"${AFL.pdOpen?" open":""}><summary class="small" style="cursor:pointer;padding:6px 0">اعرض الباقي (${L.length-3})</summary>${L.slice(3,40).map(it).join("")}${L.length>40?`<p class="small muted">وكمان ${L.length-40}…</p>`:""}</details>`:""}</div>`}
 // «🧭 صحة البيانات» للأمناء: قد إيه الداتا مؤكدة ومين متأخر
 function aflDq(){const q=AFL.dq;if(!q||!q.total)return "";const pc=x=>Math.round(100*x/q.total);
   const S=Object.keys(q.bySrv).map(k=>[k,q.bySrv[k]]).sort((a,b)=>(b[1].late-a[1].late)||(b[1].open-a[1].open)||(a[1].conf/a[1].n-b[1].conf/b[1].n));
@@ -2411,8 +2416,10 @@ function lgWire(c){const f=c.querySelector(".lg-box");
     callApi("aflLogDel",{src:r.src,row:r.row,i:+b.closest("li").dataset.i},x=>{r.log=x.log;r.logN=x.logN;const h=c.querySelector(".lg-hs");h.innerHTML=aflLogHist(r);lgWire(c)},m=>{b.disabled=false;alert(m)})})}
 function aflFind(el){const k=el.closest("[data-k]").dataset.k.split(":");return AFL.rows.find(r=>r.src===k[0]&&r.row===+k[1])}
 function aflBind(F){const box=F.querySelector("#afl");if(!box)return;aflLogBind(box);
-  box.querySelectorAll(".af-who .chip").forEach(b=>b.onclick=()=>{AFL.who=b.dataset.s;renderFollow()});
-  box.querySelectorAll(".af-f .chip").forEach(b=>b.onclick=()=>{AFL.f=b.dataset.f;renderFollow()});
+  const ws=box.querySelector(".af-ws");if(ws)ws.onchange=()=>{AFL.who=ws.value;AFL.n=0;renderFollow()};
+  const fs=box.querySelector(".af-fs:not(.af-ws)");if(fs)fs.onchange=()=>{AFL.f=fs.value;AFL.n=0;renderFollow()};
+  box.querySelectorAll(".af-more").forEach(b=>b.onclick=()=>{const x=b.parentNode.querySelector(".af-x");if(x){x.hidden=!x.hidden;b.textContent=x.hidden?"⋯":"✕"}});
+  const mr=box.querySelector(".af-mr");if(mr)mr.onclick=()=>{AFL.n=(AFL.n||30)+30;renderFollow()};
   const q=box.querySelector(".af-q");q.oninput=()=>{clearTimeout(AFL.t);AFL.t=setTimeout(()=>{AFL.q=q.value;renderFollow();const n=$("follow").querySelector(".af-q");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},350)};
   const who=()=>(D.me?D.me.name.split(" ").slice(0,2).join(" "):"أمين")+" · دلوقتي";
   const mark=(r,act,fld,undo)=>{const old=r[fld];r[fld]=undo?"":who();callApi(act,{src:r.src,row:r.row,undo:!!undo},()=>{},m=>{r[fld]=old;renderFollow();alert(m)})};
@@ -3065,6 +3072,7 @@ function renderTeam(){
    الخادم بيشوف ملفه بس في «شغلي». الأمين بيشوف خدام اجتماعه في «الخدام»، والأمين العام وأبونا الكل. قراية بس. */
 const SRVS={rows:null,busy:false,at:0,err:""};
 document.addEventListener("toggle",e=>{const t=e.target;if(t&&t.matches&&t.matches('details[data-fold="sv"]')&&t.open)srvLoad()},true);
+document.addEventListener("toggle",e=>{const t=e.target;if(t&&t.matches&&t.matches("details.pd-more"))AFL.pdOpen=t.open},true);
 function srvLoad(force){if(!D||!D.level||SRVS.busy)return;if(!force&&SRVS.rows&&Date.now()-SRVS.at<180000)return;
   SRVS.busy=true;callApi("srvStats",{},r=>{SRVS.busy=false;Object.assign(SRVS,{rows:r.list||[],noAcc:r.noAcc||[],weeks:r.weeks||8,err:"",at:Date.now()});srvRe()},
     m=>{SRVS.busy=false;SRVS.err=/غير معروف/.test(m)?"بيتجهز… جرّب كمان شوية":m;SRVS.at=Date.now();srvRe()})}
@@ -3338,12 +3346,13 @@ function opsPage(M){
 /* ===== تقرير الأسبوع لأبونا (للأمناء) ===== */
 const WK={off:0};
 const attKey=w=>/جامع/.test(w.title)?"جامعيين":"+25";
+const attN=(d,w)=>{const C=D.attCounts||{},k=attKey(w);return C[d+"|"+k]||C[d+"|"+k.replace("+","")]||0};   // الشيت ساعات بيكتب «25» من غير «+»
 function weekData(){
   const to=iso(addDays(parse(D.today),WK.off)),from=iso(addDays(parse(to),-6)),ahead=iso(addDays(parse(to),14));
   const inR=d=>d&&d>=from&&d<=to,R={from,to,done:[],next:[],dec:[],prob:[]};
   // الاجتماعات
   for(let d=from;d<=ahead;d=iso(addDays(parse(d),1))){const dw=parse(d).getDay();
-    D.weekly.forEach(w=>{if(w.day!==dw)return;const p=((D.programs||{})[w.title]||{})[d]||{},nm=mName(w),off=p.status==="ملغي"||p.status==="اتأجل",n=(D.attCounts||{})[d+"|"+attKey(w)]||0;
+    D.weekly.forEach(w=>{if(w.day!==dw)return;const p=((D.programs||{})[w.title]||{})[d]||{},nm=mName(w),off=p.status==="ملغي"||p.status==="اتأجل",n=attN(d,w);
       if(d<=to){if(d>D.today)return;
         if(off)R.prob.push({t:`اجتماع ${nm} ${WD[dw]} ${dm(d)} ${p.status==="ملغي"?"اتلغى":"اتأجل"}${p.notes?": "+p.notes:""}`,meet:{w,d,p}});
         else R.done.push({t:`اجتماع ${nm} ${WD[dw]} ${dm(d)}${p.topic?`: «${p.topic}»`:""}${n?` · حضور ${n}`:" · الغياب متسجلش"}`,meet:{w,d,p}});}
@@ -3508,6 +3517,14 @@ function renderNav(cur){
   $("views").innerHTML=items.map(([h,l])=>`<a href="#${h}" ${h===c?'aria-current="page"':""}>${esc(l)}</a>`).join("");
 }
 const ADM_PAGES=["admin","approve","team","ratings","year","week","abouna"];
+// رسم الحضور (MORCOS 15 ديسمبر): عمود لكل اجتماع في آخر 5 أسابيع، رسمة لكل اجتماع لوحده
+function attChart(){if(!D.attCounts)return "";const t=D.today,nf=n=>Number(n).toLocaleString("ar-EG");
+  const G=D.weekly.map(w=>{const L=[];for(let d=parse(t),i=0;i<35;i++,d=addDays(d,-1))if(d.getDay()===w.day){const k=iso(d),p=prog(w,k);L.unshift({d:k,n:attN(k,w),off:p.status==="ملغي"||p.status==="اتأجل"})}return {w,L}});
+  if(!G.some(g=>g.L.some(x=>x.n)))return "";
+  const mx=Math.max(1,...G.flatMap(g=>g.L.map(x=>x.n)));
+  return `<section class="panel att-ch"><h3>📈 الحضور آخر 5 أسابيع</h3>${G.map(({w,L})=>{const c=L.filter(x=>x.n),a=c.length?Math.round(c.reduce((s,x)=>s+x.n,0)/c.length):0;
+    return `<div class="ach"><div class="ach-h"><b>${esc(mName(w))}</b><small>المتوسط ${nf(a)}</small></div><div class="ach-b">${L.map(x=>`<div title="${dm(x.d)}: ${x.off?"ملغي":nf(x.n)+" حضروا"}"><b>${x.off?"—":x.n?nf(x.n):""}</b><i style="height:${x.n?Math.max(4,Math.round(x.n/mx*80)):0}px"></i><small>${dm(x.d)}</small></div>`).join("")}</div></div>`}).join("")}
+    <p class="small muted" style="margin:0">من تسجيل الغياب على الموقع. التفاصيل في <a href="#week">تقرير الأسبوع</a>.</p></section>`}
 // صفحة الإدارة (للأمناء): زراير كبيرة للصفحات اللي مش محتاجها كل يوم
 function renderAdmin(){
   const nw=(D.regs||[]).filter(r=>r.status==="مستني").length,nf=(D.regs||[]).filter(r=>r.forgot).length,nu=(D.users||[]).filter(u=>u.status==="مستني").length;
@@ -3517,7 +3534,11 @@ function renderAdmin(){
   // أبونا متسجل كشاب ومعندوش صفحته لسه: زرار واحد يفتحهاله (MORCOS 27 نوفمبر)
   const abR=myRank()>=3&&!(D.users||[]).some(u=>u.role==="أبونا"&&u.status==="مقبول")?(D.regs||[]).find(r=>r.status==="مقبول"&&/^(القس|القمص|ابونا|أبونا)\s/.test(String(r.name||"").trim())):null;
   const abBox=abR?`<section class="panel" style="border-color:var(--accent)"><b>🙏 ${esc(abR.name)} عنده حساب على الموقع</b><p class="small muted" style="margin:0">دوسة واحدة ويتفتحله كل حاجة، وأول ما يدخل هيلاقي صفحة «الخدمة بالأرقام». هيدخل برقمه والرقم السري بتاعه.</p><button type="button" class="primary ab-grant">🙏 افتح صفحة أبونا</button><p class="msg small"></p></section>`:"";
-  $("admin").innerHTML=abBox+`<div class="adm">${L.map(([h,ic,l,x])=>`<a class="adm-i" href="#${h}"><span class="ic">${ic}</span><b>${esc(l)}</b>${x?`<small${/مستني|محتاج/.test(x)?' class="hot"':""}>${esc(x)}</small>`:""}</a>`).join("")}</div>
+  // الترتيب (MORCOS 15 ديسمبر: «حاجات كتير ملهاش لازمة»): اللي مستنيك فوق كبير، والباقي سطر سطر تحت
+  const hotF=x=>/مستني|محتاج/.test(x||""),top=L.filter(x=>hotF(x[3])),rest=L.filter(x=>!hotF(x[3]));
+  const tile=([h,ic,l,x])=>`<a class="adm-i" href="#${h}"><span class="ic">${ic}</span><b>${esc(l)}</b>${x?`<small class="hot">${esc(x)}</small>`:""}</a>`;
+  $("admin").innerHTML=abBox+(top.length?`<div class="adm">${top.map(tile).join("")}</div>`:`<p class="empty" style="text-align:center">مفيش حاجة مستنياك دلوقتي 👌</p>`)+attChart()+
+    `<section class="panel adm-l">${rest.map(([h,ic,l,x])=>`<a href="#${h}"><span>${ic}</span><b>${esc(l)}</b>${x?`<small>${esc(x)}</small>`:""}<i>‹</i></a>`).join("")}</section>
     ${D.sheetUrl?`<p class="small muted" style="text-align:center"><a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">فتح الشيت</a></p>`:""}`;
   const g=$("admin").querySelector(".ab-grant");if(g)g.onclick=()=>{g.disabled=true;g.textContent="بيفتح…";const ms=g.nextElementSibling;
     callApi("makeServant",{row:abR.row,email:abR.email,group:"الاتنين",role:"أبونا"},()=>{g.textContent="اتفتحت ✓";ms.textContent="خلاص: أول ما أبونا يدخل الموقع برقمه هتفتحله الصفحة على طول.";load()},m=>{g.disabled=false;g.textContent="🙏 افتح صفحة أبونا";ms.className="msg small err";ms.textContent=m})};
