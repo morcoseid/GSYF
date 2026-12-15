@@ -767,7 +767,7 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .xm-sec p{margin:0}.xm-big{font-size:17px}
 .xm-chips,.xm-stk{display:flex;flex-wrap:wrap;gap:6px}
 .xm-c{background:#fff;border:1.5px solid #C9A227;border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;color:#1F1A17;cursor:pointer;text-align:right}
-.xm-c:active{background:#F7E7B5}.xm-s{font-size:20px;padding:4px 10px}
+.xm-c:active{background:#F7E7B5}.xm-c.on{background:#C9A227;color:#1F1A17;font-weight:bold}.xm-in{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:2px solid #C9A227;font:inherit;font-size:15px;background:#fff;resize:none}.xm-go{width:100%;font-size:16px;padding:10px}.xm-go:disabled{opacity:.45}.xm-step{margin:4px 0 0!important;font-weight:bold;color:#6B4A2B!important}.xm-s{font-size:20px;padding:4px 10px}
 .xm-free{display:flex;gap:6px}.xm-free input{flex:1;min-width:0;padding:8px;border-radius:10px;border:1.5px solid #C9A227;font:inherit}
 .xm-pray{background:#2F5D8C;color:#fff;border:0;border-radius:12px;padding:10px;font:inherit;font-size:16px;cursor:pointer}
 .xm-ml{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -4129,21 +4129,31 @@ function xmScene(n,pray,open){   // المذود وحواليه شمعة لكل 
   <ellipse cx="160" cy="146" rx="30" ry="9" fill="#F2EAD8" stroke="#1F1A17" stroke-width="1.5"/><circle cx="160" cy="138" r="7" fill="#C9A227" opacity=".9"/>
   ${c.join("")}</svg>`;
 }
-function xmChips(to,d){   // الرسايل الجاهزة + الستيكرز + سطر قصير (لو مفتوح)
-  const L=to==="angel"?d.thanks:d.msgs;
-  return `<div class="xm-comp" data-to="${to}">
+function xmChips(to,d){   // اختار رسالة جاهزة أو ستيكر (بيتحطوا في «رسالتك») أو اكتب، وبعدين «ابعت». مفيش حاجة بتتبعت من غير الزرار
+  const L=to==="angel"?d.thanks:d.msgs,fr=d.free&&to!=="angel";
+  return `<div class="xm-comp" data-to="${to}" data-free="${fr?1:""}">
+    <p class="small muted xm-step">١) اختار رسالة${to==="angel"?"":" أو ستيكر"}${fr?" أو اكتب بنفسك":""}</p>
     <div class="xm-chips">${(L||[]).map(m=>`<button type="button" class="xm-c" data-m="${m[0]}">${esc(m[1])}</button>`).join("")}</div>
     ${to==="angel"?"":`<div class="xm-stk">${(d.stk||[]).map(s=>`<button type="button" class="xm-c xm-s" data-m="${s}">${s}</button>`).join("")}</div>`}
-    ${d.free&&to!=="angel"?`<div class="xm-free"><input maxlength="150" placeholder="أو اكتب سطر قصير لطيف…"><button type="button" class="primary xm-ft">ابعت</button></div><p class="muted small xm-note">من غير أرقام أو لينكات. الرسالة بتوصل من غير اسمك 🤍</p>`:""}
+    <p class="small muted xm-step">٢) رسالتك</p>
+    <textarea class="xm-in" rows="2" maxlength="150" ${fr?`placeholder="اكتب هنا، أو اختار من فوق…"`:`readonly placeholder="اختار رسالة من فوق"`}></textarea>
+    <button type="button" class="primary xm-go" disabled>💌 ابعت</button>
+    ${fr?`<p class="muted small xm-note">من غير أرقام أو لينكات. الرسالة بتوصل من غير اسمك 🤍</p>`:""}
     <p class="xm-st small" hidden></p></div>`;
 }
 function xmBindComp(root,extra){
-  root.querySelectorAll(".xm-comp").forEach(cp=>{const to=cp.dataset.to,st=cp.querySelector(".xm-st");
-    const send=(p,btn)=>{if(!YT()&&!(D&&D.level)){location.hash="me";return}btn.disabled=true;st.hidden=false;st.className="xm-st small muted";st.textContent="بيتبعت…";
-      callApi("xmSend",Object.assign({tok:YT(),to},extra||{},p),r=>{btn.disabled=false;st.className="xm-st small ok";st.textContent=p.m==="pray"?"🙏 ربنا يسمع صلاتك":"اتبعتت 💛";
-        if(r&&r.phase){XM.d=r;setTimeout(xmRender,900)}},m=>{btn.disabled=false;st.className="xm-st small err";st.textContent=m})};
-    cp.querySelectorAll(".xm-c").forEach(b=>b.onclick=()=>send({m:b.dataset.m},b));
-    const ft=cp.querySelector(".xm-ft");if(ft)ft.onclick=()=>{const i=cp.querySelector(".xm-free input"),t=i.value.trim();if(!t){i.focus();return}send({t},ft);setTimeout(()=>{if(st.classList.contains("ok"))i.value=""},1500)};
+  root.querySelectorAll(".xm-comp").forEach(cp=>{const to=cp.dataset.to,fr=!!cp.dataset.free,st=cp.querySelector(".xm-st"),inp=cp.querySelector(".xm-in"),go=cp.querySelector(".xm-go");
+    let pick=null;   // الرسالة الجاهزة المختارة (لو النص متغيرش بتتبعت بالكود بتاعها)
+    const upd=()=>{go.disabled=!inp.value.trim();cp.querySelectorAll(".xm-c:not(.xm-s)").forEach(b=>b.classList.toggle("on",!!pick&&b.dataset.m===pick.m&&inp.value===pick.t))};
+    cp.querySelectorAll(".xm-c:not(.xm-s)").forEach(b=>b.onclick=()=>{pick={m:b.dataset.m,t:b.textContent};inp.value=b.textContent;st.hidden=true;upd()});
+    cp.querySelectorAll(".xm-s").forEach(b=>b.onclick=()=>{const s=b.dataset.m;
+      if(fr){inp.value=(inp.value.trim()?inp.value.trim()+" ":"")+s;if(pick&&inp.value!==pick.t)pick=null}else{pick={m:s,t:s};inp.value=s}st.hidden=true;upd()});
+    inp.oninput=()=>{st.hidden=true;upd()};
+    go.onclick=()=>{if(!YT()&&!(D&&D.level)){location.hash="me";return}const v=inp.value.trim();if(!v)return;
+      const p=pick&&v===pick.t?{m:pick.m}:{t:v};
+      go.disabled=true;go.textContent="بيتبعت…";st.hidden=true;
+      callApi("xmSend",Object.assign({tok:YT(),to},extra||{},p),r=>{go.textContent="💌 ابعت";inp.value="";pick=null;upd();st.hidden=false;st.className="xm-st small ok";st.textContent="اتبعتت 💛";
+        if(r&&r.phase){XM.d=r;setTimeout(xmRender,1200)}},m=>{go.textContent="💌 ابعت";upd();st.hidden=false;st.className="xm-st small err";st.textContent=m})};
   });
 }
 function xmCount(iso){const t=new Date(iso.replace(" ","T")+":00+02:00").getTime()-Date.now();if(t<=0)return "";const d=Math.floor(t/864e5),h=Math.floor(t%864e5/36e5);return d?`${d} يوم و${h} ساعة`:`${h} ساعة`}
@@ -4211,6 +4221,7 @@ function xmHtml(){
 function xmRender(){
   const box=$("xmHome");if(!box)return;
   if(!XM_ON()){box.innerHTML="";return}
+  if([...box.querySelectorAll(".xm-in")].some(x=>x.value.trim()||x===document.activeElement)){clearTimeout(XM.rt);XM.rt=setTimeout(xmRender,5000);return}   // متمسحش اللي بيكتبه
   const det=[...box.querySelectorAll("details")].map(x=>x.open);
   box.innerHTML=xmHtml();
   box.querySelectorAll("details").forEach((x,i)=>{if(det[i])x.open=true});
