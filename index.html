@@ -4175,7 +4175,7 @@ function xmHtml(){
   // ٢) اللعبة
   let g="";
   const shareJoin=`<button type="button" class="primary xm-wj">📲 ابعت اللعبة لصحابك</button>`;
-  if(d.paused&&d.phase!=="off"){   // MORCOS 16 ديسمبر: موقفينها لحد ما نحدد ميعاد الحفلة
+  if(d.paused&&d.phase!=="off"&&!d.target){   // MORCOS 16 ديسمبر: موقفينها لحد ما نحدد ميعاد الحفلة
     g=`<p>⏸️ لعبة الملاك <b>متوقفة شوية</b> لحد ما نحدد ميعاد الحفلة.</p><p class="muted small">صندوق رسايلك تحت شغال عادي 🕯️</p>`;
   }else if(d.phase!=="off"&&!d.joined){
     g=d.closed?`<p class="muted">الاشتراك في اللعبة اتقفل. افتح صندوق رسايلك تحت وخلّي صحابك يكتبولك 🕯️</p>`
