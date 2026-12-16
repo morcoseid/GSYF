@@ -4108,7 +4108,7 @@ function renderPlan(){
 const XM_ALL=false;   // MORCOS 15 ديسمبر بالليل: «افتح اللعبة للخدام فقط كتجربة». true = للشباب كمان (والسيرفر: XM_ALL=1)
 const XM_ON=()=>XM_ALL||!!(D&&D.level);
 const XM={d:null,at:0,busy:false,err:"",box:null,boxAt:"",open:{}};
-const xmBoxId=()=>{const v=(lsGet("gsyf_xbox")||"").split("|");return v[0]&&Date.now()-(+v[1]||0)<30*60000?v[0]:""};   // لينك صندوق حد: بيفضل ظاهر ٣٠ دقيقة بس (MORCOS 16 ديسمبر: كان بيفضل يفتح على صندوق مارينا)
+let XM_BOX="";const xmBoxId=()=>XM_BOX;   // لينك صندوق حد: بيظهر بس وإنت فاتح اللينك ده دلوقتي. أي فتح تاني للموقع = الرئيسية بتاعتك (MORCOS 16 ديسمبر: home is home)
 const xmLink=id=>SITE+"#box="+id;
 function xmLoad(force){
   if(!XM_ON())return;
@@ -4235,7 +4235,7 @@ function xmRender(){
   const wa=box.querySelector(".xm-wa");if(wa)wa.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("اكتبلي رسالة حلوة في صندوقي 🕯️🎄\nكل رسالة بتنوّر شمعة، وبتتفتح ليلة العيد:\n"+bl),"_blank");
   const cp=box.querySelector(".xm-cp");if(cp)cp.onclick=()=>{const ok=()=>{cp.textContent="اتنسخ ✓";setTimeout(()=>cp.textContent="انسخ اللينك",1800)};if(navigator.clipboard)navigator.clipboard.writeText(bl).then(ok,()=>prompt("انسخ اللينك:",bl));else prompt("انسخ اللينك:",bl)};
   const wj=box.querySelector(".xm-wj");if(wj)wj.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("تعالى نلعب «ملاك الكريسماس» 🎄👼\nكل واحد بيبقى ملاك سري لحد ويبعتله رسايل حلوة، وفي الحفلة نكشف مين ملاك مين:\n"+SITE+"#xmas"),"_blank");
-  const xb=box.querySelectorAll(".xm-xb");xb.forEach(b=>b.onclick=()=>{lsSet("gsyf_xbox","");XM.box=null;XM.boxAt="";xmRender()});
+  const xb=box.querySelectorAll(".xm-xb");xb.forEach(b=>b.onclick=()=>{XM_BOX="";XM.box=null;XM.boxAt="";xmRender()});
   const xi=box.querySelector(".xm-in");if(xi)xi.onclick=()=>{location.hash="me"};
   const pr=box.querySelector(".xm-pray");if(pr)pr.onclick=()=>{pr.disabled=true;callApi("xmSend",{tok:YT(),to:"box",box:xmBoxId(),m:"pray"},r=>{pr.textContent=r.prayed?"🙏 إنت بتصلّيله خلاص":"🙏 ربنا يسمع صلاتك"},m=>{pr.disabled=false;alert(m)})};
   xmBindComp(box,{box:xmBoxId()});
@@ -4259,7 +4259,8 @@ function route(){
   if(h==="grp"){lsSet("gsyf_ggo","1");h="me";try{history.replaceState(null,"","#me")}catch(e){}}   // لينك جروب +25 في رسالة التقييم: بيفتح البروفايل على زرار الجروب (MORCOS 27 نوفمبر)
   if(h==="info"){infShow();h=D.level?"follow":"home"}   // لينك تجميع البيانات: الفورم فوق كل حاجة، من غير دخول (MORCOS 1 ديسمبر)
   if(h==="join"){if(!D.level&&!YT())lsSet("gsyf_jgo","1");h=D.level?"follow":"me";try{history.replaceState(null,"","#"+h)}catch(e){}}   // لينك التسجيل اللي الخدام بيبعتوه (أبانوب 9 ديسمبر): بيفتح فورم التسجيل على طول
-  if(/^box=/.test(h)){lsSet("gsyf_xbox",h.slice(4).replace(/[^a-z0-9]/gi,"").slice(0,12)+"|"+Date.now());XM.at=0;h="xmas";try{history.replaceState(null,"","#xmas")}catch(e){}}   // لينك صندوق رسايل حد (ستوري/واتساب)
+  if(/^box=/.test(h)){XM_BOX=h.slice(4).replace(/[^a-z0-9]/gi,"").slice(0,12);XM.at=0;h="xmas";try{history.replaceState(null,"","#xmas")}catch(e){}}   // لينك صندوق رسايل حد (ستوري/واتساب)
+  if(XM_BOX&&!/^(xmas|me|in|box=)/.test(h)){XM_BOX="";XM.box=null;XM.boxAt=""}   // سابت صفحة الصندوق: يرجع لبتاعته
   if(h==="xmas"){h="home";window._xmGo=0}   // ملاك الكريسماس (MORCOS 15 ديسمبر)
   if(/^go=/.test(h)){window._go=h.slice(3);h="me";try{history.replaceState(null,"","#me")}catch(e){}}   // لينك دخول من الخادم (MORCOS 10 ديسمبر)
   if(h==="data"){lsSet("gsyf_dgo","1");h="me";try{history.replaceState(null,"","#me")}catch(e){}}                       // لينك «كمّل بياناتك» اللي بيتبعت واتساب
