@@ -4108,7 +4108,7 @@ function renderPlan(){
 const XM_ALL=false;   // MORCOS 15 ديسمبر بالليل: «افتح اللعبة للخدام فقط كتجربة». true = للشباب كمان (والسيرفر: XM_ALL=1)
 const XM_ON=()=>XM_ALL||!!(D&&D.level);
 const XM={d:null,at:0,busy:false,err:"",box:null,boxAt:"",open:{}};
-const xmBoxId=()=>lsGet("gsyf_xbox")||"";
+const xmBoxId=()=>{const v=(lsGet("gsyf_xbox")||"").split("|");return v[0]&&Date.now()-(+v[1]||0)<30*60000?v[0]:""};   // لينك صندوق حد: بيفضل ظاهر ٣٠ دقيقة بس (MORCOS 16 ديسمبر: كان بيفضل يفتح على صندوق مارينا)
 const xmLink=id=>SITE+"#box="+id;
 function xmLoad(force){
   if(!XM_ON())return;
@@ -4259,7 +4259,7 @@ function route(){
   if(h==="grp"){lsSet("gsyf_ggo","1");h="me";try{history.replaceState(null,"","#me")}catch(e){}}   // لينك جروب +25 في رسالة التقييم: بيفتح البروفايل على زرار الجروب (MORCOS 27 نوفمبر)
   if(h==="info"){infShow();h=D.level?"follow":"home"}   // لينك تجميع البيانات: الفورم فوق كل حاجة، من غير دخول (MORCOS 1 ديسمبر)
   if(h==="join"){if(!D.level&&!YT())lsSet("gsyf_jgo","1");h=D.level?"follow":"me";try{history.replaceState(null,"","#"+h)}catch(e){}}   // لينك التسجيل اللي الخدام بيبعتوه (أبانوب 9 ديسمبر): بيفتح فورم التسجيل على طول
-  if(/^box=/.test(h)){lsSet("gsyf_xbox",h.slice(4).replace(/[^a-z0-9]/gi,"").slice(0,12));XM.at=0;h="xmas";try{history.replaceState(null,"","#xmas")}catch(e){}}   // لينك صندوق رسايل حد (ستوري/واتساب)
+  if(/^box=/.test(h)){lsSet("gsyf_xbox",h.slice(4).replace(/[^a-z0-9]/gi,"").slice(0,12)+"|"+Date.now());XM.at=0;h="xmas";try{history.replaceState(null,"","#xmas")}catch(e){}}   // لينك صندوق رسايل حد (ستوري/واتساب)
   if(h==="xmas"){h="home";window._xmGo=0}   // ملاك الكريسماس (MORCOS 15 ديسمبر)
   if(/^go=/.test(h)){window._go=h.slice(3);h="me";try{history.replaceState(null,"","#me")}catch(e){}}   // لينك دخول من الخادم (MORCOS 10 ديسمبر)
   if(h==="data"){lsSet("gsyf_dgo","1");h="me";try{history.replaceState(null,"","#me")}catch(e){}}                       // لينك «كمّل بياناتك» اللي بيتبعت واتساب
