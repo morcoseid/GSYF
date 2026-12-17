@@ -767,7 +767,8 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .xm-sec p{margin:0}.xm-big{font-size:17px}
 .xm-chips,.xm-stk{display:flex;flex-wrap:wrap;gap:6px}
 .xm-c{background:#fff;border:1.5px solid #C9A227;border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;color:#1F1A17;cursor:pointer;text-align:right}
-.xm-c:active{background:#F7E7B5}.xm-c.on{background:#C9A227;color:#1F1A17;font-weight:bold}.xm-in{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:2px solid #C9A227;font:inherit;font-size:15px;background:#fff;resize:none}.xm-in,.xm-in:focus,.xm-free input{color:#1F1A17!important;-webkit-text-fill-color:#1F1A17;caret-color:#8E1B1B;background:#fff!important;color-scheme:light}.xm-in::placeholder{color:#8a7f72;-webkit-text-fill-color:#8a7f72;opacity:1}.xm-in[readonly]{background:#FBF6EA!important}.xm-go{width:100%;font-size:16px;padding:10px}.xm-go:disabled{opacity:.45}.xm-step{margin:4px 0 0!important;font-weight:bold;color:#6B4A2B!important}.xm-s{font-size:20px;padding:4px 10px}
+.xm-c:active{background:#F7E7B5}.xm-c.on{background:#C9A227;color:#1F1A17;font-weight:bold}.xm-party{background:#FFF7E0;color:#5B1A1F;border-radius:12px;padding:8px 12px;margin:6px 0 10px;text-align:center;font-size:.95rem}
+.xm-in{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:2px solid #C9A227;font:inherit;font-size:15px;background:#fff;resize:none}.xm-in,.xm-in:focus,.xm-free input{color:#1F1A17!important;-webkit-text-fill-color:#1F1A17;caret-color:#8E1B1B;background:#fff!important;color-scheme:light}.xm-in::placeholder{color:#8a7f72;-webkit-text-fill-color:#8a7f72;opacity:1}.xm-in[readonly]{background:#FBF6EA!important}.xm-go{width:100%;font-size:16px;padding:10px}.xm-go:disabled{opacity:.45}.xm-step{margin:4px 0 0!important;font-weight:bold;color:#6B4A2B!important}.xm-s{font-size:20px;padding:4px 10px}
 .xm-free{display:flex;gap:6px}.xm-free input{flex:1;min-width:0;padding:8px;border-radius:10px;border:1.5px solid #C9A227;font:inherit}
 .xm-pray{background:#2F5D8C;color:#fff;border:0;border-radius:12px;padding:10px;font:inherit;font-size:16px;cursor:pointer}
 .xm-ml{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -4105,7 +4106,7 @@ function renderPlan(){
 /* ===== ملاك الكريسماس + صندوق الرسايل الحلوة (MORCOS 15 ديسمبر 2026) =====
    كارت واحد في الرئيسية: اللعبة (أنا معاكم ← القرعة ← رسايل لملاكك ← الكشف) + صندوق رسايلك (لينك تنزله ستوري، شموع حوالين المذود، بيتفتح ليلة العيد)
    الأمان: مفيش أرقام ولا بيانات لحد، اللي يكتب لازم يكون داخل بحسابه، والأمناء بس يشوفوا القرعة ومين كتب. */
-const XM_ALL=false;   // MORCOS 15 ديسمبر بالليل: «افتح اللعبة للخدام فقط كتجربة». true = للشباب كمان (والسيرفر: XM_ALL=1)
+const XM_ALL=true; // MORCOS 17 ديسمبر: «شغل اللعبة للكل» (الحفلة الجمعة ٨ يناير).   // MORCOS 15 ديسمبر بالليل: «افتح اللعبة للخدام فقط كتجربة». true = للشباب كمان (والسيرفر: XM_ALL=1)
 const XM_ON=()=>XM_ALL||!!(D&&D.level);
 const XM={d:null,at:0,busy:false,err:"",box:null,boxAt:"",open:{}};
 let XM_BOX="";const xmBoxId=()=>XM_BOX;   // لينك صندوق حد: بيظهر بس وإنت فاتح اللينك ده دلوقتي. أي فتح تاني للموقع = الرئيسية بتاعتك (MORCOS 16 ديسمبر: home is home)
@@ -4179,7 +4180,7 @@ function xmHtml(){
     g=`<p>⏸️ لعبة الملاك <b>متوقفة شوية</b> لحد ما نحدد ميعاد الحفلة.</p><p class="muted small">صندوق رسايلك تحت شغال عادي 🕯️</p>`;
   }else if(d.phase!=="off"&&!d.joined){
     g=d.closed?`<p class="muted">الاشتراك في اللعبة اتقفل. افتح صندوق رسايلك تحت وخلّي صحابك يكتبولك 🕯️</p>`
-      :`<p>اشترك، ويطلعلك <b>حد عشوائي</b> من المشتركين تبقى <b>ملاكه السري</b>. تعرف اسمه بس، وتبعتله رسايل حلوة من غير ما يعرفك، وفي الحفلة نكشف «مين ملاكي؟» ✨</p><p class="small muted">🎁 ${esc(d.gift)}</p><button type="button" class="primary xm-join" data-on="1">✋ أنا معاكم</button><p class="muted small">${d.count} مشترك لحد دلوقتي · الاشتراك مفتوح لحد ٨ يناير</p>`;
+      :`<p>اشترك، ويطلعلك <b>حد عشوائي</b> من المشتركين تبقى <b>ملاكه السري</b>. تعرف اسمه بس، وتبعتله رسايل حلوة من غير ما يعرفك، وفي الحفلة نكشف «مين ملاكي؟» ✨</p><p class="small muted">🎁 ${esc(d.gift)}</p><button type="button" class="primary xm-join" data-on="1">✋ أنا معاكم</button><p class="muted small">${d.count} مشترك لحد دلوقتي · الاشتراك مفتوح لحد الأحد ٣ يناير</p>`;
   }else if(d.phase!=="off"&&d.wait){
     g=`<p class="xm-big">⏳ إنت معانا!</p><p>مستنيين كام حد كمان يشتركوا علشان يطلعلك حد عشوائي. ابعت اللعبة لصحابك، وأول ما يشتركوا هيطلعلك حد على طول 👼</p>${shareJoin}<p class="muted small">${d.count} مشترك لحد دلوقتي</p><button type="button" class="link xm-join" data-on="">انسحب</button>`;
   }else if(d.phase!=="off"&&d.target){
@@ -4208,7 +4209,7 @@ function xmHtml(){
     const rep=A.msgs.filter(m=>m.rep);
     ad=`<details class="xm-adm"><summary>🛡️ إدارة اللعبة (الأمناء بس) · ${A.paused?"⏸️ متوقفة":ph[d.phase]||d.phase}</summary>
       <p class="small">${A.players.length} مشترك · ${A.boxes} صندوق · ${A.total} رسالة · ${A.pray} صلاة${rep.length?` · <b class="err">${rep.length} بلاغ</b>`:""}</p>
-      <p class="small muted">${A.paused?"⏸️ لعبة الملاك متوقفة لحد ما يتحدد ميعاد الحفلة. المشتركين والرسايل محفوظين، والصندوق شغال.":"القرعة بتحصل لوحدها أول ما حد يشترك. الاشتراك بيتقفل لوحده ٨ يناير."}</p>
+      <p class="small muted">${A.paused?"⏸️ لعبة الملاك متوقفة لحد ما يتحدد ميعاد الحفلة. المشتركين والرسايل محفوظين، والصندوق شغال.":"القرعة بتحصل لوحدها أول ما حد يشترك. الاشتراك بيتقفل لوحده الأحد ٣ يناير، والحفلة الجمعة ٨ يناير."}</p>
       <div class="btns">${A.paused?`<button type="button" class="xm-pz" data-on="">▶️ رجّع لعبة الملاك</button>`:`<button type="button" class="xm-pz" data-on="1">⏸️ وقّف لعبة الملاك</button>`}
       ${!A.paused&&!A.closed&&d.phase==="play"?`<button type="button" class="xm-ph" data-ph="close">🔒 اقفل الاشتراك دلوقتي</button>`:""}
       ${!A.paused&&d.phase==="play"?`<button type="button" class="xm-ph" data-ph="reveal">✨ اكشف «مين ملاكي؟»</button>`:""}
@@ -4221,7 +4222,7 @@ function xmHtml(){
       ${A.players.length?`<details><summary>القرعة (سرية)</summary><ul class="small">${A.players.map(p=>`<li>${esc(p.n)} ← ${p.to?"ملاك لـ "+esc(p.to):"⏳ مستني"}</li>`).join("")}</ul></details>`:`<p class="small muted">لسه محدش اشترك</p>`}
       <details${rep.length?" open":""}><summary>الرسايل (${A.total})</summary><ul class="xm-al small">${rep.concat(A.msgs.filter(m=>!m.rep)).map(m=>`<li${m.rep?' class="rep"':""}><span>${m.rep?"🚩 ":""}${esc(m.from)} ← ${esc(m.to)}: ${esc(m.t)}</span><button type="button" class="link xm-del" data-id="${esc(m.id)}">امسح</button></li>`).join("")}</ul></details>
     </details>`}
-  return `<section class="xm-card" id="xmas"><h2 class="xm-h">🎄 ملاك الكريسماس</h2>${h}${g?`<div class="xm-sec">${g}</div>`:""}${bx?`<div class="xm-sec"><h3>🕯️ صندوق رسايلي الحلوة</h3>${bx}</div>`:""}${ad}</section>`;
+  return `<section class="xm-card" id="xmas"><h2 class="xm-h">🎄 ملاك الكريسماس</h2><p class="xm-party">🎉 حفلة العيد <b>الجمعة ٨ يناير</b> · فيها نكشف «مين ملاكي؟» ونسلّم الهدايا 🎁</p>${h}${g?`<div class="xm-sec">${g}</div>`:""}${bx?`<div class="xm-sec"><h3>🕯️ صندوق رسايلي الحلوة</h3>${bx}</div>`:""}${ad}</section>`;
 }
 function xmRender(){
   const box=$("xmHome");if(!box)return;
