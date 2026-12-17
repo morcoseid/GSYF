@@ -775,8 +775,8 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .xm-ml li{background:#fff;border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;gap:8px;border-right:4px solid #A8322A}
 .xm-ml.gold li{background:#FBF1D2;border-right-color:#C9A227}
 .xm-scene{width:100%;max-width:420px;margin:0 auto;display:block;border-radius:14px}
-.xm-fl{transform-box:fill-box;transform-origin:50% 100%;animation:xmfl 1.6s ease-in-out infinite alternate}
-@keyframes xmfl{from{transform:scale(1,1)}to{transform:scale(.85,1.12)}}
+.xm-fl{transform-box:fill-box;transform-origin:50% 100%;animation:xmfl 1.6s ease-in-out infinite alternate}.xm-scene{background:#14213A}
+@keyframes xmfl{from{transform:scale(1,1);opacity:1}to{transform:scale(.97,1.04);opacity:.88}}
 @media (prefers-reduced-motion:reduce){.xm-fl{animation:none}}
 .xm-rev{background:#C9A227;color:#1F1A17;border-radius:12px;padding:10px;text-align:center;font-size:18px}
 .xm-dt summary{cursor:pointer;color:#8E1B1B;font-weight:bold;padding:4px 0}
@@ -4121,16 +4121,11 @@ function xmLoad(force){
   if(me)callApi("xmGet",{tok:YT()},r=>{XM.d=r;XM.err="";done()},m=>{XM.err=m;done()});
   if(bid)callApi("xmBoxInfo",{box:bid},r=>{XM.box=r.box?Object.assign({msgs:r.msgs,stk:r.stk,free:r.free},r.box):{gone:1};XM.boxAt=bid;done()},()=>done());
 }
-function xmScene(n,pray,open){   // المذود وحواليه شمعة لكل رسالة، والنجمة فوق
-  const k=Math.min(n,30),c=[];
-  for(let i=0;i<k;i++){const row=Math.floor(i/12),j=i%12,x=160+((j>>1)*24+12)*(j%2?-1:1),y=212+row*18;
-    c.push(`<g transform="translate(${x},${y})"><rect x="-3" y="-2" width="6" height="16" rx="1.5" fill="#F2EAD8" stroke="#6B4A2B" stroke-width=".8"/><path d="M0-12c4 4 4 8 0 10c-4-2-4-6 0-10z" fill="#D8B45A" class="xm-fl" style="animation-delay:${(i%7)*.3}s"/></g>`)}
-  return `<svg class="xm-scene" viewBox="0 0 320 270" role="img" aria-label="${n} شمعة"><rect width="320" height="270" rx="18" fill="#22324A"/>
-  <g fill="#F2EAD8" opacity=".55">${[[30,30],[80,18],[250,26],[290,52],[60,70],[270,90],[20,110]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4"/>`).join("")}</g>
-  <path d="M160 18l5 14 15 0-12 9 5 15-13-9-13 9 5-15-12-9 15 0z" fill="#C9A227"/><path d="M160 56v48" stroke="#C9A227" stroke-width="1.2" opacity=".6"/>
-  <path d="M118 150h84l-12 36h-60z" fill="#6B4A2B" stroke="#1F1A17" stroke-width="2"/><path d="M112 150l12 50M208 150l-12 50" stroke="#1F1A17" stroke-width="3"/>
-  <ellipse cx="160" cy="146" rx="30" ry="9" fill="#F2EAD8" stroke="#1F1A17" stroke-width="1.5"/><circle cx="160" cy="138" r="7" fill="#C9A227" opacity=".9"/>
-  ${c.join("")}</svg>`;
+function xmScene(n,pray,open){   // رسمة مرقس (MORCOS 17 ديسمبر): المذود تحت النجمة، وشمعة لكل رسالة قدامه
+  const k=Math.min(n,30),c=[],P=[];
+  [[236,12],[222,10],[206,8]].forEach(([y,m])=>{for(let j=0;j<m;j++){const s=j%2?-1:1,o=m===8?(j>>1)*18+92:(j>>1)*24+(m===10?24:12);P.push([160+s*o,y])}});
+  for(let i=0;i<k;i++){const [x,y]=P[i];c.push(`<image href="xm-candle.png" x="${x-7}" y="${y-25}" width="14" height="25" class="xm-fl" style="animation-delay:${(i%7)*.3}s"/>`)}
+  return `<svg class="xm-scene" viewBox="0 0 320 240" role="img" aria-label="${n} شمعة"><image href="xm-bg.jpg" width="320" height="240" preserveAspectRatio="xMidYMid slice"/>${c.join("")}</svg>`;
 }
 function xmChips(to,d){   // اختار رسالة جاهزة أو ستيكر (بيتحطوا في «رسالتك») أو اكتب، وبعدين «ابعت». مفيش حاجة بتتبعت من غير الزرار
   const L=to==="angel"?d.thanks:d.msgs,fr=d.free&&to!=="angel";
