@@ -1561,7 +1561,7 @@ async function pushCalc(){
   return PS}
 const pushWho=()=>KEY||YT()||"";
 function pushBox(full){if(!pushWho()&&!(D&&D.level))return "";return `<div class="pushbox${full?" pb-full":""}"></div>`}
-function pushPaint(){
+function pushPaint(){pushAuto();
   const els=document.querySelectorAll(".pushbox");if(!els.length)return;
   if(!PS){pushCalc().then(pushPaint);return}
   const snooze=+lsGet("gsyf_pushz")||0,hideSmall=Date.now()<snooze;
@@ -1576,7 +1576,7 @@ function pushPaint(){
     if(q(".pb-on"))q(".pb-on").onclick=e=>pushOn(e.target,msg);
     if(q(".pb-later"))q(".pb-later").onclick=()=>{lsSet("gsyf_pushz",String(Date.now()+7*864e5));pushPaint()};
     if(q(".pb-test"))q(".pb-test").onclick=e=>{const b=e.target;b.disabled=true;pushSync(true).then(r=>{b.disabled=false;msg(r&&r.sent?"اتبعت ✅ بص على الشريط اللي فوق":"اتبعت. لو موصلش في دقيقة، اقفل الإشعارات وفعّلها تاني")}).catch(m=>{b.disabled=false;msg(String(m),1)})};
-    if(q(".pb-off"))q(".pb-off").onclick=e=>{e.target.disabled=true;pushOff().then(()=>{PS="off";pushPaint()})};
+    if(q(".pb-off"))q(".pb-off").onclick=e=>{e.target.disabled=true;lsSet("gsyf_pushoff","1");pushOff().then(()=>{PS="off";pushPaint()})};
   })}
 function b64uBytes(s){const b=atob(s.replace(/-/g,"+").replace(/_/g,"/"));const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 const apiP=(a,p,ms)=>new Promise((ok,no)=>callApiT(a,p,ms||30000,ok,no));
@@ -1591,7 +1591,7 @@ async function pushSubObj(){
 // بيسجّل الموبايل ده باسم اللي داخل (وبيبعت تجربة لو test)
 async function pushSync(test){const sub=await pushSubObj();const r=await apiP("pushSub",{ep:sub.endpoint,ua:pushDev(),tok:YT(),test:test?1:0});lsSet("gsyf_pushd",(D&&D.today||"")+"|"+pushWho());return r}
 async function pushOn(btn,msg){
-  btn.disabled=true;const t0=btn.textContent;btn.textContent="لحظة…";msg("");
+  btn.disabled=true;const t0=btn.textContent;btn.textContent="لحظة…";msg("");try{localStorage.removeItem("gsyf_pushoff")}catch(e){}
   try{
     const perm=await Notification.requestPermission();
     if(perm!=="granted"){PS=perm==="denied"?"denied":"off";btn.disabled=false;btn.textContent=t0;msg(perm==="denied"?"الإشعارات اتقفلت من المتصفح. افتح ⋮ ← الإعدادات ← إعدادات المواقع ← الإشعارات، وفعّلها للموقع ده":"لازم تدوس «سماح» (Allow) عشان الإشعارات توصل",1);return}
@@ -1600,8 +1600,25 @@ async function pushOn(btn,msg){
   }catch(e){btn.disabled=false;btn.textContent=t0;msg(typeof e==="string"?e:"معرفناش نفعّلها على الموبايل ده. جرّب من Chrome، أو كلّمنا",1)}}
 async function pushOff(){try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub){apiP("pushOff",{ep:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}}catch(e){}}
 // كل يوم (أو لو حد تاني دخل على نفس الموبايل): نأكد إن الموبايل متسجل باسم اللي داخل دلوقتي
-function pushDaily(){if(!pushWho()||!pushSupported()||Notification.permission!=="granted")return;if(lsGet("gsyf_pushd")===(D&&D.today||"")+"|"+pushWho())return;
+function pushDaily(){pushAuto();if(!pushWho()||!pushSupported()||Notification.permission!=="granted")return;
+  if(!lsGet("gsyf_pushoff"))pushCalc().then(s=>{if(s==="off"){pushSync(false).then(()=>{PS="on";pushPaint()}).catch(()=>{})}});   // الإذن موجود ومفيش اشتراك: نشترك لوحدنا
+  if(lsGet("gsyf_pushd")===(D&&D.today||"")+"|"+pushWho())return;
   pushCalc().then(s=>{if(s==="on")pushSync(false).catch(()=>{})})}
+// الإشعارات شغالة تلقائي (MORCOS 17 ديسمبر): أي حد داخل بحسابه، أول لمسة على الشاشة يطلعله سؤال الموبايل «تسمح بالإشعارات؟»
+// (المتصفح مش بيسمح بالسؤال من غير لمسة). لو قفلها بنفسه منسألوش تاني، ولو قال «لأ» نسأله بعد 3 أيام.
+function pushAuto(){
+  if(window._pushA||!pushWho()||!pushSupported()||Notification.permission!=="default"||lsGet("gsyf_pushoff"))return;
+  if(Date.now()<(+lsGet("gsyf_pusha")||0))return;window._pushA=1;
+  const go=async ev=>{if(ev&&ev.target&&ev.target.closest&&ev.target.closest(".pushbox"))return;
+    document.removeEventListener("click",go,true);
+    if(Notification.permission!=="default")return;
+    lsSet("gsyf_pusha",String(Date.now()+3*864e5));
+    try{const perm=await Notification.requestPermission();
+      if(perm!=="granted"){PS=perm==="denied"?"denied":"off";pushPaint();return}
+      await pushSync(false);PS="on";pushPaint();
+      document.querySelectorAll(".pushbox:not(.pb-full)").forEach(x=>{x.hidden=false;x.innerHTML=`<b>✅ الإشعارات اشتغلت</b><span>من هنا ورايح هيوصلك كل جديد على الموبايل.</span>`;setTimeout(()=>{x.hidden=true},7000)})}catch(e){PS="";pushPaint()}};
+  document.addEventListener("click",go,true)}
+setTimeout(()=>{try{pushAuto()}catch(e){}},1500);
 // الأمين يبعت إشعار للموبايلات (الأمين العام للكل، الأمين لاجتماعه)
 function pushBroadPanel(){
   const rk=myRank();if(rk<2||AB())return "";const g=D.me?D.me.group:"";
