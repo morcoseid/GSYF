@@ -656,6 +656,7 @@ i.rp-y{color:var(--rp-y);border-color:var(--rp-y)}i.rp-s{color:var(--rp-s);borde
 #abouna{display:flex;flex-direction:column;gap:12px;max-width:640px;margin:0 auto;width:100%}
 .ab-hi{text-align:center;margin:2px 0 0}.ab-hi b{font-family:var(--display);font-size:1.25rem;display:block}.ab-hi span{color:var(--muted);font-size:.9rem}
 .ab-f{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.fn-l{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.fn-l li{line-height:1.6}.fn-add label{display:flex;flex-direction:column;gap:3px;margin-top:8px}.fn-add input,.fn-add select{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;min-height:44px;box-sizing:border-box;width:100%}.fn-k b,#money .num{direction:ltr;unicode-bidi:isolate}.fn-k b.late{color:var(--busy)}.fn-k b.ok{color:var(--calm)}
 .ab-k{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ab-k>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}
 .ab-k .ic{font-size:1.4rem}.ab-k b{font-family:var(--display);font-size:2rem;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}.ab-k span{font-size:.92rem}.ab-k small{color:var(--muted);font-size:.8rem}
@@ -844,6 +845,7 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
   <div id="admin" hidden style="display:flex;flex-direction:column;gap:14px"></div>
   <div id="week" hidden style="display:flex;flex-direction:column;gap:14px"></div>
   <div id="eval" hidden style="display:flex;flex-direction:column;gap:14px"></div>
+  <div id="money" hidden style="display:flex;flex-direction:column;gap:14px;max-width:640px;margin:0 auto;width:100%"></div>
   <div id="abouna" hidden></div>
   <div id="guide" hidden style="display:flex;flex-direction:column;gap:12px"></div>
   <div id="ratings" hidden style="display:flex;flex-direction:column;gap:14px"></div>
@@ -3545,6 +3547,80 @@ function renderEval(){const B=$("eval");
         const o=B.querySelector(`details.ev[data-id="${CSS.escape(EV.open)}"]`);if(o)o.scrollIntoView({behavior:"smooth",block:"start"})},
         m=>{sv.disabled=false;sv.textContent="💾 احفظ التقييم";EV.msg[id]="⚠️ "+m;ms.className="msg small err";ms.textContent="⚠️ "+m})}});
 }
+/* ===== ماليات الخدمة (MORCOS 21 ديسمبر 2026): سري لمرقس وأبونا بس. معانا كام، علينا كام ولمين، وكل صندوق/فرع.
+   الداتا في شيت لوحده (مش شيت الإيفنتات)، والسيرفر بيتأكد تاني إن اللي داخل مرقس أو أبونا بحسابه. ===== */
+const finCan=()=>!!(D&&D.me&&(D.me.role==="أمين عام"||D.me.role==="أبونا"));
+const FN={d:null,busy:false,err:"",at:0,add:false,f:{type:"مصروف"},msg:""};
+function fnLoad(){if(FN.busy)return;FN.busy=true;FN.err="";
+  callApi("finList",{},r=>{FN.busy=false;FN.d=r;FN.at=Date.now();if(!$("money").hidden)renderMoney()},
+    m=>{FN.busy=false;FN.err=/غير معروف/.test(m)?"بيتجهز… جرّب كمان دقيقة":m;if(!$("money").hidden)renderMoney()})}
+function fnCalc(R){const F={};const fund=n=>F[n]||(F[n]={name:n,owner:"",cash:0,owed:0,open:false,rows:[]});
+  (R.funds||[]).forEach(f=>{fund(f.name).owner=f.owner});
+  const owe={},chk=[],miss=[];
+  (R.rows||[]).forEach(x=>{const f=fund(x.fund||"من غير صندوق");f.rows.push(x);const a=x.amt;
+    if(x.t==="رصيد بداية")f.open=true;
+    if(a==null){miss.push(x);return}
+    if(x.t==="رصيد بداية"||x.t==="دخل")f.cash+=a;
+    else if(x.t==="مصروف")f.cash-=a;
+    else if(x.t==="دين علينا"){
+      if(/^اترد/.test(x.st))f.cash-=a;
+      else if(/تأكيد/.test(x.st))chk.push(x);
+      else{f.owed+=a;const k=x.who||"مش معروف";(owe[k]||(owe[k]={who:k,sum:0,L:[]})).sum+=a;owe[k].L.push(x)}}});
+  const L=Object.values(F),cash=L.reduce((s,f)=>s+f.cash,0),owed=L.reduce((s,f)=>s+f.owed,0);
+  return {L,cash,owed,owe:Object.values(owe).sort((a,b)=>b.sum-a.sum),chk,miss,noOpen:L.filter(f=>!f.open&&(R.funds||[]).some(x=>x.name===f.name))}}
+function renderMoney(){const B=$("money"),nf=n=>Math.round(Number(n||0)).toLocaleString("ar-EG"),eg=n=>nf(n)+" ج";
+  if(FN.d&&!FN.busy&&Date.now()-FN.at>60000)fnLoad();
+  if(!FN.d){if(!FN.busy)fnLoad();B.innerHTML=`<section class="panel"><p class="small muted" style="margin:0">${FN.err?`<span class="err">${esc(FN.err)}</span> <button type="button" class="link fn-re">جرّب تاني</button>`:"بيحمّل الماليات…"}</p></section>`;
+    const re=B.querySelector(".fn-re");if(re)re.onclick=()=>{FN.err="";fnLoad();renderMoney()};return}
+  const R=FN.d,C=fnCalc(R),dd=d=>d&&/^\d{4}-\d{2}-\d{2}$/.test(d)?`${nf(+d.slice(8))}/${nf(+d.slice(5,7))}`:esc(d||"");
+  const paidBtn=x=>`<button type="button" class="link fn-pd" data-r="${x.row}">✓ اترد</button>`;
+  const net=C.cash-C.owed;
+  const mv=x=>`<li><small class="muted">${dd(x.d)}</small> ${esc(x.item)}${x.who?` <small class="muted">· ${esc(x.who)}</small>`:""}
+      <b class="num ${x.t==="دخل"||x.t==="رصيد بداية"?"ok":x.t==="دين علينا"&&!/^اترد/.test(x.st)?"late":""}">${x.amt==null?"؟":(x.t==="دخل"||x.t==="رصيد بداية"?"+":"−")+nf(x.amt)}</b>
+      <small class="chip">${esc(x.t==="دين علينا"?(x.st||"مستني يترد"):x.t)}</small>${x.note?`<div class="small muted">${esc(x.note)}</div>`:""}</li>`;
+  const fOpts=[...new Set([...(R.funds||[]).map(f=>f.name),...C.L.map(f=>f.name)])];
+  const f=FN.f,typ=R.types||["رصيد بداية","دخل","مصروف","دين علينا"],TH={"رصيد بداية":"الفلوس اللي في الصندوق دلوقتي (مرة واحدة لكل صندوق)","دخل":"فلوس دخلت الصندوق","مصروف":"اتدفع من فلوس الصندوق","دين علينا":"حد دفع من جيبه والخدمة لازم ترجّعهوله"};
+  const addF=FN.add?`<section class="panel fn-add"><h3>➕ سجّل حركة</h3>
+      <div class="ab-f" style="justify-content:flex-start">${typ.map(t=>`<button type="button" class="pt fn-t" data-v="${esc(t)}" aria-pressed="${f.type===t}">${esc(t)}</button>`).join("")}</div>
+      <p class="small muted" style="margin:4px 0">${esc(TH[f.type]||"")}</p>
+      <label class="small"><b>الصندوق</b><select class="fn-fund"><option value="">اختار…</option>${fOpts.map(n=>`<option${f.fund===n?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
+      <label class="small"><b>البند</b><input class="fn-item" maxlength="300" value="${esc(f.item||"")}" placeholder="مثلاً: هدايا العيد"></label>
+      <label class="small"><b>المبلغ (جنيه)</b><input class="fn-amt" inputmode="decimal" value="${esc(f.amt||"")}" placeholder="0"></label>
+      <label class="small"><b>${f.type==="دين علينا"?"الفلوس ليها مين":f.type==="دخل"?"مين جابها / الفلوس مع مين":"مين دفع"}</b><input class="fn-who" maxlength="80" value="${esc(f.who||"")}"></label>
+      <label class="small"><b>التاريخ</b><input class="fn-d" type="date" value="${esc(f.date||D.today||"")}"></label>
+      <label class="small"><b>ملاحظات</b> <span class="muted">(اختياري)</span><input class="fn-note" maxlength="500" value="${esc(f.note||"")}"></label>
+      <div class="btns"><button type="button" class="primary fn-sv">💾 احفظ</button><button type="button" class="fn-cx">إلغاء</button></div><p class="msg small${/^⚠/.test(FN.msg)?" err":""}">${esc(FN.msg)}</p></section>`
+    :`<button type="button" class="primary fn-open" style="min-height:48px">➕ سجّل حركة (دخل / مصروف / دين)</button>${FN.msg?`<p class="msg small ok" style="text-align:center;margin:0">${esc(FN.msg)}</p>`:""}`;
+  B.innerHTML=`<div class="ab-hi"><b>💰 ماليات الخدمة</b><span>🔒 سري: ${AB()?"إنت ومرقس":"إنت وأبونا"} بس</span></div>
+    <div class="ab-k fn-k"><div><span class="ic">💵</span><b>${nf(C.cash)}</b><span>معانا</span><small>جنيه</small></div>
+      <div><span class="ic">📌</span><b class="late">${nf(C.owed)}</b><span>علينا</span><small>جنيه</small></div>
+      <div style="grid-column:1/-1"><span class="ic">⚖️</span><b class="${net<0?"late":"ok"}">${net<0?"−":""}${nf(Math.abs(net))}</b><span>الصافي (معانا − علينا)</span><small>جنيه</small></div></div>
+    ${C.noOpen.length?`<p class="small" style="margin:0;text-align:center">⚠️ «معانا» محسوب من الحركات المتسجلة بس. رصيد البداية لسه مش متسجل لـ ${nf(C.noOpen.length)} صندوق.</p>`:""}
+    ${addF}
+    <section class="panel"><h3>📌 علينا لمين <span class="muted">(${eg(C.owed)})</span></h3>
+      ${C.owe.length?C.owe.map(o=>`<details class="ev"><summary><b>${esc(o.who)}</b> <b class="num late">${eg(o.sum)}</b></summary><ul class="fn-l">${o.L.map(x=>`<li><small class="muted">${dd(x.d)}</small> ${esc(x.item)} <b class="num">${eg(x.amt)}</b> <small class="chip">${esc(x.fund)}</small> ${paidBtn(x)}</li>`).join("")}</ul></details>`).join(""):`<p class="empty">الخدمة مش مديونة لحد 👌</p>`}</section>
+    ${C.chk.length||C.miss.length?`<section class="panel"><h3>❓ محتاج تأكيد <span class="muted">(${nf(C.chk.length+C.miss.length)})</span></h3>
+      <p class="small muted" style="margin:0">مش داخلين في الحساب لحد ما تأكدهم في الشيت (المبلغ، ولو اترد ولا لأ).</p><ul class="fn-l">${[...C.chk,...C.miss].map(mv).join("")}</ul></section>`:""}
+    <section class="panel"><h3>🏷 كل فرع ماليته كام</h3>
+      ${C.L.map(x=>`<details class="ev"><summary><b>${esc(x.name)}</b>${x.owner?`<div class="small muted">${esc(x.owner)}</div>`:""}
+        <div class="small">معاه <b class="num">${eg(x.cash)}</b>${x.owed?` · عليه <b class="num late">${eg(x.owed)}</b>`:""}${x.open?"":` · <span class="muted">رصيد البداية مش متسجل</span>`}</div></summary>
+        ${x.rows.length?`<ul class="fn-l">${x.rows.slice().reverse().map(mv).join("")}</ul>`:`<p class="empty small">مفيش حركات لسه.</p>`}</details>`).join("")}</section>
+    ${R.url?`<p class="small muted" style="text-align:center">الداتا محفوظة في <a href="${esc(R.url)}" target="_blank" rel="noopener">شيت الماليات</a> (ليك إنت بس). <button type="button" class="link fn-rf">🔄 حدّث</button></p>`:`<p class="small muted" style="text-align:center"><button type="button" class="link fn-rf">🔄 حدّث</button></p>`}`;
+  const q=s=>B.querySelector(s),rf=q(".fn-rf");if(rf)rf.onclick=()=>{rf.textContent="بيحدّث…";fnLoad()};
+  const op=q(".fn-open");if(op)op.onclick=()=>{FN.add=true;FN.msg="";renderMoney()};
+  B.querySelectorAll(".fn-pd").forEach(b=>b.onclick=()=>{b.disabled=true;b.textContent="بيحفظ…";
+    callApi("finPaid",{row:+b.dataset.r},r=>{FN.d=r;FN.at=Date.now();FN.msg="✓ اتسجل إنه اترد";renderMoney()},m=>{b.disabled=false;b.textContent="⚠️ "+m})});
+  if(FN.add){const keep=()=>{f.fund=q(".fn-fund").value;f.item=q(".fn-item").value;f.amt=q(".fn-amt").value;f.who=q(".fn-who").value;f.date=q(".fn-d").value;f.note=q(".fn-note").value};
+    B.querySelectorAll(".fn-t").forEach(b=>b.onclick=()=>{keep();f.type=b.dataset.v;renderMoney()});
+    q(".fn-cx").onclick=()=>{FN.add=false;FN.msg="";renderMoney()};
+    const sv=q(".fn-sv");sv.onclick=()=>{keep();const ms=sv.parentNode.nextElementSibling;
+      const bad=!f.fund?"اختار الصندوق":!String(f.item||"").trim()?"اكتب البند":!(+String(f.amt).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,٬\s]/g,"")>0)?"اكتب المبلغ صح":f.type==="دين علينا"&&!String(f.who||"").trim()?"اكتب الفلوس ليها مين":"";
+      if(bad){ms.className="msg small err";ms.textContent="⚠️ "+bad;return}
+      sv.disabled=true;sv.textContent="بيحفظ…";
+      callApi("finAdd",{type:f.type,fund:f.fund,item:f.item,amt:String(f.amt).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)),who:f.who,date:f.date,note:f.note},
+        r=>{FN.d=r;FN.at=Date.now();FN.add=false;FN.f={type:f.type};FN.msg="✓ اتسجلت";renderMoney()},
+        m=>{sv.disabled=false;sv.textContent="💾 احفظ";ms.className="msg small err";ms.textContent="⚠️ "+m})}}
+}
 function renderWeek(){
   const R=weekData(),W=$("week"),txt=weekText(R);
   const li=(x,i,sec)=>`<li data-i="${i}" data-s="${sec}">${esc(x.t)}${x.say&&x.say.status!=="اتقفلت"&&x.say.kind!=="عملت"?` <button type="button" class="link sclose">✓ اتحل</button>`:""}${x.ev&&D.level===2&&(sec==="dec"||sec==="next")?` <button type="button" class="link eown">👤 مسؤول</button>`:""}${x.meet&&x.meet.d>=D.today?` <button type="button" class="link mown">👤 مسؤول</button>`:""}${x.meet&&x.meet.d<=D.today&&x.meet.d>=R.from?` <button type="button" class="link moff">${x.meet.p.status==="ملغي"||x.meet.p.status==="اتأجل"?"↩︎ اتعمل":"اتلغى؟"}</button>`:""}</li>`;
@@ -3592,7 +3668,7 @@ function renderNav(cur){
   const items=tripsOnly()?[["trips","إدارة الرحلات"+(rq?` (${rq})`:"")],["me","بروفايلي"]]:[...(AB()?[["abouna","الأرقام"]]:[]),["follow","شغلي"],...(lead?[["admin","الإدارة"+(n?` (${n})`:"")]]:bkSee()?[["trips","الرحلات"+(rq?` (${rq})`:"")]]:[]),["home","الشباب"],...(AB()?[]:[["me","بروفايلي"]])];   // أبونا: 4 تابات بس (البروفايل من الزرار المدوّر فوق)
   $("views").innerHTML=items.map(([h,l])=>`<a href="#${h}" ${h===c?'aria-current="page"':""}>${esc(l)}</a>`).join("");
 }
-const ADM_PAGES=["admin","approve","team","ratings","year","week","abouna"];
+const ADM_PAGES=["admin","approve","team","ratings","year","week","abouna","money"];
 // رسم الحضور (MORCOS 15 ديسمبر): عمود لكل اجتماع في آخر 5 أسابيع، رسمة لكل اجتماع لوحده
 function attChart(){if(!D.attCounts)return "";const t=D.today,nf=n=>Number(n).toLocaleString("ar-EG");
   const G=D.weekly.map(w=>{const L=[];for(let d=parse(t),i=0;i<35;i++,d=addDays(d,-1))if(d.getDay()===w.day){const k=iso(d),p=prog(w,k);L.unshift({d:k,n:attN(k,w),off:p.status==="ملغي"||p.status==="اتأجل"})}return {w,L}});
@@ -3605,7 +3681,7 @@ function attChart(){if(!D.attCounts)return "";const t=D.today,nf=n=>Number(n).to
 function renderAdmin(){
   const nw=(D.regs||[]).filter(r=>r.status==="مستني").length,nf=(D.regs||[]).filter(r=>r.forgot).length,nu=(D.users||[]).filter(u=>u.status==="مستني").length;
   const R0=weekData(),hot=R0.dec.length+R0.prob.length;
-  const L=[...(evalCan()?[["eval","📝","تقييم أداء الخدام (سري)",""]]:[]),...(myRank()>=3?[["abouna","🙏","الخدمة بالأرقام (صفحة أبونا)",""]]:[]),["week","📊","تقرير الأسبوع لأبونا",hot?hot+" محتاج تتابعه":"جاهز"],["trips","🚌","إدارة الرحلات",""],...(can("regs")?[["approve","📝","طلبات التسجيل",[nw?nw+" مستني":"",nf?nf+" نسي الرقم السري مستني":""].filter(Boolean).join(" · ")||"مفيش جديد"]]:[]),["team","👥","الخدام والصلاحيات",nu?nu+" مستني":""],["ratings","⭐","التقييمات لايف",""],["year","📅","خطة السنة",""],["plan","🗓","جدول التشغيل وتجهيز الإيفنتات",(n=>n?n+" خطوة متأخرة محتاج تتابعها":"")(opsLateAll().length)],
+  const L=[...(finCan()?[["money","💰","ماليات الخدمة (سري)",""]]:[]),...(evalCan()?[["eval","📝","تقييم أداء الخدام (سري)",""]]:[]),...(myRank()>=3?[["abouna","🙏","الخدمة بالأرقام (صفحة أبونا)",""]]:[]),["week","📊","تقرير الأسبوع لأبونا",hot?hot+" محتاج تتابعه":"جاهز"],["trips","🚌","إدارة الرحلات",""],...(can("regs")?[["approve","📝","طلبات التسجيل",[nw?nw+" مستني":"",nf?nf+" نسي الرقم السري مستني":""].filter(Boolean).join(" · ")||"مفيش جديد"]]:[]),["team","👥","الخدام والصلاحيات",nu?nu+" مستني":""],["ratings","⭐","التقييمات لايف",""],["year","📅","خطة السنة",""],["plan","🗓","جدول التشغيل وتجهيز الإيفنتات",(n=>n?n+" خطوة متأخرة محتاج تتابعها":"")(opsLateAll().length)],
     ...D.weekly.map((w,i)=>["meet-"+(i+1),"📖","برنامج "+(w.short||w.title.replace("اجتماع ","")),""])];
   // أبونا متسجل كشاب ومعندوش صفحته لسه: زرار واحد يفتحهاله (MORCOS 27 نوفمبر)
   const abR=myRank()>=3&&!(D.users||[]).some(u=>u.role==="أبونا"&&u.status==="مقبول")?(D.regs||[]).find(r=>r.status==="مقبول"&&/^(القس|القمص|ابونا|أبونا)\s/.test(String(r.name||"").trim())):null;
@@ -4292,20 +4368,22 @@ function route(){
   if(h==="trips"&&D.level&&!bkSee())h="follow";
   if(h==="approve"&&!can("regs"))h="follow";
   if((h==="team"||h==="admin"||h==="week")&&D.level!==2)h="follow";
-  if(h==="eval"&&!evalCan())h="follow";   // تقييم الخدام: للأمناء بس (والسيرفر بيتأكد تاني)
+  if(h==="eval"&&!evalCan())h="follow";
+  if(h==="money"&&!finCan())h=D.level?"follow":"home";   // الماليات: مرقس وأبونا بس (والسيرفر بيتأكد تاني)   // تقييم الخدام: للأمناء بس (والسيرفر بيتأكد تاني)
   if(D.level===1&&!["follow","home","me","approve","att","servant","plan","trips","guide"].includes(h))h="follow";   // الخادم بيشوف شغله والشباب وبروفايله بس
-  const m=/^m-(\d{4}-\d{2})$/.exec(h), mt=/^meet-(\d+)$/.exec(h), isHome=h==="home", isFollow=h==="follow", isAp=h==="approve", isK=h==="servant", isT=h==="team", isR=h==="ratings", isMe=h==="me", isA=h==="admin", isAt=h==="att", isP=h==="plan", isTr=h==="trips", isW=h==="week", isG=h==="guide", isAb=h==="abouna", isE=h==="eval";
-  $("year").hidden=!!(m||mt||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isW||isG||isAb||isE);$("eval").hidden=!isE;$("abouna").hidden=!isAb;$("week").hidden=!isW;$("guide").hidden=!isG;$("trips").hidden=!isTr;$("plan").hidden=!isP;$("admin").hidden=!isA;$("att").hidden=!isAt;$("me").hidden=!isMe;$("ratings").hidden=!isR;$("approve").hidden=!isAp;$("month").hidden=!m;$("back").hidden=!m;$("meet").hidden=!mt;
+  const m=/^m-(\d{4}-\d{2})$/.exec(h), mt=/^meet-(\d+)$/.exec(h), isHome=h==="home", isFollow=h==="follow", isAp=h==="approve", isK=h==="servant", isT=h==="team", isR=h==="ratings", isMe=h==="me", isA=h==="admin", isAt=h==="att", isP=h==="plan", isTr=h==="trips", isW=h==="week", isG=h==="guide", isAb=h==="abouna", isE=h==="eval", isMo=h==="money";
+  $("year").hidden=!!(m||mt||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isW||isG||isAb||isE||isMo);$("eval").hidden=!isE;$("money").hidden=!isMo;$("abouna").hidden=!isAb;$("week").hidden=!isW;$("guide").hidden=!isG;$("trips").hidden=!isTr;$("plan").hidden=!isP;$("admin").hidden=!isA;$("att").hidden=!isAt;$("me").hidden=!isMe;$("ratings").hidden=!isR;$("approve").hidden=!isAp;$("month").hidden=!m;$("back").hidden=!m;$("meet").hidden=!mt;
   $("khadem").hidden=!isK;$("team").hidden=!isT;$("staff").hidden=!!D.level||isK||isMe||!!YT();   // اللي داخل بحسابه مش محتاج الفورم ده (الخادم بيدخل من نفس «دخول» فوق)
   $("home").hidden=!isHome;$("follow").hidden=!isFollow;document.body.classList.toggle("fpage",isFollow&&!!D.me);
   document.body.classList.toggle("youth",isHome||((isMe||isK)&&!D.level));document.body.classList.toggle("mem",!!D.level||regOk());$("hero").hidden=!isHome;
-  $("pdfBtn").hidden=!!D.preview||isE||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isG||isAb;
+  $("pdfBtn").hidden=!!D.preview||isMo||isE||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isG||isAb;
   const w=mt&&D.weekly[+mt[1]-1];
-  $("title").textContent=isE?"تقييم أداء الخدام":m?"تفاصيل الشهر":w?w.title:isHome?"خدمة الشباب":isTr?"إدارة الرحلات":isFollow?"شغلي":isA?"الإدارة":isAp?"طلبات التسجيل":isK?"أنا خادم":isT?"الخدام":isR?"التقييمات":isMe?"بروفايلي":isAt?"الغياب":isP?"جدول التشغيل":isW?"تقرير الأسبوع":isG?"دليل الخادم":isAb?"الخدمة بالأرقام":"خطة السنة";
-  renderNav(isE?"admin":isAb?"abouna":isTr?"trips":isW?"week":mt?h:isHome?"home":isFollow||isAt||isP||isG?"follow":isAp?"approve":isK?"me":isT?"team":isR?"ratings":isMe?"me":isA?"admin":"year");
+  $("title").textContent=isMo?"ماليات الخدمة":isE?"تقييم أداء الخدام":m?"تفاصيل الشهر":w?w.title:isHome?"خدمة الشباب":isTr?"إدارة الرحلات":isFollow?"شغلي":isA?"الإدارة":isAp?"طلبات التسجيل":isK?"أنا خادم":isT?"الخدام":isR?"التقييمات":isMe?"بروفايلي":isAt?"الغياب":isP?"جدول التشغيل":isW?"تقرير الأسبوع":isG?"دليل الخادم":isAb?"الخدمة بالأرقام":"خطة السنة";
+  renderNav(isE||isMo?"admin":isAb?"abouna":isTr?"trips":isW?"week":mt?h:isHome?"home":isFollow||isAt||isP||isG?"follow":isAp?"approve":isK?"me":isT?"team":isR?"ratings":isMe?"me":isA?"admin":"year");
   if(isA)renderAdmin();
   if(isW)renderWeek();
   if(isE)renderEval();
+  if(isMo)renderMoney();
   if(isAb)renderAbouna();
   if(isG)renderGuide();
   if(isAt)renderAtt();
