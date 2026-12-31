@@ -790,6 +790,11 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .xm-screen{position:fixed;inset:0;z-index:9999;background:#22324A;color:#F2EAD8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
 .xm-screen .xm-scene{max-width:min(70vh,560px)}.xm-screen h1{margin:0;color:#D8B45A;font-size:clamp(28px,6vw,60px)}
 .xm-nums{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}.xm-nums div{display:flex;flex-direction:column;font-size:18px}.xm-nums b{font-size:clamp(36px,8vw,80px);color:#D8B45A}
+.sy-top{display:flex;flex-direction:column;gap:2px}.sy-top b{font-size:1.15rem}.sy-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.sy-chips .chip,.sy-seg .chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:.85rem;background:var(--surface);cursor:pointer;white-space:nowrap;color:inherit}.sy-chips .chip.on,.sy-seg .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}.sy-tabs{position:static}
+.sy-p h3{margin:0 0 6px;font-size:1rem}.sy-i{border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0;background:var(--surface);display:flex;flex-direction:column;gap:4px}.sy-i.late{border-inline-start:5px solid #e0892b}.sy-i.stuck{border-inline-start:5px solid #c0392b}.sy-i.soon{border-inline-start:5px solid #c9a14a}.sy-i.done{opacity:.6}.sy-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sy-h b{flex:1;min-width:8em}.sy-fl{font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 8px;background:rgba(127,127,127,.15);color:inherit}.sy-fl.r{color:#c0392b}.sy-fl.o{color:#e0892b}.sy-n{color:#c0392b}
+.sy-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sy-b button,.sy-ask button{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:inherit;font-size:.88rem;background:var(--surface);cursor:pointer;color:inherit}.sy-b button.ok{border-color:#2e8b57;color:#2e8b57;font-weight:700}.sy-b button.primary,.sy-ask button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.sy-ask{display:flex;gap:6px;flex-wrap:wrap}.sy-ask input{flex:1;min-width:10em}
+.sy-form label{display:flex;flex-direction:column;gap:3px;margin:6px 0;font-size:.9rem}.sy-ck{display:flex;flex-direction:row!important;align-items:center;gap:6px}.sy-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.sy-row input,.sy-row select{flex:1;min-width:7em}.sy-seg{display:flex;gap:6px;margin:6px 0}.sy-f{display:flex;flex-direction:column;gap:4px;width:100%}.sy-f label{display:flex;flex-direction:column;gap:2px;font-size:.88rem}
+.sy-go{display:block;padding:10px 12px;border-radius:12px;border:1px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none}.sy-kp{position:relative;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;gap:8px;align-items:baseline;overflow:hidden;background:var(--surface)}.sy-kp b{font-size:1.3rem}.sy-kp i{position:absolute;inset-inline-start:0;bottom:0;height:4px;background:#2e8b57}.sy-today{border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -849,6 +854,7 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
   <div id="week" hidden style="display:flex;flex-direction:column;gap:14px"></div>
   <div id="eval" hidden style="display:flex;flex-direction:column;gap:14px"></div>
   <div id="money" hidden style="display:flex;flex-direction:column;gap:14px;max-width:640px;margin:0 auto;width:100%"></div>
+  <div id="sys" hidden style="display:flex;flex-direction:column;gap:12px;max-width:640px;margin:0 auto;width:100%"></div>
   <div id="abouna" hidden></div>
   <div id="guide" hidden style="display:flex;flex-direction:column;gap:12px"></div>
   <div id="ratings" hidden style="display:flex;flex-direction:column;gap:14px"></div>
@@ -2163,7 +2169,7 @@ function monthPanel(ev){
   </section>`;
 }
 function renderFollow(){
-  aflLoad();revLoad();if(D&&D.me&&!AB()&&document.querySelector('#follow details[data-fold="sv"][open]'))srvLoad();
+  aflLoad();revLoad();sysLoad();if(D&&D.me&&!AB()&&document.querySelector('#follow details[data-fold="sv"][open]'))srvLoad();
   const openEv=[...document.querySelectorAll("#follow details[data-ev][open]")].map(d=>d.dataset.ev);
   const t=D.today,in30=iso(addDays(parse(t),30));
   const open=D.events.filter(e=>e.status!=="تم"&&e.status!=="اتلغى").sort((a,b)=>a.date.localeCompare(b.date));
@@ -2187,12 +2193,13 @@ function renderFollow(){
   // التبسيط (MORCOS 4 ديسمبر): اللي محتاج منك حاجة بس مفتوح فوق، والباقي سطر واحد بيتفتح بدوسة
   const prepH=prepPanel(fold),mcS=mcSum(),sm=(D.srvMeet||[])[0];let pgS,aqH;
   const T1=`${pushBox()}${thuNote()}
-    <div class="qk"><a href="#att">📋 خد الغياب</a><a href="#plan">🗓 جدول التشغيل</a></div>
+    <div class="qk"><a href="#att">📋 خد الغياب</a><a href="#plan">🗓 جدول التشغيل</a>${sysCan()?`<a href="#sys">🎛️ غرفة التشغيل</a>`:""}</div>
+    <div id="sysMine">${sysMineH()}</div>
     ${evmPanel()}
     ${prepH}
     ${D.brandEd?fold("be","🎨 بوردات الهوية: ملاحظاتك"+beBadge(),bePanel(),D.me&&D.me.role!=="أمين عام"):""}
     ${D.me&&mine.length?`<section class="panel"><h3>تاسكاتي (${mine.length})</h3>${mine.map(taskRow).join("")}</section>`:""}
-    ${D.me&&!mine.length&&!prepH.trim()?`<p class="empty" style="text-align:center">مفيش حاجة عليك دلوقتي 👌</p>`:""}
+    ${D.me&&!mine.length&&!prepH.trim()&&!sysMineH()?`<p class="empty sy-none" style="text-align:center">مفيش حاجة عليك دلوقتي 👌</p>`:""}
     ${(aqH=askQPanel())?fold("aq","❓ أسئلة لأبونا ("+((D.askQ.rows||[]).filter(r=>!r.done).length)+")",aqH):""}
     ${mcS?fold("mc","📣 إعلان الاجتماع الجاي"+(mcS.need?` <span class="late small">لسه ما اتكتبش</span>`:` <span class="ok small">✓ اتكتب</span>`),mcPanel()):""}
     ${(pgS=pgSum())?fold("pg",pgTitle(pgS),pgPanel()):""}
@@ -2229,7 +2236,7 @@ function renderFollow(){
     ${TB.map(x=>`<div class="ftp" data-t="${x[0]}"${x[0]===ft?"":" hidden"}>${x[2]}</div>`).join("")}
     <p class="small muted"><a href="#guide">❓ إزاي أستخدم الموقع</a> · ${D.sheetUrl?`<a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">فتح الشيت</a> · `:""}<a href="#me">بروفايلي</a></p>`;
   $("follow").querySelectorAll(".ftab").forEach(b=>b.onclick=()=>{lsSet("gsyf_ftab",b.dataset.t);$("follow").querySelectorAll(".ftab").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});$("follow").querySelectorAll(".ftp").forEach(p=>p.hidden=p.dataset.t!==b.dataset.t);window.scrollTo(0,0)});
-  const F=$("follow"),fail=b=>m=>{b.disabled=false;b.textContent=m};
+  const F=$("follow"),fail=b=>m=>{b.disabled=false;b.textContent=m};{const sm=$("sysMine");if(sm)sysBind(sm)}
   openEv.forEach(r=>{const d=F.querySelector(`details[data-ev="${r}"]`);if(d)d.open=true});
   F.querySelectorAll(".dn").forEach(b=>b.onclick=()=>{const row=+b.closest("[data-row]").dataset.row,e=D.events.find(x=>x.row===row);b.disabled=true;b.textContent="…";
     callApi("done",{row,title:e.title},()=>{e.status="تم";renderFollow()},fail(b))});
@@ -3747,6 +3754,120 @@ function renderNav(cur){
   const items=tripsOnly()?[["trips","إدارة الرحلات"+(rq?` (${rq})`:"")],["me","بروفايلي"]]:[...(AB()?[["abouna","الأرقام"]]:[]),["follow","شغلي"],...(lead?[["admin","الإدارة"+(n?` (${n})`:"")]]:bkSee()?[["trips","الرحلات"+(rq?` (${rq})`:"")]]:[]),["home","الشباب"],...(AB()?[]:[["me","بروفايلي"]])];   // أبونا: 4 تابات بس (البروفايل من الزرار المدوّر فوق)
   $("views").innerHTML=items.map(([h,l])=>`<a href="#${h}" ${h===c?'aria-current="page"':""}>${esc(l)}</a>`).join("");
 }
+// ===== 🎛️ غرفة التشغيل (MORCOS 31 ديسمبر: «الخدمة كلها تدار من خلال الأبلكيشن»): كل شغلانة كارت (صاحبها، ميعادها، حالتها)
+// تشغيل = الشغل الثابت بينزل لصاحبه لوحده · تطوير = فكرة ← موافقة ← تجربة ← تقييم ← تشغيل · المتأخر يطلع لأمين الخدمة، والواقف بس لمرقس
+// مفيش رسايل ولا تذكيرات للناس من هنا (MORCOS)، ومفيش مبالغ فلوس (الفلوس في الماليات بس)
+const SYS={d:null,busy:false,err:"",at:0,area:"",tab:"wk",add:"",msg:"",ask:"",open:"",f:{}};
+const SY_DAYS=["الحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"],SY_NTH=["","أول","تاني","تالت","رابع"];
+const sysCan=()=>!!(D&&D.level>=1&&!AB());
+const sysMe=()=>D&&D.me?String(D.me.name||"").trim().split(/\s+/).slice(0,2).join(" "):"";
+const sysRole=a=>{const x=SYS.d&&(SYS.d.areas||[]).find(z=>z.name===a);return x?x.role||0:0};
+const sysMax=()=>SYS.d?Math.max(0,...(SYS.d.areas||[]).map(a=>a.role||0)):0;
+function sysLoad(force){if(!sysCan()||SYS.busy)return;if(!force&&SYS.d&&Date.now()-SYS.at<90000)return;SYS.busy=true;
+  callApiT("sysList",{},20000,r=>{SYS.busy=false;SYS.d=r;SYS.at=Date.now();SYS.err="";sysPaint()},
+    m=>{SYS.busy=false;SYS.err=/غير معروف/.test(m)?"بيتجهز… جرّب كمان دقيقة":m;sysPaint()})}
+function sysPaint(){const a=$("sysMine");if(a){a.innerHTML=sysMineH();sysBind(a);const n=document.querySelector("#follow .sy-none");if(n&&a.innerHTML.trim())n.remove()}if(!$("sys").hidden)renderSys()}
+const sysRep=r=>{const p=String(r||"").split(":");return p[0]==="أسبوعي"?"كل "+SY_DAYS[+p[1]]:p[0]==="شهري"?SY_NTH[+p[1]]+" "+SY_DAYS[+p[2]]+" في الشهر":""};
+const sysWhen=x=>{if(!x.due)return "من غير ميعاد";const t=SYS.d.today,dd=Math.round((parse(x.due)-parse(t))/864e5);
+  const w=dd===0?"النهارده":dd===1?"بكرة":dd===-1?"امبارح":SY_DAYS[parse(x.due).getDay()]+" "+dm(x.due);return w+(x.time?" "+x.time:"")};
+const SY_ST={"لسه":["⚪","لسه"],"بدأت":["🔵","بدأت"],"خلصت":["✅","خلصت"],"واقف":["⛔","واقف"]};
+function sysRow(x,o){o=o||{};const can=x.mine||sysRole(x.area)>=1,s=SY_ST[x.st]||SY_ST["لسه"],k=x.id+"|"+(x.d||"");
+  const fl=x.flag==="stuck"?`<span class="sy-fl r">🔴 ${x.st==="واقف"?"واقف":"متأخر جامد"}</span>`:x.flag==="late"?`<span class="sy-fl o">🟠 متأخر</span>`:x.flag==="soon"?`<span class="sy-fl y">⏰ قرّب</span>`:"";
+  const btn=!can||x.st==="خلصت"?"":`<div class="sy-b">${x.st==="لسه"?`<button type="button" class="sy-st" data-st="بدأت">▶️ بدأت</button>`:""}<button type="button" class="sy-st ok" data-st="خلصت">✓ خلصت</button>${x.st!=="واقف"?`<button type="button" class="sy-st" data-st="واقف">⛔ واقف</button>`:""}</div>`;
+  const ask=SYS.ask===k?`<div class="sy-ask"><input type="text" class="sy-why" maxlength="300" placeholder="واقف ليه؟ (علشان الأمين يساعدك)"><button type="button" class="primary sy-wok">ابعت للأمين</button><button type="button" class="sy-wx">لأ</button></div>`:"";
+  return `<div class="sy-i ${x.flag||""}${x.st==="خلصت"?" done":""}" data-k="${esc(k)}" data-id="${esc(x.id)}" data-d="${esc(x.d||"")}">
+    <div class="sy-h"><span class="sy-s" title="${s[1]}">${s[0]}</span><b>${esc(x.title)}</b>${fl}</div>
+    <div class="sy-m small muted">${esc([sysWhen(x),o.area!==false&&x.area,!x.mine||o.own?"👤 "+(x.owner||"مالهاش صاحب"):""].filter(Boolean).join(" · "))}</div>
+    ${x.st==="واقف"&&x.note?`<div class="sy-n small">⛔ ${esc(x.note)}</div>`:""}${x.det&&o.det?`<div class="small muted">${esc(x.det)}</div>`:""}${btn}${ask}</div>`}
+// «مطلوب مني»: شغلي + المتأخر اللي محتاجك + اللي مستني موافقتك
+function sysMineH(){if(!sysCan())return "";if(!SYS.d)return SYS.err?`<p class="small muted">🎛️ غرفة التشغيل: ${esc(SYS.err)}</p>`:"";
+  const S=SYS.d,t=S.today,w7=iso(addDays(parse(t),7)),top=!!S.top;
+  const mine=S.items.filter(x=>x.mine&&x.st!=="خلصت"&&(!x.due||x.due<=w7));
+  const up=S.items.filter(x=>!x.mine&&(top?x.flag==="stuck":(x.flag==="stuck"||x.flag==="late")&&sysRole(x.area)>=1));
+  const ap=S.dev.filter(c=>c.stage==="موافقة"&&sysRole(c.area)>=2&&(!c.money||top));
+  if(!mine.length&&!up.length&&!ap.length)return "";
+  return `${mine.length?`<section class="panel sy-p"><h3>🗂️ شغلي في الخدمة (${mine.length})</h3>${mine.map(x=>sysRow(x)).join("")}</section>`:""}
+    ${up.length?`<section class="panel sy-p sy-up"><h3>${top?"🔴 واقف في الخدمة":"⬆️ متأخر في خدمتك"} (${up.length})</h3><p class="small muted" style="margin:0 0 6px">كلّم صاحبها بنفسك. الموقع مش بيبعت لحد حاجة.</p>${up.map(x=>sysRow(x,{own:1})).join("")}</section>`:""}
+    ${ap.length?`<a class="sy-go" href="#sys" data-tab="dev">✋ ${ap.length} فكرة مستنية موافقتك ←</a>`:""}`}
+function sysAct(id,d,st,note,el){const b=el&&el.querySelectorAll("button");b&&b.forEach(x=>x.disabled=true);
+  callApi("sysSt",{id,d,st,note:note||""},()=>{const x=SYS.d.items.find(z=>z.id===id&&(z.d||"")===d);if(x){x.st=st;x.note=note||"";x.flag=st==="خلصت"?"":st==="واقف"?"stuck":x.flag}SYS.ask="";sysPaint();sysLoad(true)},
+    m=>{b&&b.forEach(x=>x.disabled=false);alert(m)})}
+function sysBind(R){R.querySelectorAll(".sy-st").forEach(b=>b.onclick=()=>{const i=b.closest(".sy-i"),st=b.dataset.st;
+    if(st==="واقف"){SYS.ask=i.dataset.k;sysPaint();const w=document.querySelector(`.sy-i[data-k="${CSS.escape(i.dataset.k)}"] .sy-why`);w&&w.focus();return}
+    sysAct(i.dataset.id,i.dataset.d,st,"",i)});
+  R.querySelectorAll(".sy-wok").forEach(b=>b.onclick=()=>{const i=b.closest(".sy-i"),v=i.querySelector(".sy-why").value.trim();if(v.length<3){i.querySelector(".sy-why").focus();return}sysAct(i.dataset.id,i.dataset.d,"واقف",v,i)});
+  R.querySelectorAll(".sy-wx").forEach(b=>b.onclick=()=>{SYS.ask="";sysPaint()});
+  R.querySelectorAll(".sy-go").forEach(a=>a.onclick=()=>{SYS.tab=a.dataset.tab||"wk"})}
+const SY_STG=[["فكرة","💡"],["موافقة","✋"],["تجربة","🧪"],["تقييم","📝"]];
+function sysDevCard(c){const S=SYS.d,r=sysRole(c.area),me=sysMe(),au=c.by===me,own=String(c.owner||"").includes(me)&&!!me,k="dv"+c.id,op=SYS.open===k;
+  let act="";
+  if(c.stage==="فكرة")act=(au||r>=1?`<button type="button" class="sy-sg" data-to="موافقة">📨 قدّمها للموافقة</button>`:"")+(au||r>=2?`<button type="button" class="sy-sg" data-to="اتلغت">✖ الغيها</button>`:"");
+  else if(c.stage==="موافقة"){if(r>=2&&(!c.money||S.top))act=op?`<div class="sy-f"><label>مين صاحب التجربة؟<input type="text" list="sy-srv" class="sy-o" value="${esc(c.owner||c.by||"")}"></label><label>تتجرب امتى؟<input type="date" class="sy-du" value="${esc(c.due||"")}"></label><div class="sy-b"><button type="button" class="primary sy-sg" data-to="تجربة">✅ موافق، تتجرب</button><button type="button" class="sy-cx">رجوع</button></div></div>`:`<button type="button" class="primary sy-op" data-k="${k}">✅ وافق</button><button type="button" class="sy-sg" data-to="اتلغت">✖ مش دلوقتي</button>`;
+    else act=`<span class="small muted">${c.money?"💰 فيها فلوس: مستنية مرقس":"مستنية أمين الخدمة"}</span>`}
+  else if(c.stage==="تجربة")act=own||r>=1?`<button type="button" class="sy-sg" data-to="تقييم">📝 اتجربت، نقيّمها</button>`:"";
+  else if(c.stage==="تقييم"&&r>=2)act=op?`<div class="sy-f"><label>تبقى إيه؟<select class="sy-rp"><option value="">نجحت ومش محتاجة تتكرر</option><option value="أسبوعي">كل أسبوع</option><option value="شهري">كل شهر</option></select></label><label>اليوم<select class="sy-dy">${SY_DAYS.map((d,i)=>`<option value="${i}"${i===5?" selected":""}>${d}</option>`).join("")}</select></label><label>في الشهر<select class="sy-nt">${[1,2,3,4].map(n=>`<option value="${n}">${SY_NTH[n]} أسبوع</option>`).join("")}</select></label><div class="sy-b"><button type="button" class="primary sy-sg" data-to="تشغيل">🔁 تدخل التشغيل</button><button type="button" class="sy-cx">رجوع</button></div></div>`:`<button type="button" class="primary sy-op" data-k="${k}">🔁 نجحت</button><button type="button" class="sy-sg" data-to="اتلغت">✖ مش هنكملها</button>`;
+  return `<div class="sy-i sy-dv${c.flag?" "+c.flag:""}" data-id="${esc(c.id)}"><div class="sy-h"><b>${esc(c.title)}</b>${c.money?`<span class="sy-fl y">💰</span>`:""}${c.flag==="stuck"?`<span class="sy-fl r">🔴</span>`:c.flag==="late"?`<span class="sy-fl o">🟠</span>`:""}</div>
+    <div class="sy-m small muted">${esc([c.area,c.stage==="فكرة"||c.stage==="موافقة"?"💡 "+(c.by||""):"👤 "+(c.owner||""),c.due&&c.stage==="تجربة"?"🧪 "+dm(c.due):""].filter(Boolean).join(" · "))}</div>
+    ${c.det?`<div class="small">${esc(c.det)}</div>`:""}${act?`<div class="sy-b">${act}</div>`:""}</div>`}
+function sysTplRow(c){return `<div class="sy-i sy-tp${c.st==="موقوف"?" done":""}" data-id="${esc(c.id)}"><div class="sy-h"><b>${esc(c.title)}</b>${c.st==="موقوف"?`<span class="sy-fl">⏸ موقوفة</span>`:""}</div>
+  <div class="sy-m small muted">${esc([sysRep(c.rep)+(c.time?" "+c.time:""),c.area,"👤 "+(c.owner||"مالهاش صاحب")].join(" · "))}</div>
+  <div class="sy-b"><label class="small">صاحبها <input type="text" list="sy-srv" class="sy-to" value="${esc(c.owner||"")}" style="width:9em"></label><button type="button" class="sy-tsv">حفظ</button><button type="button" class="sy-tps">${c.st==="موقوف"?"▶️ رجّعها":"⏸ وقّفها"}</button></div></div>`}
+function sysAddForm(kind){const S=SYS.d,f=SYS.f,ar=(S.areas||[]).filter(a=>kind==="تطوير"?a.on:a.role>=1),a0=f.area||SYS.area||(ar[0]&&ar[0].name)||"";
+  const aSel=`<label>الخدمة<select class="sy-fa">${ar.map(a=>`<option${a.name===a0?" selected":""}>${esc(a.name)}</option>`).join("")}</select></label>`;
+  if(kind==="تطوير")return `<section class="panel sy-form"><h3>💡 فكرة جديدة</h3><label>الفكرة في سطر<input type="text" class="sy-ft" maxlength="120" value="${esc(f.title||"")}" placeholder="مثلاً: ورشة كتابة للشباب"></label>${aSel}<label>تفاصيل (اختياري)<textarea class="sy-fd" maxlength="1000" rows="3">${esc(f.det||"")}</textarea></label><label class="sy-ck"><input type="checkbox" class="sy-fm"${f.money?" checked":""}> فيها صرف فلوس (الموافقة لمرقس)</label><p class="small muted" style="margin:0">أمين الخدمة هيشوفها ويوافق، وبعدين تتجرب.</p><div class="sy-b"><button type="button" class="primary sy-fs" data-kind="تطوير">ابعت الفكرة</button><button type="button" class="sy-fx">إلغاء</button></div><p class="msg small">${esc(SYS.msg)}</p></section>`;
+  const rp=f.rep||"أسبوعي";
+  return `<section class="panel sy-form"><h3>➕ شغلانة في التشغيل</h3><label>الشغلانة<input type="text" class="sy-ft" maxlength="120" value="${esc(f.title||"")}" placeholder="مثلاً: تجهيز الضيافة"></label>${aSel}
+    <label>صاحبها<input type="text" list="sy-srv" class="sy-fo" value="${esc(f.owner||"")}" placeholder="اسم الخادم"></label>
+    <div class="sy-seg">${[["أسبوعي","كل أسبوع"],["شهري","كل شهر"],["","مرة واحدة"]].map(([v,l])=>`<button type="button" class="chip sy-fr${rp===v?" on":""}" data-v="${v}">${l}</button>`).join("")}</div>
+    ${rp?`<div class="sy-row">${rp==="شهري"?`<select class="sy-fn">${[1,2,3,4].map(n=>`<option value="${n}"${+f.nth===n?" selected":""}>${SY_NTH[n]}</option>`).join("")}</select>`:""}<select class="sy-fy">${SY_DAYS.map((d,i)=>`<option value="${i}"${(f.day??5)==i?" selected":""}>${d}</option>`).join("")}</select></div>`:`<label>الميعاد<input type="date" class="sy-fdu" value="${esc(f.due||"")}"></label>`}
+    <label>الساعة (اختياري)<input type="time" class="sy-ftm" value="${esc(f.time||"")}"></label><label>تفاصيل (اختياري)<textarea class="sy-fd" maxlength="1000" rows="2">${esc(f.det||"")}</textarea></label>
+    <p class="small muted" style="margin:0">${rp?"الكارت هينزل لصاحبه لوحده كل مرة في «مطلوب مني».":"هتظهر لصاحبها في «مطلوب مني»."} مفيش رسايل بتتبعت لحد.</p>
+    <div class="sy-b"><button type="button" class="primary sy-fs" data-kind="تشغيل">حفظ</button><button type="button" class="sy-fx">إلغاء</button></div><p class="msg small">${esc(SYS.msg)}</p></section>`}
+function renderSys(){const B=$("sys");if(!B)return;if(!sysCan()){B.innerHTML=`<p class="empty">الصفحة دي للخدام.</p>`;return}
+  sysLoad();if(!SYS.d){B.innerHTML=`<p class="empty">${SYS.err?esc(SYS.err)+` <button type="button" class="sy-re">جرّب تاني</button>`:"بيحمّل…"}</p>`;const re=B.querySelector(".sy-re");if(re)re.onclick=()=>{SYS.err="";sysLoad(true);renderSys()};return}
+  const S=SYS.d,t=S.today,mx=sysMax(),ar=(S.areas||[]).filter(a=>a.on||a.role>=1),A=SYS.area,inA=x=>!A||x.area===A;
+  const tabs=[["wk","📅 الأسبوع"],["dev","💡 التطوير"],...(mx>=1?[["tp","🔁 الشغل الثابت"]]:[]),...(S.top?[["set","⚙️ الخدمات"]]:[])];if(!tabs.some(x=>x[0]===SYS.tab))SYS.tab="wk";
+  let body="";
+  if(SYS.add)body=sysAddForm(SYS.add);
+  else if(SYS.tab==="wk"){const it=S.items.filter(inA),w7=iso(addDays(parse(t),7)),b7=iso(addDays(parse(t),-7));
+    const bad=it.filter(x=>x.flag==="stuck"||x.flag==="late"),wk=it.filter(x=>!bad.includes(x)&&x.due&&x.due>=b7&&x.due<=w7),nd=it.filter(x=>!x.due&&!bad.includes(x));
+    const days={};wk.forEach(x=>(days[x.due]=days[x.due]||[]).push(x));
+    const n=it.filter(x=>x.due>=b7&&x.due<=t),dn=n.filter(x=>x.st==="خلصت").length;
+    body=`${n.length?`<div class="sy-kp"><b>${dn}/${n.length}</b><span>اتعمل في ميعاده آخر أسبوع</span><i style="width:${Math.round(dn*100/n.length)}%"></i></div>`:""}
+      ${bad.length?`<section class="panel sy-p sy-up"><h3>🔴 متأخر وواقف (${bad.length})</h3>${bad.map(x=>sysRow(x,{own:1,area:!A})).join("")}</section>`:""}
+      ${Object.keys(days).sort().map(d=>`<section class="panel sy-p${d===t?" sy-today":""}"><h3>${d===t?"النهارده · ":""}${SY_DAYS[parse(d).getDay()]} ${dm(d)}</h3>${days[d].map(x=>sysRow(x,{own:1,area:!A})).join("")}</section>`).join("")}
+      ${nd.length?`<section class="panel sy-p"><h3>من غير ميعاد</h3>${nd.map(x=>sysRow(x,{own:1,area:!A})).join("")}</section>`:""}
+      ${!it.length?`<p class="empty">${mx>=1?"لسه مفيش شغل متسجل هنا. ابدأ بـ«➕ شغلانة» للحاجات اللي بتتعمل كل أسبوع.":"مفيش شغل عليك هنا دلوقتي 👌"}</p>`:""}`}
+  else if(SYS.tab==="dev"){const dv=S.dev.filter(inA);
+    body=`<p class="small muted" style="margin:0">كل حاجة جديدة: 💡 فكرة ← ✋ موافقة (أمين الخدمة، ومرقس لو فيها فلوس) ← 🧪 تجربة ← 📝 تقييم ← 🔁 تشغيل.</p>
+      ${SY_STG.map(([s,ic])=>{const L=dv.filter(c=>c.stage===s);return `<section class="panel sy-p"><h3>${ic} ${s} (${L.length})</h3>${L.length?L.map(sysDevCard).join(""):`<p class="small muted" style="margin:0">مفيش</p>`}</section>`}).join("")}`}
+  else if(SYS.tab==="tp"){const tp=S.tpl.filter(inA);body=`<section class="panel sy-p"><h3>🔁 بيتعمل كل مرة (${tp.length})</h3>${tp.length?tp.map(sysTplRow).join(""):`<p class="small muted" style="margin:0">لسه مفيش. دوس «➕ شغلانة».</p>`}</section>`}
+  else if(SYS.tab==="set")body=`<section class="panel sy-p"><h3>⚙️ الخدمات وأمنائها</h3><p class="small muted" style="margin:0 0 6px">اللي مفعّلة بس بتظهر للخدام. ابدأ بالـ+25 وفعّل الباقي واحدة واحدة.</p>${(S.areas||[]).map(a=>`<div class="sy-i sy-ar" data-a="${esc(a.name)}"><div class="sy-h"><b>${esc(a.name)}</b><label class="sy-ck"><input type="checkbox" class="sy-aon"${a.on?" checked":""}> مفعّلة</label></div><div class="sy-row"><input type="text" list="sy-srv" class="sy-al" value="${esc(a.lead||"")}" placeholder="الأمين"><input type="text" list="sy-srv" class="sy-as" value="${esc(a.asst||"")}" placeholder="المساعد"><button type="button" class="sy-asv">حفظ</button></div></div>`).join("")}</section>`;
+  B.innerHTML=`<div class="sy-top"><span class="small muted">كل شغلانة ليها صاحب وميعاد. المتأخر بيطلع لأمين الخدمة.</span></div>
+    ${SYS.add?"":`<div class="sy-chips"><button type="button" class="chip sy-ac${!A?" on":""}" data-a="">الكل</button>${ar.map(a=>`<button type="button" class="chip sy-ac${A===a.name?" on":""}" data-a="${esc(a.name)}">${esc(a.name)}</button>`).join("")}</div>
+    <div class="ftabs sy-tabs">${tabs.map(([k,l])=>`<button type="button" class="ftab sy-tb${SYS.tab===k?" on":""}" data-t="${k}">${l}</button>`).join("")}</div>
+    <div class="sy-b">${mx>=1?`<button type="button" class="sy-new" data-kind="تشغيل">➕ شغلانة</button>`:""}<button type="button" class="sy-new" data-kind="تطوير">💡 فكرة</button><button type="button" class="sy-rf">↻</button></div>`}
+    ${body}<datalist id="sy-srv">${(S.srv||[]).map(u=>`<option value="${esc(u.name)}">`).join("")}</datalist>`;
+  sysBind(B);const q=s=>B.querySelector(s),qa=s=>B.querySelectorAll(s);
+  qa(".sy-ac").forEach(b=>b.onclick=()=>{SYS.area=b.dataset.a;renderSys()});qa(".sy-tb").forEach(b=>b.onclick=()=>{SYS.tab=b.dataset.t;renderSys()});
+  qa(".sy-new").forEach(b=>b.onclick=()=>{SYS.add=b.dataset.kind;SYS.f={area:SYS.area};SYS.msg="";renderSys();scrollTo(0,0)});
+  const rf=q(".sy-rf");if(rf)rf.onclick=()=>{rf.disabled=true;sysLoad(true)};
+  if(SYS.add){const f=SYS.f,keep=()=>{f.title=q(".sy-ft").value;f.area=q(".sy-fa")?q(".sy-fa").value:"";f.det=q(".sy-fd").value;if(q(".sy-fo"))f.owner=q(".sy-fo").value;if(q(".sy-fm"))f.money=q(".sy-fm").checked;if(q(".sy-fy"))f.day=+q(".sy-fy").value;if(q(".sy-fn"))f.nth=+q(".sy-fn").value;if(q(".sy-fdu"))f.due=q(".sy-fdu").value;if(q(".sy-ftm"))f.time=q(".sy-ftm").value};
+    qa(".sy-fr").forEach(b=>b.onclick=()=>{keep();f.rep=b.dataset.v;renderSys()});
+    q(".sy-fx").onclick=()=>{SYS.add="";SYS.msg="";renderSys()};
+    q(".sy-fs").onclick=()=>{keep();const kind=SYS.add,s=q(".sy-fs");if((f.title||"").trim().length<3){SYS.msg="اكتب اسمها";renderSys();return}if(!f.area){SYS.msg="مفيش خدمة إنت أمينها هنا";renderSys();return}
+      const rp=f.rep===undefined?"أسبوعي":f.rep,p=kind==="تطوير"?{kind,area:f.area,title:f.title,det:f.det,money:f.money?1:0}:{kind,area:f.area,title:f.title,det:f.det,owner:f.owner,rep:rp,day:f.day??5,nth:f.nth||1,due:rp?"":f.due,time:f.time||""};
+      s.disabled=true;s.textContent="بيتحفظ…";callApi("sysAdd",p,()=>{SYS.add="";SYS.f={};SYS.msg="";SYS.tab=kind==="تطوير"?"dev":rp?"tp":"wk";SYS.area=f.area;sysLoad(true);renderSys()},m=>{SYS.msg="⚠️ "+m;renderSys()})}}
+  const call=(a,p,b)=>{if(b){b.disabled=true}callApi(a,p,()=>{SYS.open="";sysLoad(true)},m=>{if(b)b.disabled=false;alert(m)})};
+  qa(".sy-op").forEach(b=>b.onclick=()=>{SYS.open=b.dataset.k;renderSys()});
+  qa(".sy-dv .sy-sg").forEach(b=>b.onclick=()=>{const c=b.closest(".sy-dv"),to=b.dataset.to,p={id:c.dataset.id,to};
+    if(to==="تجربة"){p.owner=c.querySelector(".sy-o").value.trim();p.due=c.querySelector(".sy-du").value;if(!p.owner||!p.due){alert("اختار صاحب التجربة وميعادها");return}}
+    if(to==="تشغيل"){p.rep=c.querySelector(".sy-rp").value;p.day=c.querySelector(".sy-dy").value;p.nth=c.querySelector(".sy-nt").value}
+    if(to==="اتلغت"&&!confirm("متأكد؟"))return;call("sysStage",p,b)});
+  qa(".sy-dv .sy-cx").forEach(b=>b.onclick=()=>{SYS.open="";renderSys()});
+  qa(".sy-tsv").forEach(b=>b.onclick=()=>{const c=b.closest(".sy-tp");call("sysEdit",{id:c.dataset.id,owner:c.querySelector(".sy-to").value.trim()},b)});
+  qa(".sy-tps").forEach(b=>b.onclick=()=>{const c=b.closest(".sy-tp"),x=S.tpl.find(z=>z.id===c.dataset.id);call("sysEdit",{id:c.dataset.id,pause:x&&x.st!=="موقوف"?1:0},b)});
+  qa(".sy-asv").forEach(b=>b.onclick=()=>{const c=b.closest(".sy-ar");call("sysArea",{area:c.dataset.a,lead:c.querySelector(".sy-al").value.trim(),asst:c.querySelector(".sy-as").value.trim(),on:c.querySelector(".sy-aon").checked?1:0},b)})}
 const ADM_PAGES=["admin","approve","team","ratings","year","week","abouna","money"];
 // رسم الحضور (MORCOS 15 ديسمبر): عمود لكل اجتماع في آخر 5 أسابيع، رسمة لكل اجتماع لوحده
 function attChart(){if(!D.attCounts)return "";const t=D.today,nf=n=>Number(n).toLocaleString("ar-EG");
@@ -3760,7 +3881,7 @@ function attChart(){if(!D.attCounts)return "";const t=D.today,nf=n=>Number(n).to
 function renderAdmin(){
   const nw=(D.regs||[]).filter(r=>r.status==="مستني").length,nf=(D.regs||[]).filter(r=>r.forgot).length,nu=(D.users||[]).filter(u=>u.status==="مستني").length;
   const R0=weekData(),hot=R0.dec.length+R0.prob.length;
-  const L=[...(finCan()?[["money","💰","ماليات الخدمة (سري)",""]]:[]),...(evalCan()?[["eval","📝","تقييم أداء الخدام (سري)",""]]:[]),...(myRank()>=3?[["abouna","🙏","الخدمة بالأرقام (صفحة أبونا)",""]]:[]),["week","📊","تقرير الأسبوع لأبونا",hot?hot+" محتاج تتابعه":"جاهز"],["trips","🚌","إدارة الرحلات",""],...(can("regs")?[["approve","📝","طلبات التسجيل",[nw?nw+" مستني":"",nf?nf+" نسي الرقم السري مستني":""].filter(Boolean).join(" · ")||"مفيش جديد"]]:[]),["team","👥","الخدام والصلاحيات",nu?nu+" مستني":""],["ratings","⭐","التقييمات لايف",""],["year","📅","خطة السنة",""],["plan","🗓","جدول التشغيل وتجهيز الإيفنتات",(n=>n?n+" خطوة متأخرة محتاج تتابعها":"")(opsLateAll().length)],
+  const L=[...(sysCan()?[["sys","🎛️","غرفة التشغيل (شغل كل خدمة)",""]]:[]),...(finCan()?[["money","💰","ماليات الخدمة (سري)",""]]:[]),...(evalCan()?[["eval","📝","تقييم أداء الخدام (سري)",""]]:[]),...(myRank()>=3?[["abouna","🙏","الخدمة بالأرقام (صفحة أبونا)",""]]:[]),["week","📊","تقرير الأسبوع لأبونا",hot?hot+" محتاج تتابعه":"جاهز"],["trips","🚌","إدارة الرحلات",""],...(can("regs")?[["approve","📝","طلبات التسجيل",[nw?nw+" مستني":"",nf?nf+" نسي الرقم السري مستني":""].filter(Boolean).join(" · ")||"مفيش جديد"]]:[]),["team","👥","الخدام والصلاحيات",nu?nu+" مستني":""],["ratings","⭐","التقييمات لايف",""],["year","📅","خطة السنة",""],["plan","🗓","جدول التشغيل وتجهيز الإيفنتات",(n=>n?n+" خطوة متأخرة محتاج تتابعها":"")(opsLateAll().length)],
     ...D.weekly.map((w,i)=>["meet-"+(i+1),"📖","برنامج "+(w.short||w.title.replace("اجتماع ","")),""])];
   // أبونا متسجل كشاب ومعندوش صفحته لسه: زرار واحد يفتحهاله (MORCOS 27 نوفمبر)
   const abR=myRank()>=3&&!(D.users||[]).some(u=>u.role==="أبونا"&&u.status==="مقبول")?(D.regs||[]).find(r=>r.status==="مقبول"&&/^(القس|القمص|ابونا|أبونا)\s/.test(String(r.name||"").trim())):null;
@@ -4448,21 +4569,23 @@ function route(){
   if(h==="approve"&&!can("regs"))h="follow";
   if((h==="team"||h==="admin"||h==="week")&&D.level!==2)h="follow";
   if(h==="eval"&&!evalCan())h="follow";
+  if(h==="sys"&&!sysCan())h=D.level?"follow":"home";   // غرفة التشغيل: للخدام والأمناء
   if(h==="money"&&!finCan())h=D.level?"follow":"home";   // الماليات: مرقس وأبونا بس (والسيرفر بيتأكد تاني)   // تقييم الخدام: للأمناء بس (والسيرفر بيتأكد تاني)
-  if(D.level===1&&!["follow","home","me","approve","att","servant","plan","trips","guide"].includes(h))h="follow";   // الخادم بيشوف شغله والشباب وبروفايله بس
-  const m=/^m-(\d{4}-\d{2})$/.exec(h), mt=/^meet-(\d+)$/.exec(h), isHome=h==="home", isFollow=h==="follow", isAp=h==="approve", isK=h==="servant", isT=h==="team", isR=h==="ratings", isMe=h==="me", isA=h==="admin", isAt=h==="att", isP=h==="plan", isTr=h==="trips", isW=h==="week", isG=h==="guide", isAb=h==="abouna", isE=h==="eval", isMo=h==="money";
-  $("year").hidden=!!(m||mt||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isW||isG||isAb||isE||isMo);$("eval").hidden=!isE;$("money").hidden=!isMo;$("abouna").hidden=!isAb;$("week").hidden=!isW;$("guide").hidden=!isG;$("trips").hidden=!isTr;$("plan").hidden=!isP;$("admin").hidden=!isA;$("att").hidden=!isAt;$("me").hidden=!isMe;$("ratings").hidden=!isR;$("approve").hidden=!isAp;$("month").hidden=!m;$("back").hidden=!m;$("meet").hidden=!mt;
+  if(D.level===1&&!["follow","home","me","approve","att","servant","plan","trips","guide","sys"].includes(h))h="follow";   // الخادم بيشوف شغله والشباب وبروفايله بس
+  const m=/^m-(\d{4}-\d{2})$/.exec(h), mt=/^meet-(\d+)$/.exec(h), isHome=h==="home", isFollow=h==="follow", isAp=h==="approve", isK=h==="servant", isT=h==="team", isR=h==="ratings", isMe=h==="me", isA=h==="admin", isAt=h==="att", isP=h==="plan", isTr=h==="trips", isW=h==="week", isG=h==="guide", isAb=h==="abouna", isE=h==="eval", isMo=h==="money", isSy=h==="sys";
+  $("year").hidden=!!(m||mt||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isW||isG||isAb||isE||isMo||isSy);$("sys").hidden=!isSy;$("eval").hidden=!isE;$("money").hidden=!isMo;$("abouna").hidden=!isAb;$("week").hidden=!isW;$("guide").hidden=!isG;$("trips").hidden=!isTr;$("plan").hidden=!isP;$("admin").hidden=!isA;$("att").hidden=!isAt;$("me").hidden=!isMe;$("ratings").hidden=!isR;$("approve").hidden=!isAp;$("month").hidden=!m;$("back").hidden=!m;$("meet").hidden=!mt;
   $("khadem").hidden=!isK;$("team").hidden=!isT;$("staff").hidden=!!D.level||isK||isMe||!!YT();   // اللي داخل بحسابه مش محتاج الفورم ده (الخادم بيدخل من نفس «دخول» فوق)
   $("home").hidden=!isHome;$("follow").hidden=!isFollow;document.body.classList.toggle("fpage",isFollow&&!!D.me);
   document.body.classList.toggle("youth",isHome||((isMe||isK)&&!D.level));document.body.classList.toggle("mem",!!D.level||regOk());$("hero").hidden=!isHome;
-  $("pdfBtn").hidden=!!D.preview||isMo||isE||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isG||isAb;
+  $("pdfBtn").hidden=!!D.preview||isSy||isMo||isE||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isG||isAb;
   const w=mt&&D.weekly[+mt[1]-1];
-  $("title").textContent=isMo?"ماليات الخدمة":isE?"تقييم أداء الخدام":m?"تفاصيل الشهر":w?w.title:isHome?"خدمة الشباب":isTr?"إدارة الرحلات":isFollow?"شغلي":isA?"الإدارة":isAp?"طلبات التسجيل":isK?"أنا خادم":isT?"الخدام":isR?"التقييمات":isMe?"بروفايلي":isAt?"الغياب":isP?"جدول التشغيل":isW?"تقرير الأسبوع":isG?"دليل الخادم":isAb?"الخدمة بالأرقام":"خطة السنة";
-  renderNav(isE||isMo?"admin":isAb?"abouna":isTr?"trips":isW?"week":mt?h:isHome?"home":isFollow||isAt||isP||isG?"follow":isAp?"approve":isK?"me":isT?"team":isR?"ratings":isMe?"me":isA?"admin":"year");
+  $("title").textContent=isSy?"غرفة التشغيل":isMo?"ماليات الخدمة":isE?"تقييم أداء الخدام":m?"تفاصيل الشهر":w?w.title:isHome?"خدمة الشباب":isTr?"إدارة الرحلات":isFollow?"شغلي":isA?"الإدارة":isAp?"طلبات التسجيل":isK?"أنا خادم":isT?"الخدام":isR?"التقييمات":isMe?"بروفايلي":isAt?"الغياب":isP?"جدول التشغيل":isW?"تقرير الأسبوع":isG?"دليل الخادم":isAb?"الخدمة بالأرقام":"خطة السنة";
+  renderNav(isSy?"follow":isE||isMo?"admin":isAb?"abouna":isTr?"trips":isW?"week":mt?h:isHome?"home":isFollow||isAt||isP||isG?"follow":isAp?"approve":isK?"me":isT?"team":isR?"ratings":isMe?"me":isA?"admin":"year");
   if(isA)renderAdmin();
   if(isW)renderWeek();
   if(isE)renderEval();
   if(isMo)renderMoney();
+  if(isSy)renderSys();
   if(isAb)renderAbouna();
   if(isG)renderGuide();
   if(isAt)renderAtt();
