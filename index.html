@@ -4092,11 +4092,14 @@ function attPastDays(){const t=parse(D.today),wd=ATT.meet==="+25"?5:4,out=[];con
   return out.map(x=>[`${String(x.getDate()).padStart(2,"0")}/${String(x.getMonth()+1).padStart(2,"0")}/${x.getFullYear()}`,`${x.getDate()} ${GM[x.getMonth()]}`])}
 function attDayBar(){if(myRank()<1||!ATT.canDay)return "";const P=attPastDays();if(ATT.day&&!P.some(x=>x[0]===ATT.day))ATT.day="";
   return `<div class="att-seg att-day"><button type="button" data-day="" aria-pressed="${!ATT.day}">النهارده</button>${P.map(([v,l])=>`<button type="button" data-day="${v}" aria-pressed="${ATT.day===v}">${l}</button>`).join("")}</div>${ATT.day?`<p class="small" style="margin:0;text-align:center;color:#B7791F"><b>⏪ بتسجل حضور يوم ${esc(P.find(x=>x[0]===ATT.day)[1])}</b></p>`:""}`}
-function attDefMeet(){const d=parse(D.today).getDay();return d===4?"جامعيين":d===5?"+25":(lsGet("gsyf_att_meet")||"جامعيين")}
+// الاجتماع بيتحدد باليوم (MORCOS 1 يناير 2027): يوم الخميس جامعيين ويوم الجمعة +25، من غير اختيار.
+// كان الخادم ساعات يسيب «جامعيين» يوم الجمعة فالحضور ميتحسبش في رسم +25. باقي الأيام الاختيار زي ما هو.
+function attFixMeet(){const d=new Date().getDay();return d===4?"جامعيين":d===5?"+25":""}
+function attDefMeet(){return attFixMeet()||lsGet("gsyf_att_meet")||"جامعيين"}
 // الحضور بالـ QR (MORCOS 23 نوفمبر): الشاشة عليها كود بيتغير كل دقيقتين، الشاب يمسحه من موبايله ويتسجل لوحده.
 // اللي معهوش موبايل أو نت: الخادم يدوّر على اسمه في «الأسامي» ويعلّم. و«بالرقم» زي الأول (وللناس الجديدة)
 function renderAtt(force){
-  if(!ATT.meet)ATT.meet=attDefMeet();
+  if(attFixMeet())ATT.meet=attFixMeet();else if(!ATT.meet)ATT.meet=attDefMeet();
   if(!ATT.mode)ATT.mode=lsGet("gsyf_att_mode")||"names";
   // التحديث في الخلفية مبيعيدش رسم الصفحة وإنت بتدوّر (كان بيمسح البحث ويهنّج) (MORCOS 27 نوفمبر)
   if(ATT.mode!=="names")ATT.day="";
@@ -4105,7 +4108,7 @@ function renderAtt(force){
   clearTimeout(ATT.qt);scStop();
   setTimeout(()=>{attQBar();attQFlush()},0);
   const EV=ATT.mode==="scan"?attEvs():[];
-  const seg=`<div class="att-seg">${["جامعيين","+25"].map(m=>`<button type="button" data-m="${m}" aria-pressed="${!ATT.ev&&ATT.meet===m}">اجتماع ${m}</button>`).join("")}${EV.map(e=>`<button type="button" data-ev="${e.row}" aria-pressed="${ATT.ev===e.row}">🎟️ ${esc(e.title)}</button>`).join("")}</div>
+  const seg=`<div class="att-seg">${(attFixMeet()?[attFixMeet()]:["جامعيين","+25"]).map(m=>`<button type="button" data-m="${m}" aria-pressed="${!ATT.ev&&ATT.meet===m}">اجتماع ${m}</button>`).join("")}${EV.map(e=>`<button type="button" data-ev="${e.row}" aria-pressed="${ATT.ev===e.row}">🎟️ ${esc(e.title)}</button>`).join("")}</div>
     <div class="att-seg att-md">${[["scan","📷 سكان"],["names","📋 الأسامي"],["qr","📱 QR"],["phone","☎️ رقم"]].map(([k,l])=>`<button type="button" data-md="${k}" aria-pressed="${ATT.mode===k}">${l}</button>`).join("")}</div>`;
   const tail=`<div id="attQb"></div><section class="panel"><div class="att-cnt" id="attCnt">…</div><div id="attList"></div></section>`;
   const bind=()=>{$("att").querySelectorAll(".att-seg button[data-m]").forEach(b=>b.onclick=()=>{ATT.meet=b.dataset.m;ATT.day="";ATT.ev=0;lsSet("gsyf_att_meet",ATT.meet);renderAtt(1)});
