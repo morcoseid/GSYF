@@ -4894,7 +4894,8 @@ load();
    التحفيز: «قريت النهاردة» + ستريك + صور اللي قروا + تأمل بلايكات + «فكّر حد» + مبادئ العادة. السيرفر: bible-module.js (bbGet/bbJoin/bbRead/...).
    للتجربة للخدام بس: BB_ALL=false */
 const BB_ALL=true;
-const BB_SUB=false;   // MORCOS 1 يناير: مفيش جروبات فرعية. كل خطة هي الجروب بتاعها (3 جروبات)
+const BB_SUB=false;
+const BB_PV="20270101c";   // نسخة ملفات الخطط: غيّرها مع أي تعديل في bible/planN.json   // MORCOS 1 يناير: مفيش جروبات فرعية. كل خطة هي الجروب بتاعها (3 جروبات)
 const BB_ON=()=>BB_ALL||!!(D&&D.level);
 const BB_BOOK={"Gen":"التكوين","Exo":"الخروج","Lev":"اللاويين","Num":"العدد","Deu":"التثنية","Jos":"يشوع","Jdg":"القضاة","Rut":"راعوث","1Sa":"صموئيل الأول","2Sa":"صموئيل الثاني","1Ki":"الملوك الأول","2Ki":"الملوك الثاني","1Ch":"أخبار الأيام الأول","2Ch":"أخبار الأيام الثاني","Ezr":"عزرا","Neh":"نحميا","Tob":"طوبيا","Jdt":"يهوديت","Est":"أستير","Job":"أيوب","Psa":"المزامير","Pro":"الأمثال","Ecc":"الجامعة","Sng":"نشيد الأنشاد","Wis":"الحكمة","Sir":"يشوع بن سيراخ","Isa":"إشعياء","Jer":"إرميا","Lam":"مراثي إرميا","Bar":"باروخ","Ezk":"حزقيال","Dan":"دانيال","Hos":"هوشع","Jol":"يوئيل","Amo":"عاموس","Oba":"عوبديا","Jon":"يونان","Mic":"ميخا","Nam":"ناحوم","Hab":"حبقوق","Zep":"صفنيا","Hag":"حجي","Zec":"زكريا","Mal":"ملاخي","1Ma":"المكابيين الأول","2Ma":"المكابيين الثاني","Mat":"متى","Mrk":"مرقس","Luk":"لوقا","Jhn":"يوحنا","Act":"أعمال الرسل","Rom":"رومية","1Co":"كورنثوس الأولى","2Co":"كورنثوس الثانية","Gal":"غلاطية","Eph":"أفسس","Php":"فيلبي","Col":"كولوسي","1Th":"تسالونيكي الأولى","2Th":"تسالونيكي الثانية","1Ti":"تيموثاوس الأولى","2Ti":"تيموثاوس الثانية","Tit":"تيطس","Phm":"فليمون","Heb":"العبرانيين","Jas":"يعقوب","1Pe":"بطرس الأولى","2Pe":"بطرس الثانية","1Jn":"يوحنا الأولى","2Jn":"يوحنا الثانية","3Jn":"يوحنا الثالثة","Jud":"يهوذا","Rev":"رؤيا يوحنا"};
 const BB_DEUT={Tob:"TOB",Jdt:"JDT",Wis:"WIS",Sir:"SIR",Bar:"BAR","1Ma":"1MA","2Ma":"2MA"};
@@ -4917,7 +4918,7 @@ const bbIdx=(s,t)=>Math.round((bbD(t)-bbD(s))/864e5);
 const bbIso=d=>d.toISOString().slice(0,10);
 const bbDay=(s,i)=>{const d=bbD(s);d.setUTCDate(d.getUTCDate()+i);return d};
 const bbToday=()=>(BB.d&&BB.d.today)||(D&&D.today)||bbIso(new Date());
-function bbPlan(k){if(!BB.pl[k])BB.pl[k]=fetch("bible/plan"+k+".json",{cache:"force-cache"}).then(r=>r.json()).then(j=>{BB.pl[k]=j;return j}).catch(e=>{delete BB.pl[k];throw e});return Promise.resolve(BB.pl[k])}
+function bbPlan(k){if(!BB.pl[k])BB.pl[k]=fetch("bible/plan"+k+".json?v="+BB_PV,{cache:"no-cache"}).then(r=>r.json()).then(j=>{BB.pl[k]=j;return j}).catch(e=>{delete BB.pl[k];throw e});return Promise.resolve(BB.pl[k])}
 const bbPl=k=>BB.pl[k]&&BB.pl[k].d?BB.pl[k]:null;
 const bbCh=r=>r?r.split(",").map(t=>{const [b,cv]=t.split("."),[c,v]=cv.split(":");return v?[b,+c,v]:[b,+c]}):[];
 function bbRow(pl,i){const x=pl.d[i];if(!x)return null;const [s,r,o]=x.split("|");return {s,ch:bbCh(r),op:bbCh(o)}}   // op = اختياري (أسبوع الآلام)
