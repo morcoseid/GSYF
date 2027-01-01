@@ -2889,7 +2889,7 @@ function meetCard(w,d,p,cls){
   // الكارت بنفس حجمه: اليوم والتاريخ يمين، والمحتوى (الأيقونة والعنوان والنقط) شمال جنبهم
   const head=`<div class="day">${WD[d.getDay()]}</div><div class="date num">${d.getDate()} ${GM[d.getMonth()]}</div><div class="nm">${esc(w.short&&w.short!==w.title?w.short:w.title)}</div>${w.time&&cls!=="pale"?`<span class="tm num">${esc(tm(w.time))}</span>`:""}`;
   const out=p.status==="برا الكنيسة"?`<div class="tp">📍 برا الكنيسة${p.place?": "+esc(p.place):""}</div>`:"";
-  const body=cls==="pale"?`<div class="tp"><span class="cx">ملغي</span></div>`:off?`<div class="tp">مفيش اجتماع الأسبوع ده</div>`:has?"":out;
+  const body=cls==="pale"?`<div class="tp"><span class="cx">ملغي</span></div>`:off?`<div class="tp">${p.notes&&p.notes.length>8?esc(p.notes):"مفيش اجتماع الأسبوع ده"}</div>`:has?"":out;
   return `<article class="y-meet${off?" off":""}${cls?" "+cls:""}${has?" has":""}"><svg class="ico" viewBox="0 0 320 250" aria-hidden="true"><use href="#wing"/></svg>${has?`<div class="mh">${head}</div><div class="mc2"><div class="mtr">${p.icon?`<span class="mi">${esc(p.icon)}</span>`:""}<b class="mtt">${esc(p.topic)}</b></div>${tz.length?`<ul class="tz">${tz.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${out}</div>`:head+body}</article>`}
 // مين يكتب لأنهي اجتماع: الأمين لكل الاجتماعات، والخادم للاجتماع اللي في مجموعته بس
 function mcCan(w){if(!D||!D.level)return false;if(D.level===2)return true;const g=D.me&&D.me.group;if(!g||g===OTHER)return false;
