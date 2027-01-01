@@ -4938,7 +4938,7 @@ function bbLoad(force){
   if(BB.busy||(!force&&BB.d&&Date.now()-BB.at<60000)){bbRenderAll();return}
   BB.busy=true;
   callApi("bbGet",{tok:YT()},r=>{BB.busy=false;BB.d=r;BB.at=Date.now();BB.err="";if(r.me)bbPlan(r.me.plan).then(bbRenderAll,bbRenderAll);bbRenderAll()},
-    m=>{BB.busy=false;BB.err=m;bbRenderAll()});
+    m=>{BB.busy=false;BB.err=m;BB.errAt=Date.now();bbRenderAll()});
 }
 function bbAct(a,p,btn,okMsg){
   if(btn){btn.disabled=true;btn.classList.add("busy")}
@@ -4953,7 +4953,7 @@ function bbWeek(me,len){   // آخر 7 أيام: نقطة لكل يوم
 function bbStats(me){return `<div class="bb-stats"><span><b>🔥 ${me.streak}</b><small>يوم ورا بعض</small></span><span><b>🏆 ${me.best}</b><small>أطول ستريك</small></span><span><b>📖 ${me.total}</b><small>يوم قريته</small></span></div>`}
 function bbMini(box){const full=box.id==="bbMe";   // الكارت الصغير في الصفحة الرئيسية والبروفايل
   if(!BB_ON()||!(YT()||(D&&D.level))){box.innerHTML="";return}
-  if(!BB.d){box.innerHTML="";if(!BB.busy)bbLoad();return}
+  if(!BB.d){box.innerHTML="";if(!BB.busy&&(!BB.err||Date.now()-(BB.errAt||0)>120000))bbLoad();return}   // لو فيه خطأ: متعيدش كل ثانية (كانت بتضرب السيرفر كل 2 ثانية)
   const me=BB.d.me;
   if(bbInv()&&!(BB.d.groups||[]).some(g=>g.mine&&g.id===bbInv())){box.innerHTML=`<a class="bb-tip" href="#bible"><span>📩</span><span><b>اتدعيت لجروب قراية</b><small>دوس علشان تنضم</small></span><em>←</em></a>`;return}
   if(!me){box.innerHTML=`<a class="bb-tip" href="#bible"><span>📖</span><span><b>اقرا الكتاب المقدس كله معانا</b><small>3 خطط بدأت 1 يناير · اختار اللي يناسبك</small></span><em>←</em></a>`;return}
