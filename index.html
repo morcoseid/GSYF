@@ -4488,7 +4488,7 @@ function renderPlan(){
 /* ===== ملاك الكريسماس + صندوق الرسايل الحلوة (MORCOS 15 ديسمبر 2026) =====
    كارت واحد في الرئيسية: اللعبة (أنا معاكم ← القرعة ← رسايل لملاكك ← الكشف) + صندوق رسايلك (لينك تنزله ستوري، شموع حوالين المذود، بيتفتح ليلة العيد)
    الأمان: مفيش أرقام ولا بيانات لحد، اللي يكتب لازم يكون داخل بحسابه، والأمناء بس يشوفوا القرعة ومين كتب. */
-const XM_ALL=true; // MORCOS 17 ديسمبر: «شغل اللعبة للكل» (الحفلة الجمعة ٨ يناير).   // MORCOS 15 ديسمبر بالليل: «افتح اللعبة للخدام فقط كتجربة». true = للشباب كمان (والسيرفر: XM_ALL=1)
+const XM_ALL=true; // MORCOS 17 ديسمبر: «شغل اللعبة للكل» (الحفلة الجمعة ١٥ يناير، MORCOS 1 يناير).   // MORCOS 15 ديسمبر بالليل: «افتح اللعبة للخدام فقط كتجربة». true = للشباب كمان (والسيرفر: XM_ALL=1)
 const XM_ON=()=>XM_ALL||!!(D&&D.level);
 const XM={d:null,at:0,busy:false,err:"",box:null,boxAt:"",open:{}};
 let XM_BOX="";const xmBoxId=()=>XM_BOX;   // لينك صندوق حد: بيظهر بس وإنت فاتح اللينك ده دلوقتي. أي فتح تاني للموقع = الرئيسية بتاعتك (MORCOS 16 ديسمبر: home is home)
@@ -4550,35 +4550,32 @@ function xmHtml(){
   }
   if(!d){return h?`<section class="xm-card"><h2 class="xm-h">🎄 ملاك الكريسماس</h2>${h}</section>`:(XM.err&&me?`<section class="xm-card"><p class="err small">${esc(XM.err)}</p></section>`:"")}
   if(d.phase==="off"&&!d.admin)return h?`<section class="xm-card">${h}</section>`:"";
-  // ٢) اللعبة
+  // ٢) اللعبة (MORCOS 1 يناير: أقصر وأهدى)
   let g="";
-  const shareJoin=`<button type="button" class="primary xm-wj">📲 ابعت اللعبة لصحابك</button>`;
-  if(d.paused&&d.phase!=="off"&&!d.target){   // MORCOS 16 ديسمبر: موقفينها لحد ما نحدد ميعاد الحفلة
-    g=`<p>⏸️ لعبة الملاك <b>متوقفة شوية</b> لحد ما نحدد ميعاد الحفلة.</p><p class="muted small">صندوق رسايلك تحت شغال عادي 🕯️</p>`;
+  const gift=`<p class="small muted">🎁 هدية لحد ٥٠ جنيه في الحفلة</p>`;
+  if(d.paused&&d.phase!=="off"&&!d.target){
+    g=`<p>⏸️ لعبة الملاك متوقفة شوية.</p>`;
   }else if(d.phase!=="off"&&!d.joined){
-    g=d.closed?`<p class="muted">الاشتراك في اللعبة اتقفل. افتح صندوق رسايلك تحت وخلّي صحابك يكتبولك 🕯️</p>`
-      :`<p>اشترك، ويطلعلك <b>حد عشوائي</b> من المشتركين تبقى <b>ملاكه السري</b>. تعرف اسمه بس، وتبعتله رسايل حلوة من غير ما يعرفك، وفي الحفلة نكشف «مين ملاكي؟» ✨</p><p class="small muted">🎁 ${esc(d.gift)}</p><button type="button" class="primary xm-join" data-on="1">✋ أنا معاكم</button><p class="muted small">${d.count} مشترك لحد دلوقتي · الاشتراك مفتوح لحد الأحد ٣ يناير</p>`;
+    if(!d.closed)g=`<p>اشترك ويطلعلك حد عشوائي، تبقى <b>ملاكه السري</b> 👼</p><button type="button" class="primary xm-join" data-on="1">✋ أنا معاكم</button><p class="small muted">🎁 هدية لحد ٥٠ جنيه · الاشتراك لحد ١٠ يناير · ${d.count} مشترك</p>`;
   }else if(d.phase!=="off"&&d.wait){
-    g=`<p class="xm-big">⏳ إنت معانا!</p><p>مستنيين كام حد كمان يشتركوا علشان يطلعلك حد عشوائي. ابعت اللعبة لصحابك، وأول ما يشتركوا هيطلعلك حد على طول 👼</p>${shareJoin}<p class="muted small">${d.count} مشترك لحد دلوقتي</p><button type="button" class="link xm-join" data-on="">انسحب</button>`;
+    g=`<p>⏳ إنت معانا! مستنيين حد يشترك ويطلعلك حد.</p><div class="btns"><button type="button" class="xm-wj">📲 ابعت اللعبة لصحابك</button><button type="button" class="link xm-join" data-on="">انسحب</button></div>`;
   }else if(d.phase!=="off"&&d.target){
+    const inb=(d.inbox||[]).length,th=(d.thanksIn||[]).length;
     g=`${d.phase==="reveal"&&d.angel?`<div class="xm-rev">✨ ملاكك كان: <b>${esc(d.angel)}</b></div>`:""}
-      <p class="xm-big">👼 إنت ملاك لـ: <b>${esc(d.target)}</b></p><p class="small muted">🎁 ${esc(d.gift)}</p>
-      ${d.phase==="play"?`<details class="xm-dt"><summary>ابعتله رسالة حلوة${d.sent&&d.sent.length?` (بعت ${d.sent.length})`:""}</summary>${xmChips("target",d)}</details>`:""}
-      ${d.inbox&&d.inbox.length?`<h4 class="xm-h4">💛 من ملاكك</h4>${xmMsgList(d.inbox,1)}`:d.phase==="play"?`<p class="muted small">لسه ملاكك مبعتلكش. استنى 👀</p>`:""}
-      ${d.phase==="play"&&d.inbox&&d.inbox.length?`<details class="xm-dt"><summary>ردّ على ملاكك</summary>${xmChips("angel",d)}</details>`:""}
-      ${d.thanksIn&&d.thanksIn.length?`<h4 class="xm-h4">🥹 اللي بتفرّحه ردّ عليك</h4>${xmMsgList(d.thanksIn)}`:""}
-      ${d.closed||d.phase!=="play"?"":shareJoin}`;
+      <p class="xm-big">👼 إنت ملاك لـ <b>${esc(d.target)}</b></p>${gift}
+      ${d.phase==="play"?`<details class="xm-dt"><summary>💌 ابعتله رسالة${d.sent&&d.sent.length?` (بعت ${d.sent.length})`:""}</summary>${xmChips("target",d)}</details>`:""}
+      ${inb?`<details class="xm-dt"><summary>💛 من ملاكك (${inb})</summary>${xmMsgList(d.inbox,1)}${d.phase==="play"?`<p class="small muted xm-step">ردّ عليه:</p>${xmChips("angel",d)}`:""}</details>`:""}
+      ${th?`<details class="xm-dt"><summary>🥹 ردّ عليك (${th})</summary>${xmMsgList(d.thanksIn)}</details>`:""}`;
   }
-  // ٣) صندوقي
+  // ٣) صندوقي (مقفول لحد ما يفتحه)
   const b=d.box;let bx="";
   if(d.phase!=="off"){
-    if(!b||!b.on)bx=`<p>افتح <b>صندوق رسايلك</b>، وابعت اللينك لصحابك أو نزّله ستوري. كل رسالة بتنوّر شمعة حوالين المذود 🕯️ وبتتفتح ليلة العيد.</p><button type="button" class="primary xm-box" data-on="1">🕯️ افتح صندوقي</button>`;
+    if(!b||!b.on)bx=`<p class="small">صندوق رسايلك: صحابك يكتبولك وكل رسالة تنوّر شمعة 🕯️</p><button type="button" class="xm-box" data-on="1">🕯️ افتح صندوقي</button>`;
     else{const cd=b.open?"":xmCount(b.opensAt),all=b.n+(d.inbox?d.inbox.length:0);
-      bx=`${xmScene(all,b.pray,b.open)}
-      <p class="xm-big">🕯️ ${all} شمعة${b.pray?` · 🙏 ${b.pray} بيصلّولك`:""}</p>
-      ${b.open?(b.msgs.length?xmMsgList(b.msgs):`<p class="muted small">لسه مفيش رسايل.</p>`):`<p class="muted small">الرسايل بتتفتح ليلة العيد${cd?` (فاضل ${cd})`:""}. لحد كده بتشوف العدد بس 🤫</p>`}
+      bx=`<details class="xm-dt"><summary>🕯️ صندوقي: ${all} شمعة${b.pray?` · 🙏 ${b.pray}`:""}</summary>${xmScene(all,b.pray,b.open)}
+      ${b.open?(b.msgs.length?xmMsgList(b.msgs):`<p class="muted small">لسه مفيش رسايل.</p>`):`<p class="muted small">الرسايل بتتفتح ليلة العيد${cd?` (فاضل ${cd})`:""} 🤫</p>`}
       <div class="btns"><button type="button" class="primary xm-wa">ابعت اللينك واتساب</button><button type="button" class="xm-cp">انسخ اللينك</button></div>
-      <button type="button" class="link xm-box" data-on="">اقفل صندوقي</button>`}
+      <button type="button" class="link xm-box" data-on="">اقفل صندوقي</button></details>`}
   }
   // ٤) الأمناء
   let ad="";const A=d.admin;
@@ -4586,7 +4583,7 @@ function xmHtml(){
     const rep=A.msgs.filter(m=>m.rep);
     ad=`<details class="xm-adm"><summary>🛡️ إدارة اللعبة (الأمناء بس) · ${A.paused?"⏸️ متوقفة":ph[d.phase]||d.phase}</summary>
       <p class="small">${A.players.length} مشترك · ${A.boxes} صندوق · ${A.total} رسالة · ${A.pray} صلاة${rep.length?` · <b class="err">${rep.length} بلاغ</b>`:""}</p>
-      <p class="small muted">${A.paused?"⏸️ لعبة الملاك متوقفة لحد ما يتحدد ميعاد الحفلة. المشتركين والرسايل محفوظين، والصندوق شغال.":"القرعة بتحصل لوحدها أول ما حد يشترك. الاشتراك بيتقفل لوحده الأحد ٣ يناير، والحفلة الجمعة ٨ يناير."}</p>
+      <p class="small muted">${A.paused?"⏸️ لعبة الملاك متوقفة لحد ما يتحدد ميعاد الحفلة. المشتركين والرسايل محفوظين، والصندوق شغال.":"القرعة بتحصل لوحدها أول ما حد يشترك. الاشتراك بيتقفل لوحده الأحد ١٠ يناير، والحفلة الجمعة ١٥ يناير."}</p>
       <div class="btns">${A.paused?`<button type="button" class="xm-pz" data-on="">▶️ رجّع لعبة الملاك</button>`:`<button type="button" class="xm-pz" data-on="1">⏸️ وقّف لعبة الملاك</button>`}
       ${!A.paused&&!A.closed&&d.phase==="play"?`<button type="button" class="xm-ph" data-ph="close">🔒 اقفل الاشتراك دلوقتي</button>`:""}
       ${!A.paused&&d.phase==="play"?`<button type="button" class="xm-ph" data-ph="reveal">✨ اكشف «مين ملاكي؟»</button>`:""}
@@ -4599,7 +4596,7 @@ function xmHtml(){
       ${A.players.length?`<details><summary>القرعة (سرية)</summary><ul class="small">${A.players.map(p=>`<li>${esc(p.n)} ← ${p.to?"ملاك لـ "+esc(p.to):"⏳ مستني"}</li>`).join("")}</ul></details>`:`<p class="small muted">لسه محدش اشترك</p>`}
       <details${rep.length?" open":""}><summary>الرسايل (${A.total})</summary><ul class="xm-al small">${rep.concat(A.msgs.filter(m=>!m.rep)).map(m=>`<li${m.rep?' class="rep"':""}><span>${m.rep?"🚩 ":""}${esc(m.from)} ← ${esc(m.to)}: ${esc(m.t)}</span><button type="button" class="link xm-del" data-id="${esc(m.id)}">امسح</button></li>`).join("")}</ul></details>
     </details>`}
-  return `<section class="xm-card" id="xmas"><h2 class="xm-h">🎄 ملاك الكريسماس</h2><p class="xm-party">🎉 حفلة العيد <b>الجمعة ٨ يناير</b> · فيها نكشف «مين ملاكي؟» ونسلّم الهدايا 🎁</p>${h}${g?`<div class="xm-sec">${g}</div>`:""}${bx?`<div class="xm-sec"><h3>🕯️ صندوق رسايلي الحلوة</h3>${bx}</div>`:""}${ad}</section>`;
+  return `<section class="xm-card" id="xmas"><h2 class="xm-h">🎄 ملاك الكريسماس</h2><p class="xm-party">🎉 الحفلة <b>الجمعة ١٥ يناير</b></p>${h}${g?`<div class="xm-sec">${g}</div>`:""}${bx?`<div class="xm-sec">${bx}</div>`:""}${ad}</section>`;
 }
 function xmRender(){
   const box=$("xmHome");if(!box)return;
