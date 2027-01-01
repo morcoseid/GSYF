@@ -311,6 +311,7 @@ body.youth #staff{text-align:center}
 .pin-w{position:relative}.pin-w input{padding-left:52px!important}.pin-eye{position:absolute;left:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:1.1rem;padding:6px 8px;cursor:pointer;color:var(--muted)}
 .yl-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0}.yl-links a{font-weight:600}
 .fld input.big-pin{font-size:1.4rem;letter-spacing:.5em;text-align:center}
+.me-btn{right:calc(68px + env(safe-area-inset-right,0px))!important}
 .me-btn img,.me-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.me-btn{overflow:hidden;padding:0}
 .me-av{position:relative;border:0;padding:0;cursor:default}.me-pick{cursor:pointer}
 .me-cam{position:absolute;bottom:-2px;left:-2px;width:24px;height:24px;border-radius:50%;background:var(--surface);border:1px solid var(--line);font-size:.75rem;font-style:normal;display:flex;align-items:center;justify-content:center}
@@ -877,6 +878,30 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .bb-gr{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}.bb-gr>div{flex:1;min-width:0}.bb-gr b{display:block}.bb-gr small{color:var(--muted)}.bb-gi{font-size:1.5rem}
 .bb-gnew summary{cursor:pointer;color:var(--gold);font-weight:bold;padding-top:6px}
 .bb-gf{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bb-gf input{flex:1 1 160px;min-width:0;font:inherit;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg)}.bb-gf select{font:inherit;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg)}
+/* ===== القائمة الجانبية (MORCOS 1 يناير 2027): بدل التابات اللي فوق، زرار ☰ أو سحبة من اليمين ===== */
+nav.views{display:none!important}
+body:not(.home-on) .wrap{padding-top:64px!important}
+#menuBtn{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:60;width:46px;height:46px;border-radius:14px;border:0;background:#3a0c10d9;backdrop-filter:blur(6px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;box-shadow:0 2px 10px #0003;padding:0}
+#menuBtn i{display:block;width:21px;height:3px;border-radius:2px;background:#f3d68b}
+#menuBtn em{position:absolute;top:-4px;left:-4px;min-width:20px;height:20px;border-radius:10px;background:#c0392b;color:#fff;font:700 12px/20px system-ui;font-style:normal;text-align:center;padding:0 5px}
+#dback{position:fixed;inset:0;background:#0008;z-index:70;opacity:0;pointer-events:none;transition:opacity .2s}
+#drawer{position:fixed;top:0;bottom:0;right:0;width:min(320px,86vw);z-index:71;background:#f7f1e8;transform:translateX(105%);transition:transform .22s ease;overflow-y:auto;box-shadow:-8px 0 24px #0004;display:flex;flex-direction:column}
+body.dr-open #drawer{transform:none}body.dr-open #dback{opacity:1;pointer-events:auto}
+.dr-h{background:linear-gradient(160deg,#8a1c22,#3a0c10);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 14px 16px;border-radius:0 0 0 26px}
+.dr-t{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#f3d68b;font:700 1.15rem var(--display,serif);letter-spacing:.5px}
+.dr-x{background:#ffffff1f;border:0;color:#fff;width:38px;height:38px;border-radius:12px;font-size:1.1rem;cursor:pointer}
+.dr-acc{display:flex;align-items:center;gap:12px;background:#ffffff1c;border-radius:16px;padding:10px 12px;color:#fff;text-decoration:none}
+.dr-av{width:46px;height:46px;border-radius:50%;background:#f3d68b center/cover;color:#6d1a2b;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;flex:none}
+.dr-acc b{display:block;font-size:1.05rem}.dr-acc small{color:#f3d68bcc;font-size:.8rem}
+.dr-s{font-size:.8rem;color:#8a7a70;padding:14px 18px 2px}
+.dr-i{display:flex;align-items:center;gap:12px;margin:6px 12px;background:#fff;border-radius:16px;padding:8px 12px;font-weight:700;font-size:1rem;color:#2a1a14;text-decoration:none;box-shadow:0 1px 3px #0001}
+.dr-i .ic{width:38px;height:38px;border-radius:12px;background:#f3e6c9;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex:none}
+.dr-i.sv .ic{background:#6d1a2b;color:#f3d68b}
+.dr-i[aria-current="page"]{outline:2px solid #c9a14a}
+.dr-i em{margin-right:auto;font-style:normal;background:#8a1c22;color:#fff;border-radius:12px;font-size:.75rem;padding:1px 9px}
+.dr-f{margin-top:auto;padding:16px;display:flex;gap:10px;justify-content:center}
+.dr-f a{font-size:.85rem;color:#6d1a2b}
+@media print{#menuBtn,#drawer,#dback{display:none!important}}
 </style>
 </head>
 <body>
@@ -910,6 +935,7 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
   </div>
 </section>
 
+<button type="button" id="menuBtn" aria-label="القائمة" aria-controls="drawer" aria-expanded="false"><i></i><i></i><i></i></button><div id="dback"></div><aside id="drawer" aria-label="القائمة" aria-hidden="true"></aside>
 <a id="meBtn" class="me-btn" href="#me" hidden aria-label="بروفايلي"></a>
 <button type="button" id="bell" class="bell" hidden aria-label="الإشعارات">🔔<i id="bellN" hidden></i></button>
 <div id="bellPanel" class="bell-p" hidden></div>
@@ -1748,7 +1774,8 @@ const regOk=()=>!!lsGet("gsyf_reg")&&lsGet("gsyf_reg_st")==="مقبول";
 const YT=()=>lsGet("gsyf_ytok")||"";
 function ySave(r){if(r.phone)lsSet("gsyf_lastph",r.phone);if(r.email)lsSet("gsyf_reg",r.email);if(r.status!==undefined)lsSet("gsyf_reg_st",r.status||"");if(r.tok)lsSet("gsyf_ytok",r.tok);if(r.name)lsSet("gsyf_yname",r.nick||r.name);if(r.nick!==undefined)lsSet("gsyf_ynick",r.nick||"");if(r.gender!==undefined)lsSet("gsyf_ygender",r.gender||"");meBtn()}
 function yOut(){["gsyf_reg","gsyf_reg_st","gsyf_ytok","gsyf_yname","gsyf_ynick","gsyf_ygender","gsyf_yphoto","gsyf_srv"].forEach(k=>lsSet(k,""));setMyBk([]);meBtn()}
-function meBtn(){const b=$("meBtn");if(!b)return;const n=(D&&D.me&&(D.me.nick||D.me.name))||lsGet("gsyf_yname")||"";b.hidden=!!(D&&D.level);const inn=!YT()&&!n;b.classList.toggle("me-in",inn);b.href=inn?"#in":"#me";b.setAttribute("aria-label",inn?"دخول":"بروفايلي");const ph=YT()&&lsGet("gsyf_yphoto");if(ph)b.innerHTML=`<img src="${ph}" alt="">`;else b.textContent=inn?"دخول":n?n.trim()[0]:"👤"}
+function meBtn(){const b=$("meBtn");if(!b)return;const n=(D&&D.me&&(D.me.nick||D.me.name))||lsGet("gsyf_yname")||"";const inn=!YT()&&!n;b.hidden=!!(D&&D.level)||!inn;   // القائمة الجانبية فيها الحساب: الزرار المدوّر بقى «دخول» للي مش داخل بس
+  b.classList.toggle("me-in",inn);b.href=inn?"#in":"#me";b.setAttribute("aria-label",inn?"دخول":"بروفايلي");const ph=YT()&&lsGet("gsyf_yphoto");if(ph)b.innerHTML=`<img src="${ph}" alt="">`;else b.textContent=inn?"دخول":n?n.trim()[0]:"👤"}
 const PIN_CK={pin:v=>/^\d{4}$/.test(toEn(v))?"":"الرقم السري لازم 4 أرقام",pin2:(v,f)=>toEn(v)===toEn(f.elements.pin.value)?"":"الرقمين مش زي بعض"};
 // دخول واحد للكل: الخادم اللي الأمين فتح له بيدخل على صفحة الخدام، والشاب على البروفايل بتاعه
 // (MORCOS 8 ديسمبر: «الناس بتخرج ومتعرفش تدخل تاني»): الموبايل محفوظ على طول، الرقم السري بيبان بدوسة، ونسيت الرقم بيتغير من نفس المكان
@@ -3832,6 +3859,7 @@ function renderGuide(){
 }
 
 function renderNav(cur){
+  drPaint(cur==="home"&&D.level?"home":location.hash.slice(1)||cur);
   if(!D.level){$("views").hidden=true;return}$("views").hidden=false;
   // الخادم: 3 تابات بس. الأمين: تاب رابع "الإدارة" جواه الطلبات والخدام والتقييمات وخطة السنة والبرامج
   const nw=(D.regs||[]).filter(r=>r.status==="مستني"||r.forgot).length,nu=(D.users||[]).filter(u=>u.status==="مستني").length,lead=D.level===2,n=(can("regs")?nw:0)+(lead?nu:0);
@@ -3840,6 +3868,56 @@ function renderNav(cur){
   const items=tripsOnly()?[["trips","إدارة الرحلات"+(rq?` (${rq})`:"")],["me","بروفايلي"]]:[...(AB()?[["abouna","الأرقام"]]:[]),["follow","شغلي"],...(lead?[["admin","الإدارة"+(n?` (${n})`:"")]]:bkSee()?[["trips","الرحلات"+(rq?` (${rq})`:"")]]:[]),["home","الشباب"],...(AB()?[]:[["me","بروفايلي"]])];   // أبونا: 4 تابات بس (البروفايل من الزرار المدوّر فوق)
   $("views").innerHTML=items.map(([h,l])=>`<a href="#${h}" ${h===c?'aria-current="page"':""}>${esc(l)}</a>`).join("");
 }
+
+// ===== القائمة الجانبية: كل واحد يشوف حاجاته بس (MORCOS 1 يناير 2027) =====
+function drItems(){
+  const it=[],sv=[];
+  if(!D){return {sv,it}}
+  if(D.level){
+    const nw=(D.regs||[]).filter(r=>r.status==="مستني"||r.forgot).length,nu=(D.users||[]).filter(u=>u.status==="مستني").length,lead=D.level===2,n=(can("regs")?nw:0)+(lead?nu:0);
+    const rq=bkEdit()?tripReqs().length:0;
+    if(tripsOnly()){sv.push(["trips","🚌","إدارة الرحلات",rq])}
+    else{
+      if(AB())sv.push(["abouna","📊","الخدمة بالأرقام"]);
+      sv.push(["follow","📌","شغلي (المطلوب مني)"]);
+      if(!AB())sv.push(["att","✅","الحضور والغياب"]);
+      if(sysCan())sv.push(["sys","🎛️","غرفة التشغيل"]);
+      sv.push(["plan","🗓","جدول التشغيل"]);
+      if(lead)sv.push(["admin","🗂","الإدارة",n]);else if(can("regs")&&nw)sv.push(["approve","📝","طلبات التسجيل",nw]);
+      if(!lead&&bkSee())sv.push(["trips","🚌","الرحلات",rq]);
+      if(evalCan())sv.push(["eval","⭐","تقييم الخدام"]);
+      if(finCan())sv.push(["money","💰","الماليات"]);
+      sv.push(["home","🏠","صفحة الشباب"]);
+    }
+  }else it.push(["home","🏠","الرئيسية"]);
+  it.push(["bible","📖","قراية الكتاب المقدس"]);
+  if(D.level){if(!AB())it.push(["me","👤","بروفايلي"]);if(!tripsOnly())it.push(["guide","❓","إزاي أستخدم الموقع"])}
+  else if(YT())it.push(["me","🔳","بروفايلي وكود الحضور"]);
+  else it.push(["in","🔑","دخول / تسجيل"]);
+  return {sv,it};
+}
+function drPaint(cur){
+  const dr=$("drawer"),mb=$("menuBtn");if(!dr||!mb)return;
+  const {sv,it}=drItems(),badge=sv.reduce((a,x)=>a+(x[3]||0),0);
+  mb.querySelector("em")&&mb.querySelector("em").remove();if(badge)mb.insertAdjacentHTML("beforeend",`<em>${badge}</em>`);
+  const nm=(D&&D.me&&(D.me.nick||D.me.name))||lsGet("gsyf_yname")||"",ph=YT()&&lsGet("gsyf_yphoto");
+  const sub=D&&D.level?(D.me?[D.me.role,D.me.group].filter(Boolean).join(" · "):"خادم"):YT()||nm?"حسابي · بياناتي":"ادخل أو سجّل";
+  const row=([h,ic,l,b])=>`<a class="dr-i${sv.some(x=>x[0]===h)?" sv":""}" href="#${h}"${h===cur?' aria-current="page"':""}><span class="ic">${ic}</span>${esc(l)}${b?`<em>${b}</em>`:""}</a>`;
+  dr.innerHTML=`<div class="dr-h"><div class="dr-t"><span>G.S.Y. FAMILY</span><button type="button" class="dr-x" aria-label="اقفل">✕</button></div>
+    <a class="dr-acc" href="${AB()?"#abouna":YT()||(D&&D.level)?"#me":"#in"}"><span class="dr-av"${ph?` style="background-image:url('${ph}')"`:""}>${ph?"":esc([...(nm||"👤").trim()][0])}</span><span><b>${esc(nm?nm.trim().split(/\s+/).slice(0,2).join(" "):"أهلاً بيك")}</b><small>${esc(sub)}</small></span></a></div>
+    ${sv.length?`<div class="dr-s">خدمتي</div>${sv.map(row).join("")}`:""}
+    <div class="dr-s">${sv.length?"حاجاتي":"كل الأقسام"}</div>${it.map(row).join("")}
+    <div class="dr-f"><a href="https://www.facebook.com/GSYFmly" target="_blank" rel="noopener">فيسبوك</a><a href="https://www.instagram.com/gsyfamliy" target="_blank" rel="noopener">إنستجرام</a><a href="https://wa.me/201200690490" target="_blank" rel="noopener">واتساب</a></div>`;
+  dr.querySelector(".dr-x").onclick=drClose;dr.querySelectorAll("a[href^='#']").forEach(a=>a.addEventListener("click",()=>setTimeout(drClose,10)));
+}
+function drOpen(){document.body.classList.add("dr-open");$("menuBtn").setAttribute("aria-expanded","true");$("drawer").setAttribute("aria-hidden","false")}
+function drClose(){document.body.classList.remove("dr-open");const m=$("menuBtn");if(m)m.setAttribute("aria-expanded","false");const d=$("drawer");if(d)d.setAttribute("aria-hidden","true")}
+(function(){const mb=$("menuBtn");if(!mb)return;mb.onclick=()=>document.body.classList.contains("dr-open")?drClose():drOpen();$("dback").onclick=drClose;
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")drClose()});
+  let sx=null,sy=0,from=0;   // سحبة من طرف الشاشة اليمين تفتح، وسحبة لليمين على القائمة تقفل
+  document.addEventListener("touchstart",e=>{const t=e.touches[0];const open=document.body.classList.contains("dr-open");if(!open&&t.clientX>innerWidth-24){sx=t.clientX;sy=t.clientY;from=0}else if(open){sx=t.clientX;sy=t.clientY;from=1}else sx=null},{passive:true});
+  document.addEventListener("touchend",e=>{if(sx===null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(dy<60){if(!from&&dx<-50)drOpen();else if(from&&dx>60)drClose()}sx=null},{passive:true});
+})();
 // ===== 🎛️ غرفة التشغيل (MORCOS 31 ديسمبر: «الخدمة كلها تدار من خلال الأبلكيشن»): كل شغلانة كارت (صاحبها، ميعادها، حالتها)
 // تشغيل = الشغل الثابت بينزل لصاحبه لوحده · تطوير = فكرة ← موافقة ← تجربة ← تقييم ← تشغيل · المتأخر يطلع لأمين الخدمة، والواقف بس لمرقس
 // مفيش رسايل ولا تذكيرات للناس من هنا (MORCOS)، ومفيش مبالغ فلوس (الفلوس في الماليات بس)
@@ -4663,7 +4741,7 @@ function route(){
   $("year").hidden=!!(m||mt||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isW||isG||isAb||isE||isMo||isSy||isB);$("bible").hidden=!isB;$("sys").hidden=!isSy;$("eval").hidden=!isE;$("money").hidden=!isMo;$("abouna").hidden=!isAb;$("week").hidden=!isW;$("guide").hidden=!isG;$("trips").hidden=!isTr;$("plan").hidden=!isP;$("admin").hidden=!isA;$("att").hidden=!isAt;$("me").hidden=!isMe;$("ratings").hidden=!isR;$("approve").hidden=!isAp;$("month").hidden=!m;$("back").hidden=!m;$("meet").hidden=!mt;
   $("khadem").hidden=!isK;$("team").hidden=!isT;$("staff").hidden=!!D.level||isK||isMe||!!YT();   // اللي داخل بحسابه مش محتاج الفورم ده (الخادم بيدخل من نفس «دخول» فوق)
   $("home").hidden=!isHome;$("follow").hidden=!isFollow;document.body.classList.toggle("fpage",isFollow&&!!D.me);
-  document.body.classList.toggle("youth",isHome||((isMe||isK||isB)&&!D.level));document.body.classList.toggle("mem",!!D.level||regOk());$("hero").hidden=!isHome;
+  document.body.classList.toggle("youth",isHome||((isMe||isK||isB)&&!D.level));document.body.classList.toggle("mem",!!D.level||regOk());$("hero").hidden=!isHome;document.body.classList.toggle("home-on",isHome);
   $("pdfBtn").hidden=!!D.preview||isB||isSy||isMo||isE||isHome||isFollow||isAp||isK||isT||isR||isMe||isA||isAt||isP||isTr||isG||isAb;
   const w=mt&&D.weekly[+mt[1]-1];
   $("title").textContent=isB?"قراية الكتاب المقدس":isSy?"غرفة التشغيل":isMo?"ماليات الخدمة":isE?"تقييم أداء الخدام":m?"تفاصيل الشهر":w?w.title:isHome?"خدمة الشباب":isTr?"إدارة الرحلات":isFollow?"شغلي":isA?"الإدارة":isAp?"طلبات التسجيل":isK?"أنا خادم":isT?"الخدام":isR?"التقييمات":isMe?"بروفايلي":isAt?"الغياب":isP?"جدول التشغيل":isW?"تقرير الأسبوع":isG?"دليل الخادم":isAb?"الخدمة بالأرقام":"خطة السنة";
