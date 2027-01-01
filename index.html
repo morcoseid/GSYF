@@ -21,7 +21,14 @@
    والتقويم (أكبر جزء ومبيتغيرش) بيتحفظ على الموبايل وبيتجدد مرة كل يوم بس */
 window.GSYF_API="https://script.google.com/macros/s/AKfycbxIUqWldwsg62dQ9WzmNdkbJCPXYyj6XLdQXB615QJ048366UsdQpCrnQYZzmp_QnpZ/exec";
 try{var k=window.VIEW_KEY||localStorage.getItem("gsyf_key")||"",c=JSON.parse(localStorage.getItem("gsyf_cal")||"null"),nc=c&&c.cal&&Date.now()-c.t<864e5?"1":"";
-window.EARLY={k:k,nc:nc,p:fetch(window.GSYF_API+"?"+new URLSearchParams({api:"data",k:k,nc:nc})).then(function(r){return r.json()})};window.EARLY.p.catch(function(){})}catch(e){}})();</script>
+var gas=function(){return fetch(window.GSYF_API+"?"+new URLSearchParams({api:"data",k:k,nc:nc})).then(function(r){return r.json()})};
+/* سوبابيز (1 يناير 2027): البيانات العامة نسخة جاهزة بتتحدث كل 5 دقايق. أسرع بكتير من جوجل. لو مش موجودة أو قديمة (أكتر من 12 دقيقة) أو اتأخرت، نرجع لجوجل */
+var SB="https://jhblxkygqllduicdnjbf.supabase.co",SBK="sb_publishable_v-NzsF82RfBGJzg-WxOPsg_Jsx76cql";
+var sb=function(){var ac=typeof AbortController!=="undefined"?new AbortController():null,tm=setTimeout(function(){ac&&ac.abort()},2500);
+  return fetch(SB+"/rest/v1/cache?k=eq.data&select=v,at",{headers:{apikey:SBK,Authorization:"Bearer "+SBK},signal:ac&&ac.signal}).then(function(r){clearTimeout(tm);return r.ok?r.json():[]})
+  .then(function(a){var x=a&&a[0];if(x&&x.v&&x.v.events&&Date.now()-Date.parse(x.at)<72e4){x.v._sb=1;return x.v}return gas()},function(){clearTimeout(tm);return gas()})};
+window.EARLY={k:k,nc:nc,p:!k&&nc==="1"&&!/[?&]nosb=1/.test(location.search)?sb():gas()};window.EARLY.p.catch(function(){})}catch(e){}})();</script>
+<link rel="preconnect" href="https://jhblxkygqllduicdnjbf.supabase.co" crossorigin>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
