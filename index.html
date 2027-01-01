@@ -816,6 +816,11 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .bb-fr{display:flex;gap:8px;font-size:.88rem;padding:3px 6px;border-radius:8px;align-items:baseline}.bb-fr.sea{background:color-mix(in srgb,var(--c) 18%,transparent)}
 .bb-fd{flex:0 0 74px;color:var(--muted);font-size:.8rem}
 .bb-chs{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.bb-tour{text-align:center;padding:22px 18px}.bb-tour h3{justify-content:center;font-size:1.35rem;margin:4px 0}.bb-tour p{margin:0 0 10px;color:var(--muted);line-height:1.7}
+.bb-tic{font-size:3.4rem;line-height:1.2}.bb-tour ul{list-style:none;padding:0;margin:8px 0 14px;display:flex;flex-direction:column;gap:8px;text-align:start}
+.bb-tour li{background:var(--accent-soft,#f3ead8);border-radius:12px;padding:10px 12px;font-weight:600}.bb-tour .btns{justify-content:center}.bb-tour .bb-leg{justify-content:center;margin:6px 0 14px}
+.bb-tdots{display:flex;gap:6px;justify-content:center;margin-bottom:6px}.bb-tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.bb-tdots i.on{background:var(--gold,#b8862b);width:22px;border-radius:5px}
+.bb-pick{font-size:1.3rem;text-align:center;margin:6px 0 2px}.bb-pickh{text-align:center;margin:0 0 12px;color:var(--muted);font-size:.9rem}
 .bb-ch.part{width:auto;padding-inline:8px;gap:3px}.bb-ch small{font-size:.62em;opacity:.8;font-weight:600}
 .bb-opt{margin:10px 0 2px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;gap:6px}.bb-opt>span{font-size:.82em;color:var(--muted)}.bb-opt .bb-ch{opacity:.85}
 .bb-bk{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}.bb-bk>b{margin-inline-end:2px}
@@ -4997,15 +5002,29 @@ function bbGroupList(d,me){if(!BB_SUB)return "";   // الجروبات: بتاع
   return `<section class="bb-card"><h3>👥 جروبات القراية</h3><p class="small muted" style="margin:0">اقرا مع جروب: تشوفوا مين قرا كل يوم وتشجعوا بعض.</p>${mineFirst.length?`<div class="bb-gl">${mineFirst.map(row).join("")}</div>`:`<p class="muted small">لسه مفيش جروبات${d.canGroup?"، اعمل أول واحد":""}.</p>`}${form}</section>`}
 function bbInvBox(d,me){if(!BB_SUB)return "";const c=bbInv();if(!c||!d)return "";const g=(d.groups||[]).find(x=>x.id===c);if(!g||g.mine){lsSet("gsyf_bbg","");return ""}
   return `<div class="bb-inv"><b>📩 اتدعيت لجروب «<bdi>${esc(g.n)}</bdi>»</b><span>${BB_P[g.plan].ic} ${esc(BB_P[g.plan].n)} · ${g.count} عضو</span><div class="btns"><button type="button" class="primary bb-gjoin" data-id="${esc(g.id)}" data-k="${g.plan}">انضم للجروب</button><button type="button" class="link bb-inx">مش دلوقتي</button></div></div>`}
+/* جولة تعريفية قبل اختيار الخطة (MORCOS 1 يناير: نعرّف الناس الأول، والاختيار آخر حاجة) */
+const BB_TOUR=[["📖","يعني إيه خطة قراية؟","هتقرا الكتاب المقدس كله، كل إصحاح مرة واحدة، على أجزاء صغيرة كل يوم.",["📜 الكتاب كله: 1328 إصحاح","🗓 كل يوم قرايته جاهزة، مش محتاج تدوّر","🔗 بتدوس على رقم الإصحاح، يفتحلك على طول"]],
+  ["🕯","كل سفر في موسمه","الخطة ماشية مع سنة الكنيسة. في كل موسم بتقرا الأسفار اللي بتناسبه.",null],
+  ["✅","كل يوم بتعمل إيه؟","3 خطوات بس، في دقايق:",["1️⃣ افتح قراية النهاردة واقراها","2️⃣ دوس «✅ قريت النهاردة»","3️⃣ لو حابب، اكتب سطر لمسك وشاركه"]],
+  ["👥","مش هتقرا لوحدك","كل خطة ليها جروب. بتشوف صور اللي قروا النهاردة، وتفكّر صاحبك بلطف.",["🔥 الستريك: كام يوم ورا بعض قريت","🔁 فاتك يوم؟ مش مشكلة، كمّل من النهاردة","🔔 «فكّر حد»: رسالة لطيفة لحد في خطتك"]]];
+function bbTourOn(){return !lsGet("gsyf_bbtour")}
+function bbTour(){const i=Math.min(BB.tour||0,BB_TOUR.length-1),t=BB_TOUR[i],last=i===BB_TOUR.length-1;
+  return `<section class="bb-card bb-tour"><div class="bb-tdots">${BB_TOUR.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div>
+    <div class="bb-tic">${t[0]}</div><h3>${esc(t[1])}</h3><p>${esc(t[2])}</p>
+    ${t[3]?`<ul>${t[3].map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:bbLegend()}
+    <div class="btns"><button type="button" class="primary bb-tnext">${last?"يلا أختار خطتي 👇":"التالي"}</button>${i?`<button type="button" class="bb-tprev">رجوع</button>`:""}</div>
+    ${last?"":`<button type="button" class="link bb-tskip">تخطّي، وورّيني الخطط</button>`}</section>`}
+const bbPick=()=>`<h3 class="bb-pick">👇 اختار الخطة المناسبة ليك</h3><p class="bb-pickh">مش متأكد؟ ابدأ بـ«📘 كل يوم إصحاح»، وتقدر تغيّر بعدين.</p>`;
+const bbIntro=()=>bbTourOn()?bbTour():`${bbPick()}${bbCards("")}${bbLegend()}<p style="text-align:center;margin:6px 0"><button type="button" class="link bb-tagain">🔁 شوف الجولة التعريفية تاني</button></p>`;
 function bbPage(){
   const box=$("bible");if(!box)return;
   if(!BB_ON()){box.innerHTML=`<p class="empty">قريب 📖</p>`;return}
   ["1","2","3"].forEach(k=>{if(!bbPl(k)&&!BB.pl[k])bbPlan(k).then(bbPage,()=>{})});
   const logged=YT()||(D&&D.level),d=BB.d,me=d&&d.me;
   let h=`<div class="bb-head"><a href="#${D&&D.level?"follow":"home"}" class="bb-back">→</a><h2>📖 قراية الكتاب المقدس</h2></div>`;
-  if(!logged){h+=bbInv()?`<div class="bb-inv"><b>📩 اتدعيت لجروب قراية</b><span>ادخل بحسابك الأول، وبعدها هتلاقي الدعوة هنا.</span></div>`:"";h+=`<p class="bb-lead">الكتاب كله، وكل سفر في موسمه الكنسي. اختار خطتك واقرا مع ناس من الخدمة كل يوم.</p>${bbCards("")}${bbLegend()}<div class="btns"><a class="btn primary" href="#in">ادخل علشان تشترك</a></div>${bbRules()}`;box.innerHTML=h;bbBind(box);return}
+  if(!logged){h+=bbInv()?`<div class="bb-inv"><b>📩 اتدعيت لجروب قراية</b><span>ادخل بحسابك الأول، وبعدها هتلاقي الدعوة هنا.</span></div>`:"";h+=bbIntro()+(bbTourOn()?"":`<div class="btns"><a class="btn primary" href="#in">ادخل علشان تشترك</a></div>${bbRules()}`);box.innerHTML=h;bbBind(box);return}
   if(!d){h+=BB.err?`<p class="err">${esc(BB.err)}</p><div class="btns"><button type="button" class="bb-retry">جرّب تاني</button></div>`:`<p class="muted" style="text-align:center;padding:20px">بيحمّل…</p>`;box.innerHTML=h;const rt=box.querySelector(".bb-retry");if(rt)rt.onclick=()=>bbLoad(true);if(!BB.busy&&!BB.err)bbLoad();return}
-  if(!me){h+=bbInvBox(d,null)+`<p class="bb-lead">الكتاب كله، وكل سفر في موسمه الكنسي 🕯️ اختار الخطة اللي تناسبك، وابدأ معانا النهاردة.</p>${bbCards("")}${bbLegend()}${bbGroupList(d,null)}${bbRules(true)}`;box.innerHTML=h;bbBind(box);return}
+  if(!me){h+=bbInvBox(d,null)+bbIntro()+(bbTourOn()?"":`${bbGroupList(d,null)}${bbRules(true)}`);box.innerHTML=h;bbBind(box);return}
   const P=BB_P[me.plan],pl=bbPl(me.plan),len=d.plans[me.plan].len,row=pl&&me.idx>=0&&me.idx<len?bbRow(pl,me.idx):null;
   const yIdx=me.idx-1,yMiss=me.idx>0&&yIdx>=me.since&&me.days.charAt(yIdx)!=="1";
   const pct=Math.max(0,Math.min(100,Math.round(me.total/len*100)));
@@ -5047,8 +5066,12 @@ function bbPage(){
   if(!pl)bbPlan(me.plan).then(bbPage,()=>{});
 }
 function bbBind(box){
+  const tn=box.querySelector(".bb-tnext");if(tn)tn.onclick=()=>{BB.tour=(BB.tour||0)+1;if(BB.tour>=BB_TOUR.length){lsSet("gsyf_bbtour","1");BB.tour=0}bbPage();window.scrollTo(0,0)};
+  const tp=box.querySelector(".bb-tprev");if(tp)tp.onclick=()=>{BB.tour=Math.max(0,(BB.tour||0)-1);bbPage()};
+  const ts=box.querySelector(".bb-tskip");if(ts)ts.onclick=()=>{lsSet("gsyf_bbtour","1");BB.tour=0;bbPage();window.scrollTo(0,0)};
+  const ta=box.querySelector(".bb-tagain");if(ta)ta.onclick=()=>{lsSet("gsyf_bbtour","");BB.tour=0;bbPage();window.scrollTo(0,0)};
   const me=BB.d&&BB.d.me;
-  box.querySelectorAll(".bb-join").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(me&&!confirm("تغيّر خطتك؟ هتبدأ من النهاردة في الخطة الجديدة، والستريك هيبدأ من الأول."+(BB.d&&BB.d.group?" وهتخرج من جروبك.":"")))return;bbAct("bbJoin",{plan:k},b,"اشتركت في «"+BB_P[k].n+"» 🙏");window.scrollTo(0,0)});
+  box.querySelectorAll(".bb-join").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(!me&&!confirm("هتشترك في «"+BB_P[k].n+"»: "+BB_P[k].per+" "+BB_P[k].u+"، لحد "+BB_P[k].end+". تمام؟"))return;if(me&&!confirm("تغيّر خطتك؟ هتبدأ من النهاردة في الخطة الجديدة، والستريك هيبدأ من الأول."+(BB.d&&BB.d.group?" وهتخرج من جروبك.":"")))return;bbAct("bbJoin",{plan:k},b,"اشتركت في «"+BB_P[k].n+"» 🙏");window.scrollTo(0,0)});
   box.querySelectorAll(".bb-see").forEach(b=>b.onclick=()=>{const w=b.closest(".bb-plan").querySelector(".bb-fullw");const k=b.closest(".bb-plan").dataset.k;if(!w.firstChild||!w.innerHTML.trim()){const pl=bbPl(k);if(pl)w.innerHTML=bbFull(pl,k)}w.hidden=!w.hidden;b.textContent=w.hidden?"شوف الخطة كلها":"اقفل الخطة";if(!w.hidden){bbBindFull(w);const nd=w.querySelector("details");if(nd&&!nd.open){const t=bbToday(),pl=bbPl(k),i=pl?Math.max(0,Math.min(pl.d.length-1,bbIdx(pl.s,t))):0;const ds=[...w.querySelectorAll("details")];const cur=ds.find(x=>i>=+x.dataset.a&&i<=+x.dataset.b)||ds[0];cur.open=true}}});
   const dn=box.querySelector(".bb-done");if(dn&&me)dn.onclick=()=>bbAct("bbRead",{on:!me.read},dn,me.read?"":"🎉 برافو! ربنا يبارك يومك");
   const y=box.querySelector(".bb-y");if(y&&me)y.onclick=()=>bbAct("bbRead",{day:me.idx-1,on:true},y,"✓ علّمت على امبارح");
