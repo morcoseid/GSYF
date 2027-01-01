@@ -4889,6 +4889,7 @@ load();
    التحفيز: «قريت النهاردة» + ستريك + صور اللي قروا + تأمل بلايكات + «فكّر حد» + مبادئ العادة. السيرفر: bible-module.js (bbGet/bbJoin/bbRead/...).
    للتجربة للخدام بس: BB_ALL=false */
 const BB_ALL=true;
+const BB_SUB=false;   // MORCOS 1 يناير: مفيش جروبات فرعية. كل خطة هي الجروب بتاعها (3 جروبات)
 const BB_ON=()=>BB_ALL||!!(D&&D.level);
 const BB_BOOK={"Gen":"التكوين","Exo":"الخروج","Lev":"اللاويين","Num":"العدد","Deu":"التثنية","Jos":"يشوع","Jdg":"القضاة","Rut":"راعوث","1Sa":"صموئيل الأول","2Sa":"صموئيل الثاني","1Ki":"الملوك الأول","2Ki":"الملوك الثاني","1Ch":"أخبار الأيام الأول","2Ch":"أخبار الأيام الثاني","Ezr":"عزرا","Neh":"نحميا","Tob":"طوبيا","Jdt":"يهوديت","Est":"أستير","Job":"أيوب","Psa":"المزامير","Pro":"الأمثال","Ecc":"الجامعة","Sng":"نشيد الأنشاد","Wis":"الحكمة","Sir":"يشوع بن سيراخ","Isa":"إشعياء","Jer":"إرميا","Lam":"مراثي إرميا","Bar":"باروخ","Ezk":"حزقيال","Dan":"دانيال","Hos":"هوشع","Jol":"يوئيل","Amo":"عاموس","Oba":"عوبديا","Jon":"يونان","Mic":"ميخا","Nam":"ناحوم","Hab":"حبقوق","Zep":"صفنيا","Hag":"حجي","Zec":"زكريا","Mal":"ملاخي","1Ma":"المكابيين الأول","2Ma":"المكابيين الثاني","Mat":"متى","Mrk":"مرقس","Luk":"لوقا","Jhn":"يوحنا","Act":"أعمال الرسل","Rom":"رومية","1Co":"كورنثوس الأولى","2Co":"كورنثوس الثانية","Gal":"غلاطية","Eph":"أفسس","Php":"فيلبي","Col":"كولوسي","1Th":"تسالونيكي الأولى","2Th":"تسالونيكي الثانية","1Ti":"تيموثاوس الأولى","2Ti":"تيموثاوس الثانية","Tit":"تيطس","Phm":"فليمون","Heb":"العبرانيين","Jas":"يعقوب","1Pe":"بطرس الأولى","2Pe":"بطرس الثانية","1Jn":"يوحنا الأولى","2Jn":"يوحنا الثانية","3Jn":"يوحنا الثالثة","Jud":"يهوذا","Rev":"رؤيا يوحنا"};
 const BB_DEUT={Tob:"TOB",Jdt:"JDT",Wis:"WIS",Sir:"SIR",Bar:"BAR","1Ma":"1MA","2Ma":"2MA"};
@@ -4989,12 +4990,12 @@ function bbGroupCard(d,me){   // جروبي: الأعضاء بصورهم وعل�
     <div class="bb-faces">${g.members.map(m=>`<i class="bb-f${m.me?" me":""}${m.r||me.idx<0?" rd":""}" title="${esc(m.n)}"><span style="${m.p?`background-image:url('${m.p}')`:""}">${m.p?"":esc((m.n||"؟").trim()[0]||"؟")}</span>${m.r&&me.idx>=0?`<u>✓</u>`:""}<b>${esc(m.n)}</b></i>`).join("")}</div>
     <div class="btns"><a class="btn primary" href="${wa}" target="_blank" rel="noopener">ادعي صحابك واتساب</a><button type="button" class="bb-copy" data-l="${esc(link)}">انسخ اللينك</button></div>
     <div class="bb-gact"><button type="button" class="link bb-gleave">اخرج من الجروب</button>${g.own?`<button type="button" class="link bb-gdel" data-id="${esc(g.id)}">امسح الجروب</button>`:""}</div></section>`}
-function bbGroupList(d,me){   // الجروبات: بتاعة خطتك الأول. الانضمام = الاشتراك في خطة الجروب
+function bbGroupList(d,me){if(!BB_SUB)return "";   // الجروبات: بتاعة خطتك الأول. الانضمام = الاشتراك في خطة الجروب
   const L=(d.groups||[]).filter(g=>!g.mine),mp=me&&me.plan,mineFirst=L.filter(g=>g.plan===mp).concat(L.filter(g=>g.plan!==mp));
   const row=g=>`<div class="bb-gr"><span class="bb-gi">${BB_P[g.plan].ic}</span><div><b><bdi>${esc(g.n)}</bdi></b><small>${esc(BB_P[g.plan].n)} · ${g.count} عضو${g.by?" · "+esc(g.by):""}</small></div>${g.full?`<span class="small muted">كمل</span>`:`<button type="button" class="primary small bb-gjoin" data-id="${esc(g.id)}" data-k="${g.plan}">انضم</button>`}</div>`;
   const form=d.canGroup?`<details class="bb-gnew"><summary>➕ اعمل جروب جديد</summary><div class="bb-gf"><input maxlength="30" placeholder="اسم الجروب (مثلاً: بنات جامعيين)"><select>${["3","2","1"].map(k=>`<option value="${k}"${(mp||"3")===k?" selected":""}>${BB_P[k].n}</option>`).join("")}</select><button type="button" class="primary bb-gmk">اعمله</button></div><p class="small muted" style="margin:4px 0 0">هتبقى أول واحد فيه، وتبعت اللينك للشباب.</p></details>`:"";
   return `<section class="bb-card"><h3>👥 جروبات القراية</h3><p class="small muted" style="margin:0">اقرا مع جروب: تشوفوا مين قرا كل يوم وتشجعوا بعض.</p>${mineFirst.length?`<div class="bb-gl">${mineFirst.map(row).join("")}</div>`:`<p class="muted small">لسه مفيش جروبات${d.canGroup?"، اعمل أول واحد":""}.</p>`}${form}</section>`}
-function bbInvBox(d,me){const c=bbInv();if(!c||!d)return "";const g=(d.groups||[]).find(x=>x.id===c);if(!g||g.mine){lsSet("gsyf_bbg","");return ""}
+function bbInvBox(d,me){if(!BB_SUB)return "";const c=bbInv();if(!c||!d)return "";const g=(d.groups||[]).find(x=>x.id===c);if(!g||g.mine){lsSet("gsyf_bbg","");return ""}
   return `<div class="bb-inv"><b>📩 اتدعيت لجروب «<bdi>${esc(g.n)}</bdi>»</b><span>${BB_P[g.plan].ic} ${esc(BB_P[g.plan].n)} · ${g.count} عضو</span><div class="btns"><button type="button" class="primary bb-gjoin" data-id="${esc(g.id)}" data-k="${g.plan}">انضم للجروب</button><button type="button" class="link bb-inx">مش دلوقتي</button></div></div>`}
 function bbPage(){
   const box=$("bible");if(!box)return;
@@ -5021,9 +5022,10 @@ function bbPage(){
     ${bbStats(me)}
   </section>`;
   if(me.idx>=0&&d.nudgedMe&&d.nudgedMe.length&&!me.read)h+=`<div class="bb-nudged">🔔 ${d.nudgedMe.map(x=>`<b>${esc(x.n)}</b>`).join("، ")} ${d.nudgedMe.length>1?"فكّروك":"فكّرك"}: «${esc(d.nudgedMe[d.nudgedMe.length-1].m)}»</div>`;
-  h+=d.group?bbGroupCard(d,me):"";
+  h+=BB_SUB&&d.group?bbGroupCard(d,me):"";
   if(me.idx>=0&&!d.group){
-    h+=`<section class="bb-card"><h3>🙋 قروا النهاردة <small>${d.readN} من ${d.mates}</small></h3>${d.readers.length?`<div class="bb-faces">${d.readers.map(bbFace).join("")}${d.readN>d.readers.length?`<i class="bb-f"><span>+${d.readN-d.readers.length}</span></i>`:""}</div>`:`<p class="muted small">لسه محدش. خليك أول واحد 🌟</p>`}</section>`;
+    {const pn=BB_P[me.plan].n,wa="https://wa.me/?text="+encodeURIComponent("تعالى نقرا الكتاب المقدس مع بعض 📖\nأنا في جروب «"+pn+"» على أبلكيشن الخدمة\nادخل من هنا واختار خطتك: "+SITE+"#bible");
+    h+=`<section class="bb-card bb-grp"><h3><span>👥 جروب «${esc(pn)}»</span> <small>${d.mates} مشترك</small></h3><p class="small muted" style="margin:0 0 6px">🙋 <b>${d.readN}</b> قروا النهاردة</p>${d.readers.length?`<div class="bb-faces">${d.readers.map(bbFace).join("")}${d.readN>d.readers.length?`<i class="bb-f"><span>+${d.readN-d.readers.length}</span></i>`:""}</div>`:`<p class="muted small">لسه محدش. خليك أول واحد 🌟</p>`}<div class="btns"><a class="btn primary" href="${wa}" target="_blank" rel="noopener">ادعي صحابك واتساب</a></div></section>`}
   }
   if(!d.group)h+=bbGroupList(d,me);
   if(me.idx>=0){
