@@ -5226,7 +5226,7 @@ function bbPage(){
       <div class="bb-nm">${d.nudge.map(x=>`<button type="button" class="bb-c${BB.nm===x[0]?" on":""}" data-m="${x[0]}">${esc(x[1])}</button>`).join("")}</div>
       <div class="bb-faces bb-nf">${d.toNudge.map(f=>`<button type="button" class="bb-nb${f.done?" done":""}" data-id="${esc(f.id)}"${f.done||!d.nudgeLeft?" disabled":""}>${bbFace(f)}<em>${f.done?"✓ فكّرته":"فكّره"}</em></button>`).join("")}</div>`
       :`<p class="muted small">${d.mates>1?`كل اللي في ${d.group?"جروبك":"خطتك"} قروا النهاردة 🎉`:`لما حد تاني ${d.group?"ينضم لجروبك":"يشترك في خطتك"} هيظهر هنا.`}</p>`}
-      <label class="bb-q"><input type="checkbox" class="bb-quiet"${me.quiet?" checked":""}> محدش يفكّرني</label></section>`;
+      <label class="bb-q"><input type="checkbox" class="bb-quiet"${me.quiet?"":" checked"}> 🔔 فكّرني الساعة 8 بالليل لو لسه مقريتش</label></section>`;
   }
   h+=bbRules()+`<details class="bb-card bb-chg"><summary>⚙️ الخطة كلها · غيّر الخطة</summary>${bbCards(me.plan)}${bbLegend()}<button type="button" class="link bb-leave">وقّف اشتراكي</button></details>`;
   box.innerHTML=h;bbBind(box);
@@ -5248,7 +5248,7 @@ function bbBind(box){
   box.querySelectorAll(".bb-hide").forEach(b=>b.onclick=()=>{if(confirm("تخفي التأمل ده من الكل؟"))bbAct("bbHide",{id:b.closest(".bb-med").dataset.id},b)});
   box.querySelectorAll(".bb-nm .bb-c").forEach(b=>b.onclick=()=>{BB.nm=b.dataset.m;box.querySelectorAll(".bb-nm .bb-c").forEach(x=>x.classList.toggle("on",x===b))});
   box.querySelectorAll(".bb-nb").forEach(b=>b.onclick=()=>bbAct("bbNudge",{to:b.dataset.id,m:BB.nm},b,"🔔 وصله إنك فكّرته"));
-  const q=box.querySelector(".bb-quiet");if(q)q.onchange=()=>bbAct("bbQuiet",{on:q.checked},null,q.checked?"تمام، محدش هيفكّرك":"");
+  const q=box.querySelector(".bb-quiet");if(q)q.onchange=()=>bbAct("bbQuiet",{on:!q.checked},null,q.checked?"تمام، هنفكّرك الساعة 8 🤍":"تمام، وقفنا التذكير");
   box.querySelectorAll(".bb-gjoin").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(me&&me.plan!==k&&!confirm("الجروب ده على خطة «"+BB_P[k].n+"». هتتنقل لها وتبدأ من النهاردة، والستريك هيبدأ من الأول. موافق؟"))return;lsSet("gsyf_bbg","");bbAct("bbGroupJoin",{id:b.dataset.id},b,"👥 انضميت للجروب 🙏");window.scrollTo(0,0)});
   const ix=box.querySelector(".bb-inx");if(ix)ix.onclick=()=>{lsSet("gsyf_bbg","");bbPage()};
   const mk=box.querySelector(".bb-gmk");if(mk)mk.onclick=()=>{const f=mk.closest(".bb-gf"),n=f.querySelector("input").value.trim(),k=f.querySelector("select").value;if(n.length<3){f.querySelector("input").focus();return}if(me&&me.plan!==k&&!confirm("الجروب على خطة «"+BB_P[k].n+"»، وهتتنقل لها. موافق؟"))return;bbAct("bbGroupNew",{n,plan:k},mk,"👥 الجروب اتعمل. ابعت اللينك للشباب");window.scrollTo(0,0)};
