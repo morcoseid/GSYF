@@ -4768,7 +4768,7 @@ function xmRender(){
   box.querySelectorAll(".xm-box").forEach(b=>b.onclick=()=>{if(!b.dataset.on&&!confirm("تقفل صندوقك؟ محدش هيقدر يكتبلك لحد ما تفتحه تاني."))return;act("xmBox",{on:b.dataset.on?1:0},b)});
   box.querySelectorAll(".xm-hide").forEach(b=>b.onclick=()=>{const id=b.closest("li").dataset.id;const c=prompt("تخفي الرسالة دي؟\nاكتب 1 للإخفاء بس، أو 2 للإخفاء + بلاغ للأمناء","1");if(c!=="1"&&c!=="2")return;act("xmHide",{id,rep:c==="2"?1:0},b)});
   const bl=d&&d.box&&d.box.id?xmLink(d.box.id):"";
-  const wa=box.querySelector(".xm-wa");if(wa)wa.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(((window._xmW=(window._xmW||0)+1)%2?"سيبلي كلمة حلوة أفتحها ليلة العيد 🕯":"فاكر لنا موقف حلو سوا؟ اكتبهولي هنا 🕯")+"\n"+bl),"_blank");
+  const wa=box.querySelector(".xm-wa");if(wa)wa.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent((Math.random()<.5?"سيبلي كلمة حلوة أفتحها ليلة العيد 🕯":"فاكر لنا موقف حلو سوا؟ اكتبهولي هنا 🕯")+"\n"+bl),"_blank");
   const cp=box.querySelector(".xm-cp");if(cp)cp.onclick=()=>{const ok=()=>{cp.textContent="اتنسخ ✓";setTimeout(()=>cp.textContent="انسخ اللينك",1800)};if(navigator.clipboard)navigator.clipboard.writeText(bl).then(ok,()=>prompt("انسخ اللينك:",bl));else prompt("انسخ اللينك:",bl)};
   const wj=box.querySelector(".xm-wj");if(wj)wj.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("تعالى نلعب «ملاك الكريسماس» 🎄👼\nكل واحد بيبقى ملاك سري لحد ويبعتله رسايل حلوة، وفي الحفلة نكشف مين ملاك مين:\n"+SITE+"#xmas"),"_blank");
   const xb=box.querySelectorAll(".xm-xb");xb.forEach(b=>b.onclick=()=>{XM_BOX="";XM.box=null;XM.boxAt="";xmRender()});
