@@ -774,7 +774,7 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .xm-tip{display:block;background:#8E1B1B;color:#F2EAD8;border:1.5px solid #C9A227;border-radius:12px;padding:10px 14px;margin:0 0 10px;text-decoration:none;font-weight:bold}.xm-tip small{font-weight:normal;opacity:.85}
 .xm-card{background:linear-gradient(180deg,#8E1B1B,#6E1414);color:#F2EAD8;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;border:2px solid #C9A227}
 .xm-h{margin:0;font-size:20px;color:#F2EAD8;text-align:center}
-.xm-sec{background:#F2EAD8;color:#1F1A17;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.xm-sec{background:#F2EAD8;color:#1F1A17;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}.xm-tt{display:flex;flex-direction:column;gap:2px;border-bottom:1px dashed #C9A227;padding-bottom:6px}.xm-tt b{font-size:1.05rem;color:#5B1A1F}.xm-tt span{font-size:.8rem;color:#6B5B4A}.xm-a{border-right:5px solid #C9A227}.xm-b{border-right:5px solid #E8A33D}
 .xm-sec h3{margin:0;font-size:16px;color:#8E1B1B}.xm-h4{margin:6px 0 0;font-size:14px;color:#8E1B1B}
 .xm-sec p{margin:0}.xm-big{font-size:17px}
 .xm-chips,.xm-stk{display:flex;flex-wrap:wrap;gap:6px}
@@ -4701,7 +4701,7 @@ function xmHtml(){
   // ١) جاي من لينك صندوق حد: اكتبله
   if(bid&&XM.box){
     if(XM.box.gone)h+=`<div class="xm-sec"><p class="muted">الصندوق ده اتقفل 🕯️</p><button type="button" class="link xm-xb">تمام</button></div>`;
-    else h+=`<div class="xm-sec xm-write"><h3>💌 اكتب رسالة حلوة لـ <b>${esc(XM.box.nick)}</b></h3>
+    else h+=`<div class="xm-sec xm-write"><h3>🕯️ نوّر شمعة لـ <b>${esc(XM.box.nick)}</b></h3><p class="small muted">اكتبله رسالة حلوة، وبتتفتح ليلة العيد</p>
       ${me?`<button type="button" class="xm-pray">🙏 بصلّيلك</button>${xmChips("box",XM.box)}`:`<p>علشان تكتب لازم تكون داخل بحسابك (للأمان).</p><button type="button" class="primary xm-in">ادخل برقمك</button>`}
       <button type="button" class="link xm-xb">خلصت ✓</button></div>`;
   }
@@ -4720,15 +4720,15 @@ function xmHtml(){
     const inb=(d.inbox||[]).length,th=(d.thanksIn||[]).length;
     g=`${d.phase==="reveal"&&d.angel?`<div class="xm-rev">✨ ملاكك كان: <b>${esc(d.angel)}</b></div>`:""}
       <p class="xm-big">👼 إنت ملاك لـ <b>${esc(d.target)}</b></p>${gift}
-      ${d.phase==="play"?`<details class="xm-dt"><summary>💌 ابعتله رسالة${d.sent&&d.sent.length?` (بعت ${d.sent.length})`:""}</summary>${xmChips("target",d)}</details>`:""}
+      ${d.phase==="play"?`<details class="xm-dt"><summary>💌 ابعتله رسالة سرية${d.sent&&d.sent.length?` (بعت ${d.sent.length})`:""}</summary>${xmChips("target",d)}</details>`:""}
       ${inb?`<details class="xm-dt"><summary>💛 من ملاكك (${inb})</summary>${xmMsgList(d.inbox,1)}${d.phase==="play"?`<p class="small muted xm-step">ردّ عليه:</p>${xmChips("angel",d)}`:""}</details>`:""}
       ${th?`<details class="xm-dt"><summary>🥹 ردّ عليك (${th})</summary>${xmMsgList(d.thanksIn)}</details>`:""}`;
   }
   // ٣) صندوقي (مقفول لحد ما يفتحه)
   const b=d.box;let bx="";
   if(d.phase!=="off"){
-    if(!b||!b.on)bx=`<p class="small">صندوق رسايلك: صحابك يكتبولك وكل رسالة تنوّر شمعة 🕯️</p><button type="button" class="xm-box" data-on="1">🕯️ افتح صندوقي</button>`;
-    else{const cd=b.open?"":xmCount(b.opensAt),all=b.n+(d.inbox?d.inbox.length:0);
+    if(!b||!b.on)bx=`<button type="button" class="xm-box" data-on="1">🕯️ افتح صندوقي وابعت اللينك</button>`;
+    else{const cd=b.open?"":xmCount(b.opensAt),all=b.n;   // الشموع = رسايل الصندوق بس (مش رسايل الملاك)
       bx=`<details class="xm-dt"><summary>🕯️ صندوقي: ${all} شمعة${b.pray?` · 🙏 ${b.pray}`:""}</summary>${xmScene(all,b.pray,b.open)}
       ${b.open?(b.msgs.length?xmMsgList(b.msgs):`<p class="muted small">لسه مفيش رسايل.</p>`):`<p class="muted small">الرسايل بتتفتح ليلة العيد${cd?` (فاضل ${cd})`:""} 🤫</p>`}
       <div class="btns"><button type="button" class="primary xm-wa">ابعت اللينك واتساب</button><button type="button" class="xm-cp">انسخ اللينك</button></div>
@@ -4753,7 +4753,7 @@ function xmHtml(){
       ${A.players.length?`<details><summary>القرعة (سرية)</summary><ul class="small">${A.players.map(p=>`<li>${esc(p.n)} ← ${p.to?"ملاك لـ "+esc(p.to):"⏳ مستني"}</li>`).join("")}</ul></details>`:`<p class="small muted">لسه محدش اشترك</p>`}
       <details${rep.length?" open":""}><summary>الرسايل (${A.total})</summary><ul class="xm-al small">${rep.concat(A.msgs.filter(m=>!m.rep)).map(m=>`<li${m.rep?' class="rep"':""}><span>${m.rep?"🚩 ":""}${esc(m.from)} ← ${esc(m.to)}: ${esc(m.t)}</span><button type="button" class="link xm-del" data-id="${esc(m.id)}">امسح</button></li>`).join("")}</ul></details>
     </details>`}
-  return `<section class="xm-card" id="xmas"><h2 class="xm-h">🎄 ملاك الكريسماس</h2><p class="xm-party">🎉 الحفلة <b>الجمعة ١٥ يناير</b></p>${h}${g?`<div class="xm-sec">${g}</div>`:""}${bx?`<div class="xm-sec">${bx}</div>`:""}${ad}</section>`;
+  return `<section class="xm-card" id="xmas"><h2 class="xm-h">🎄 الكريسماس</h2><p class="xm-party">🎉 الحفلة <b>الجمعة ١٥ يناير</b></p>${h}${g?`<div class="xm-sec xm-a"><div class="xm-tt"><b>👼 الملاك السري</b><span>رسايل لشخص واحد بس · من غير اسمك</span></div>${g}</div>`:""}${bx?`<div class="xm-sec xm-b"><div class="xm-tt"><b>🕯️ صندوق الشموع</b><span>أي حد يكتبلك · كل رسالة = شمعة · بتتفتح ليلة العيد</span></div>${bx}</div>`:""}${ad}</section>`;
 }
 function xmRender(){
   const box=$("xmHome");if(!box)return;
