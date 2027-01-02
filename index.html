@@ -4702,7 +4702,7 @@ function xmHtml(){
   // ١) جاي من لينك صندوق حد: اكتبله
   if(bid&&XM.box){
     if(XM.box.gone)h+=`<div class="xm-sec"><p class="muted">الصندوق ده اتقفل 🕯️</p><button type="button" class="link xm-xb">تمام</button></div>`;
-    else h+=`<div class="xm-sec xm-write"><h3>🕯️ نوّر شمعة لـ <b>${esc(XM.box.nick)}</b></h3><p class="small muted">اكتبله رسالة حلوة، وبتتفتح ليلة العيد</p>
+    else h+=`<div class="xm-sec xm-write"><h3>🕯️ سيب كلمة حلوة لـ <b>${esc(XM.box.nick)}</b></h3>
       ${me?`<button type="button" class="xm-pray">🙏 بصلّيلك</button>${xmChips("box",XM.box)}`:`<p>علشان تكتب لازم تكون داخل بحسابك (للأمان).</p><button type="button" class="primary xm-in">ادخل برقمك</button>`}
       <button type="button" class="link xm-xb">خلصت ✓</button></div>`;
   }
@@ -4754,7 +4754,7 @@ function xmHtml(){
       ${A.players.length?`<details><summary>القرعة (سرية)</summary><ul class="small">${A.players.map(p=>`<li>${esc(p.n)} ← ${p.to?"ملاك لـ "+esc(p.to):"⏳ مستني"}</li>`).join("")}</ul></details>`:`<p class="small muted">لسه محدش اشترك</p>`}
       <details${rep.length?" open":""}><summary>الرسايل (${A.total})</summary><ul class="xm-al small">${rep.concat(A.msgs.filter(m=>!m.rep)).map(m=>`<li${m.rep?' class="rep"':""}><span>${m.rep?"🚩 ":""}${esc(m.from)} ← ${esc(m.to)}: ${esc(m.t)}</span><button type="button" class="link xm-del" data-id="${esc(m.id)}">امسح</button></li>`).join("")}</ul></details>
     </details>`}
-  return `<section class="xm-card" id="xmas"><h2 class="xm-h">🎄 الكريسماس</h2><p class="xm-party">🎉 الحفلة <b>الجمعة ١٥ يناير</b></p>${h}${bx?`<div class="xm-sec xm-b"><div class="xm-tt"><b>🕯️ صندوق الشموع</b><span>أي حد يكتبلك · كل رسالة = شمعة · بتتفتح ليلة العيد</span></div>${bx}</div>`:""}${g?`<div class="xm-sec xm-a"><div class="xm-tt"><b>👼 الملاك السري</b><span>رسايل لشخص واحد بس · من غير اسمك</span></div>${g}</div>`:""}${ad}</section>`;
+  return `<section class="xm-card" id="xmas"><h2 class="xm-h">🎄 الكريسماس</h2><p class="xm-party">🎉 الحفلة <b>الجمعة ١٥ يناير</b></p>${h}${bx?`<div class="xm-sec xm-b"><div class="xm-tt"><b>🕯️ صندوق الشموع</b><span>أي حد يسيبلك كلمة، وتفتحها ليلة العيد</span></div>${bx}</div>`:""}${g?`<div class="xm-sec xm-a"><div class="xm-tt"><b>👼 الملاك السري</b><span>إنت ملاك سري لشخص واحد</span></div>${g}</div>`:""}${ad}</section>`;
 }
 function xmRender(){
   const box=$("xmHome");if(!box)return;
@@ -4768,7 +4768,7 @@ function xmRender(){
   box.querySelectorAll(".xm-box").forEach(b=>b.onclick=()=>{if(!b.dataset.on&&!confirm("تقفل صندوقك؟ محدش هيقدر يكتبلك لحد ما تفتحه تاني."))return;act("xmBox",{on:b.dataset.on?1:0},b)});
   box.querySelectorAll(".xm-hide").forEach(b=>b.onclick=()=>{const id=b.closest("li").dataset.id;const c=prompt("تخفي الرسالة دي؟\nاكتب 1 للإخفاء بس، أو 2 للإخفاء + بلاغ للأمناء","1");if(c!=="1"&&c!=="2")return;act("xmHide",{id,rep:c==="2"?1:0},b)});
   const bl=d&&d.box&&d.box.id?xmLink(d.box.id):"";
-  const wa=box.querySelector(".xm-wa");if(wa)wa.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("🕯 صندوقي لسه فيه مكان لكلمة حلوة منك\nسيبلي ذكرى بينا، أو كلمة تفرّحني 🤍\nكل كلمة بتنوّرلي شمعة، وهفتحهم كلهم ليلة العيد ✨\n"+bl),"_blank");
+  const wa=box.querySelector(".xm-wa");if(wa)wa.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("سيبلي كلمة حلوة أفتحها ليلة العيد 🕯\n"+bl),"_blank");
   const cp=box.querySelector(".xm-cp");if(cp)cp.onclick=()=>{const ok=()=>{cp.textContent="اتنسخ ✓";setTimeout(()=>cp.textContent="انسخ اللينك",1800)};if(navigator.clipboard)navigator.clipboard.writeText(bl).then(ok,()=>prompt("انسخ اللينك:",bl));else prompt("انسخ اللينك:",bl)};
   const wj=box.querySelector(".xm-wj");if(wj)wj.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("تعالى نلعب «ملاك الكريسماس» 🎄👼\nكل واحد بيبقى ملاك سري لحد ويبعتله رسايل حلوة، وفي الحفلة نكشف مين ملاك مين:\n"+SITE+"#xmas"),"_blank");
   const xb=box.querySelectorAll(".xm-xb");xb.forEach(b=>b.onclick=()=>{XM_BOX="";XM.box=null;XM.boxAt="";xmRender()});
