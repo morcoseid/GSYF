@@ -824,6 +824,7 @@ button.ab-s{width:100%;background:none;border:0;border-top:1px solid var(--line)
 .bb-fr{display:flex;gap:8px;font-size:.88rem;padding:3px 6px;border-radius:8px;align-items:baseline}.bb-fr.sea{background:color-mix(in srgb,var(--c) 18%,transparent)}
 .bb-fd{flex:0 0 74px;color:var(--muted);font-size:.8rem}
 .bb-chs{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.bb-f.nr span{filter:grayscale(1);opacity:.55}
 .bb-tour{text-align:center;padding:22px 18px}.bb-tour h3{justify-content:center;font-size:1.35rem;margin:4px 0}.bb-tour p{margin:0 0 10px;color:var(--muted);line-height:1.7}
 .bb-tic{font-size:3.4rem;line-height:1.2}.bb-tour ul{list-style:none;padding:0;margin:8px 0 14px;display:flex;flex-direction:column;gap:8px;text-align:start}
 .bb-tour li{background:var(--accent-soft,#f3ead8);border-radius:12px;padding:10px 12px;font-weight:600}.bb-tour .btns{justify-content:center}.bb-tour .bb-leg{justify-content:center;margin:6px 0 14px}
@@ -5176,6 +5177,16 @@ function bbTour(){const i=Math.min(BB.tour||0,BB_TOUR.length-1),t=BB_TOUR[i],las
     ${last?"":`<button type="button" class="link bb-tskip">تخطّي، وورّيني الخطط</button>`}</section>`}
 const bbPick=()=>`<h3 class="bb-pick">👇 اختار الخطة المناسبة ليك</h3><p class="bb-pickh">مش متأكد؟ ابدأ بـ«📘 كل يوم إصحاح»، وتقدر تغيّر بعدين.</p>`;
 const bbIntro=()=>bbTourOn()?bbTour():`${bbPick()}${bbCards("")}${bbLegend()}<p style="text-align:center;margin:6px 0"><button type="button" class="link bb-tagain">🔁 شوف الجولة التعريفية تاني</button></p>`;
+function bbPlanGrp(d,me){   // MORCOS 2 يناير: أول حاجة في الصفحة: جروب الخطة، مين قرا النهاردة ✅ ومين لسه ⏳
+  if(me.idx<0||d.group)return "";
+  const pn=BB_P[me.plan].n,wa="https://wa.me/?text="+encodeURIComponent("تعالى نقرا الكتاب المقدس مع بعض 📖\nأنا في جروب «"+pn+"» على أبلكيشن الخدمة\nادخل من هنا واختار خطتك: "+SITE+"#bible");
+  const M=d.members||null,rd=M?M.filter(m=>m.r):d.readers,nr=M?M.filter(m=>!m.r):[];
+  const fc=m=>`<i class="bb-f${m.me?" me":""}${m.r?" rd":" nr"}" title="${esc(m.n||"")}"><span style="${m.p?`background-image:url('${m.p}')`:""}">${m.p?"":esc((m.n||"؟").trim()[0]||"؟")}</span>${m.r?`<u>✓</u>`:""}<b>${esc(m.n||"")}</b></i>`;
+  return `<section class="bb-card bb-grp"><h3><span>👥 جروب «${esc(pn)}»</span> <small>${d.mates} مشترك</small></h3>
+    <div class="bb-gst"><span>✅ <b>${M?rd.length:d.readN}</b> قروا النهاردة</span>${M?`<span>⏳ <b>${nr.length}</b> لسه</span>`:""}</div>
+    ${rd.length?`<div class="bb-faces">${rd.map(fc).join("")}</div>`:`<p class="muted small">لسه محدش قرا النهاردة. خليك أول واحد 🌟</p>`}
+    ${nr.length?`<p class="small muted" style="margin:10px 0 4px">⏳ لسه مقروش:</p><div class="bb-faces">${nr.map(fc).join("")}</div>`:""}
+    <div class="btns"><a class="btn primary" href="${wa}" target="_blank" rel="noopener">ادعي صحابك واتساب</a></div></section>`}
 function bbPage(){
   const box=$("bible");if(!box)return;
   if(!BB_ON()){box.innerHTML=`<p class="empty">قريب 📖</p>`;return}
@@ -5188,7 +5199,7 @@ function bbPage(){
   const P=BB_P[me.plan],pl=bbPl(me.plan),len=d.plans[me.plan].len,row=pl&&me.idx>=0&&me.idx<len?bbRow(pl,me.idx):null;
   const yIdx=me.idx-1,yMiss=me.idx>0&&yIdx>=me.since&&me.days.charAt(yIdx)!=="1";
   const pct=Math.max(0,Math.min(100,Math.round(me.total/len*100)));
-  h+=bbInvBox(d,me);
+  h+=bbInvBox(d,me)+bbPlanGrp(d,me);
   h+=`<section class="bb-card bb-mine">
     <div class="bb-top"><span>${P.ic} ${esc(P.n)}</span><span>${me.idx<0?"لسه مبدأتش":me.idx>=len?"خلصت 🎉":`اليوم ${me.idx+1} من ${len}`}</span></div>
     <div class="bb-pbar"><i style="width:${pct}%"></i></div>
@@ -5202,10 +5213,6 @@ function bbPage(){
   </section>`;
   if(me.idx>=0&&d.nudgedMe&&d.nudgedMe.length&&!me.read)h+=`<div class="bb-nudged">🔔 ${d.nudgedMe.map(x=>`<b>${esc(x.n)}</b>`).join("، ")} ${d.nudgedMe.length>1?"فكّروك":"فكّرك"}: «${esc(d.nudgedMe[d.nudgedMe.length-1].m)}»</div>`;
   h+=BB_SUB&&d.group?bbGroupCard(d,me):"";
-  if(me.idx>=0&&!d.group){
-    {const pn=BB_P[me.plan].n,wa="https://wa.me/?text="+encodeURIComponent("تعالى نقرا الكتاب المقدس مع بعض 📖\nأنا في جروب «"+pn+"» على أبلكيشن الخدمة\nادخل من هنا واختار خطتك: "+SITE+"#bible");
-    h+=`<section class="bb-card bb-grp"><h3><span>👥 جروب «${esc(pn)}»</span> <small>${d.mates} مشترك</small></h3><p class="small muted" style="margin:0 0 6px">🙋 <b>${d.readN}</b> قروا النهاردة</p>${d.readers.length?`<div class="bb-faces">${d.readers.map(bbFace).join("")}${d.readN>d.readers.length?`<i class="bb-f"><span>+${d.readN-d.readers.length}</span></i>`:""}</div>`:`<p class="muted small">لسه محدش. خليك أول واحد 🌟</p>`}<div class="btns"><a class="btn primary" href="${wa}" target="_blank" rel="noopener">ادعي صحابك واتساب</a></div></section>`}
-  }
   if(!d.group)h+=bbGroupList(d,me);
   if(me.idx>=0){
     const myMed=d.meds.find(m=>m.mine&&m.day===me.idx);
