@@ -909,11 +909,11 @@ body.dr-open #drawer{transform:none}body.dr-open #dback{opacity:1;pointer-events
 .dr-f{margin-top:auto;padding:16px;display:flex;gap:10px;justify-content:center}
 .dr-f a{font-size:.85rem;color:#6d1a2b}
 @media print{#menuBtn,#drawer,#dback{display:none!important}}
-body[data-hv="main"] #home .hv-ev,body[data-hv="main"] #home .hv-xm,body[data-hv="main"] #home>.lockwrap{display:none!important}
+body[data-hv="main"] #home .hv-ev,body[data-hv="main"] #home>.lockwrap{display:none!important}
 body[data-hv="ev"] #home>:not(.hv-ev):not(.lockwrap),body[data-hv="ev"] #home .lockwrap .hv-main{display:none!important}
 body[data-hv="xm"] #home>:not(.hv-xm){display:none!important}
 body[data-hv="ev"] #home::before{content:"🎉 الجاي والحجز";font:700 1.4rem var(--display,serif);color:var(--fg)}
-body[data-hv="xm"] #home::before{content:"🎁 ملاك الكريسماس";font:700 1.4rem var(--display,serif);color:var(--fg)}
+body[data-hv="xm"] #home::before{content:"🎄 الكريسماس";font:700 1.4rem var(--display,serif);color:var(--fg)}
 .hv-top{display:flex;flex-direction:column;gap:12px}
 .hv-hi{font-weight:800;font-size:1.25rem}
 .hv-st{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
@@ -1607,10 +1607,10 @@ function renderHome0(){
     ${bigE?`<a class="hv-post" href="#ev"><span class="hv-im"${bigImg(bigE)?` style="background-image:url('${bigImg(bigE)}')"`:""}>${bigImg(bigE)?"":"✨"}</span><span class="hv-tx"><small>${bigLeft<=0?"النهارده":bigLeft===1?"بكرة":"فاضل "+bigLeft+" يوم"}</small><b>${esc(bigE.title)}</b><em>${dl(bigE.date)}${bigE.place?" · "+esc(bigE.place):""}</em></span></a>`:""}`;
   $("home").innerHTML=`
     <div class="hv-main hv-top">${hvTop}</div>
+    <div id="xmHome" class="hv-xm"></div>
     <div class="hv-main">${inCard()}</div>
     <div class="hv-main">${claimCard()}</div>
     ${YT()?`<div class="hv-main">${pushBox()}</div>`:""}
-    <div id="xmHome" class="hv-xm"></div>
     <div id="bbHome" hidden></div>
     <div class="hv-main">${feat?`<section class="y-feat" data-row="${feat.row}"><div class="ft-in ev" data-row="${feat.row}"><span class="ft-tag">${isMeetEv(feat)?"قيّم الاجتماع 🤍":"قيّم الحفلة 🎉"}</span><h2>${esc(feat.title)}</h2><p class="ft-sub">${dl(feat.date)}${feat.place?" · "+esc(feat.place):""}</p>${fDone?`<p class="ok">شكرا على رأيك 💛</p>`:`<p class="ft-txt">رأيك هيفرق في ${isMeetEv(feat)?"الاجتماع":"الحفلة"} الجاي${isMeetEv(feat)?"":"ة"}. دقيقتين بس، ومن غير اسم.</p><div class="btns"><button type="button" class="primary ft-go">ابدأ التقييم</button></div>`}</div></section>`:""}
     ${(D.news||[]).filter(n=>n.show==="الكل").map(n=>`<div class="y-news"><span class="y-tag">إعلان</span><div>${esc(n.text)}</div></div>`).join("")}</div>
@@ -4731,8 +4731,8 @@ function xmHtml(){
     else{const cd=b.open?"":xmCount(b.opensAt),all=b.n;   // الشموع = رسايل الصندوق بس (مش رسايل الملاك)
       bx=`<details class="xm-dt"><summary>🕯️ صندوقي: ${all} شمعة${b.pray?` · 🙏 ${b.pray}`:""}</summary>${xmScene(all,b.pray,b.open)}
       ${b.open?(b.msgs.length?xmMsgList(b.msgs):`<p class="muted small">لسه مفيش رسايل.</p>`):`<p class="muted small">الرسايل بتتفتح ليلة العيد${cd?` (فاضل ${cd})`:""} 🤫</p>`}
-      <div class="btns"><button type="button" class="primary xm-wa">ابعت اللينك واتساب</button><button type="button" class="xm-cp">انسخ اللينك</button></div>
-      <button type="button" class="link xm-box" data-on="">اقفل صندوقي</button></details>`}
+      <button type="button" class="link xm-box" data-on="">اقفل صندوقي</button></details>
+      <div class="btns"><button type="button" class="primary xm-wa">📲 نزّله ستوري واتساب</button><button type="button" class="xm-cp">انسخ اللينك</button></div>`}
   }
   // ٤) الأمناء
   let ad="";const A=d.admin;
@@ -4753,7 +4753,7 @@ function xmHtml(){
       ${A.players.length?`<details><summary>القرعة (سرية)</summary><ul class="small">${A.players.map(p=>`<li>${esc(p.n)} ← ${p.to?"ملاك لـ "+esc(p.to):"⏳ مستني"}</li>`).join("")}</ul></details>`:`<p class="small muted">لسه محدش اشترك</p>`}
       <details${rep.length?" open":""}><summary>الرسايل (${A.total})</summary><ul class="xm-al small">${rep.concat(A.msgs.filter(m=>!m.rep)).map(m=>`<li${m.rep?' class="rep"':""}><span>${m.rep?"🚩 ":""}${esc(m.from)} ← ${esc(m.to)}: ${esc(m.t)}</span><button type="button" class="link xm-del" data-id="${esc(m.id)}">امسح</button></li>`).join("")}</ul></details>
     </details>`}
-  return `<section class="xm-card" id="xmas"><h2 class="xm-h">🎄 الكريسماس</h2><p class="xm-party">🎉 الحفلة <b>الجمعة ١٥ يناير</b></p>${h}${g?`<div class="xm-sec xm-a"><div class="xm-tt"><b>👼 الملاك السري</b><span>رسايل لشخص واحد بس · من غير اسمك</span></div>${g}</div>`:""}${bx?`<div class="xm-sec xm-b"><div class="xm-tt"><b>🕯️ صندوق الشموع</b><span>أي حد يكتبلك · كل رسالة = شمعة · بتتفتح ليلة العيد</span></div>${bx}</div>`:""}${ad}</section>`;
+  return `<section class="xm-card" id="xmas"><h2 class="xm-h">🎄 الكريسماس</h2><p class="xm-party">🎉 الحفلة <b>الجمعة ١٥ يناير</b></p>${h}${bx?`<div class="xm-sec xm-b"><div class="xm-tt"><b>🕯️ صندوق الشموع</b><span>أي حد يكتبلك · كل رسالة = شمعة · بتتفتح ليلة العيد</span></div>${bx}</div>`:""}${g?`<div class="xm-sec xm-a"><div class="xm-tt"><b>👼 الملاك السري</b><span>رسايل لشخص واحد بس · من غير اسمك</span></div>${g}</div>`:""}${ad}</section>`;
 }
 function xmRender(){
   const box=$("xmHome");if(!box)return;
@@ -4767,7 +4767,7 @@ function xmRender(){
   box.querySelectorAll(".xm-box").forEach(b=>b.onclick=()=>{if(!b.dataset.on&&!confirm("تقفل صندوقك؟ محدش هيقدر يكتبلك لحد ما تفتحه تاني."))return;act("xmBox",{on:b.dataset.on?1:0},b)});
   box.querySelectorAll(".xm-hide").forEach(b=>b.onclick=()=>{const id=b.closest("li").dataset.id;const c=prompt("تخفي الرسالة دي؟\nاكتب 1 للإخفاء بس، أو 2 للإخفاء + بلاغ للأمناء","1");if(c!=="1"&&c!=="2")return;act("xmHide",{id,rep:c==="2"?1:0},b)});
   const bl=d&&d.box&&d.box.id?xmLink(d.box.id):"";
-  const wa=box.querySelector(".xm-wa");if(wa)wa.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("اكتبلي رسالة حلوة في صندوقي 🕯️🎄\nكل رسالة بتنوّر شمعة، وبتتفتح ليلة العيد:\n"+bl),"_blank");
+  const wa=box.querySelector(".xm-wa");if(wa)wa.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("🕯 صندوقي لسه فيه مكان لكلمة حلوة منك\nسيبلي ذكرى بينا، أو كلمة تفرّحني 🤍\nكل كلمة بتنوّرلي شمعة، وهفتحهم كلهم ليلة العيد ✨\n"+bl),"_blank");
   const cp=box.querySelector(".xm-cp");if(cp)cp.onclick=()=>{const ok=()=>{cp.textContent="اتنسخ ✓";setTimeout(()=>cp.textContent="انسخ اللينك",1800)};if(navigator.clipboard)navigator.clipboard.writeText(bl).then(ok,()=>prompt("انسخ اللينك:",bl));else prompt("انسخ اللينك:",bl)};
   const wj=box.querySelector(".xm-wj");if(wj)wj.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("تعالى نلعب «ملاك الكريسماس» 🎄👼\nكل واحد بيبقى ملاك سري لحد ويبعتله رسايل حلوة، وفي الحفلة نكشف مين ملاك مين:\n"+SITE+"#xmas"),"_blank");
   const xb=box.querySelectorAll(".xm-xb");xb.forEach(b=>b.onclick=()=>{XM_BOX="";XM.box=null;XM.boxAt="";xmRender()});
